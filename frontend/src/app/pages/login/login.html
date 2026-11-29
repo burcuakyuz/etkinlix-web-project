@@ -1,0 +1,60 @@
+
+<section class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Tekrar Hoş Geldin!</h1>
+      <p>Etkinlix hesabına giriş yaparak etkinlikleri keşfet.</p>
+    </div>
+
+    <form #loginForm="ngForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="email">E-posta</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="ornek@mail.com"
+          [(ngModel)]="email"
+          email
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Şifre</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Şifrenizi girin"
+          [(ngModel)]="password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="submit-btn"
+     [disabled]="loginForm.invalid || isLoading()"
+      >
+       {{ isLoading() ? 'Giriş yapılıyor...' : 'Giriş Yap' }}
+      </button>
+    </form>
+
+    
+@if (message()) {
+  <p
+    class="form-message"
+    [class.error]="isError()"
+    role="status"
+  >
+    {{ message() }}
+  </p>
+}
+
+    <p class="register-text">
+      Henüz hesabın yok mu?
+      <a routerLink="/register">Kayıt Ol</a>
+    </p>
+  </div>
+</section>

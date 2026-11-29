@@ -4,6 +4,7 @@ const bcrypt = require('bcrypt');
 const { User } = require('../common/models/associations');
 
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 
 router.post('/signup', async (req, res) => {
   try {
@@ -84,5 +85,82 @@ router.post('/signup', async (req, res) => {
     });
   }
 });
+
+
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+
+    if (
+      typeof email !== 'string' ||
+      typeof password !== 'string' ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        message: 'E-posta ve şifre zorunludur.'
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+      where: { email: normalizedEmail }
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        message: 'E-posta veya şifre hatalı.'
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: 'E-posta veya şifre hatalı.'
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET yapılandırılmamış.');
+      return res.status(500).json({
+        message: 'Sunucu yapılandırma hatası.'
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        user_id: user.user_id,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+
+    return res.status(200).json({
+      message: 'Giriş başarılı.',
+      token,
+      user: {
+        user_id: user.user_id,
+        name: user.name,
+        surname: user.surname,
+        email: user.email,
+        role: user.role
+      }
+    });
+
+  } catch (error) {
+    console.error('Giriş hatası:', error);
+
+    return res.status(500).json({
+      message: 'Giriş sırasında bir sunucu hatası oluştu.'
+    });
+  }
+});
+
 
 module.exports = router;

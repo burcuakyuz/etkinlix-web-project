@@ -25,4 +25,11 @@ export class Auth {
       userData
     );
   }
+  login(email: string, password: string): Observable<unknown> {
+  return this.http.post(`${this.apiUrl}/login`, {
+    email,
+    password
+  });
 }
+}
+
