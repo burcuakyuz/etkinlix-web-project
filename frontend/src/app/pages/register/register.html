@@ -1,0 +1,97 @@
+
+<section class="register-page">
+  <div class="register-card">
+    <div class="register-header">
+      <h1>Etkinlix'e Katıl!</h1>
+      <p>Yeni bir hesap oluşturarak etkinlikleri keşfetmeye başla.</p>
+    </div>
+
+    <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Ad</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="Adınız"
+            [(ngModel)]="userData.name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="surname">Soyad</label>
+          <input
+            id="surname"
+            name="surname"
+            type="text"
+            placeholder="Soyadınız"
+            [(ngModel)]="userData.surname"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-posta</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="ornek@mail.com"
+          [(ngModel)]="userData.email"
+          email
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Telefon</label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          placeholder="05XX XXX XX XX"
+          [(ngModel)]="userData.phone"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Şifre</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="En az 8 karakter"
+          [(ngModel)]="userData.password"
+          minlength="8"
+          required
+        >
+      </div>
+
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="registerForm.invalid || isLoading"
+      >
+        {{ isLoading ? 'Kaydediliyor...' : 'Hesap Oluştur' }}
+      </button>
+    </form>
+
+    @if (message) {
+      <p
+        class="form-message"
+        [class.error]="isError"
+        role="status"
+      >
+        {{ message }}
+      </p>
+    }
+
+    <p class="login-text">
+      Zaten hesabın var mı?
+      <a routerLink="/login">Giriş Yap</a>
+    </p>
+  </div>
+</section>

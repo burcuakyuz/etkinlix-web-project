@@ -2,11 +2,6 @@
 :host {
   display: block;
   font-family: 'Segoe UI', Arial, sans-serif;
-  color: #20253a;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 .container {
@@ -16,7 +11,7 @@
 }
 
 .navbar {
-  background: #ffffff;
+  background: white;
   border-bottom: 1px solid #eeeeee;
 }
 
@@ -50,81 +45,11 @@
   font-weight: 500;
 }
 
-.register-btn,
-.primary-btn {
-  display: inline-block;
+.register-btn {
   background: #7152e8;
   color: white !important;
   padding: 13px 22px;
   border-radius: 10px;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.hero {
-  background: linear-gradient(120deg, #24235a, #7251dc);
-  color: white;
-  padding: 100px 0;
-}
-
-.hero-content {
-  max-width: 1180px;
-}
-
-.hero-label {
-  font-size: 13px;
-  letter-spacing: 2px;
-  font-weight: 700;
-  color: #d6cfff;
-}
-
-.hero h1 {
-  font-size: clamp(34px, 5vw, 57px);
-  line-height: 1.15;
-  margin: 22px 0;
-}
-
-.hero p {
-  font-size: 18px;
-  line-height: 1.8;
-  max-width: 610px;
-  margin-bottom: 30px;
-  color: #e5e0ff;
-}
-
-.primary-btn {
-  background: white;
-  color: #35226c !important;
-}
-
-.categories {
-  padding-top: 65px;
-  padding-bottom: 75px;
-}
-
-.section-heading h2 {
-  font-size: 30px;
-  margin-bottom: 8px;
-}
-
-.section-heading p {
-  color: #777b8f;
-}
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-top: 28px;
-}
-
-.category-card {
-  background: #f4f1ff;
-  padding: 30px 18px;
-  border-radius: 14px;
-  text-align: center;
-  font-weight: 700;
-  font-size: 18px;
 }
 
 @media (max-width: 750px) {
@@ -139,13 +64,5 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
-  }
-
-  .hero {
-    padding: 65px 0;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
