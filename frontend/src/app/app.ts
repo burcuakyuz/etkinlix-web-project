@@ -1,6 +1,7 @@
 
-import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Auth } from './services/auth';
 
 @Component({
   selector: 'app-root',
@@ -9,5 +10,22 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   styleUrl: './app.css'
 })
 export class App {
-  title = 'Etkinlix';
+  auth = inject(Auth);
+  private router = inject(Router);
+
+  showLogoutModal = signal(false);
+
+  openLogoutModal() {
+    this.showLogoutModal.set(true);
+  }
+
+  closeLogoutModal() {
+    this.showLogoutModal.set(false);
+  }
+
+  confirmLogout() {
+    this.auth.logout();
+    this.closeLogoutModal();
+    this.router.navigate(['/']);
+  }
 }

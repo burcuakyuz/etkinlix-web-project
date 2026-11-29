@@ -28,12 +28,20 @@ export class Login {
     this.isLoading.set(true);
 
     this.auth.login(this.email, this.password).subscribe({
-      next: () => {
+      next: (response) => {
+
+        // Başarılı girişte oturum bilgilerini kaydet
+        this.auth.setSession(response.token, response.user);
+
+        // Kullanıcıya başarı mesajı göster
         this.message.set('Giriş başarılı! Hoş geldiniz.');
         this.isError.set(false);
         this.isLoading.set(false);
+
+        // Güvenlik için şifre alanını temizle
         this.password = '';
       },
+
       error: (error) => {
         this.isError.set(true);
         this.isLoading.set(false);

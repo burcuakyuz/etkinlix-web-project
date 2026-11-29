@@ -73,21 +73,23 @@
       <button
         type="submit"
         class="submit-btn"
-        [disabled]="registerForm.invalid || isLoading"
+       [disabled]="registerForm.invalid || isLoading()"
       >
-        {{ isLoading ? 'Kaydediliyor...' : 'Hesap Oluştur' }}
+       {{ isLoading() ? 'Kaydediliyor...' : 'Hesap Oluştur' }}
       </button>
     </form>
 
-    @if (message) {
-      <p
-        class="form-message"
-        [class.error]="isError"
-        role="status"
-      >
-        {{ message }}
-      </p>
-    }
+    
+@if (message()) {
+  <p
+    class="form-message"
+    [class.error]="isError()"
+    role="status"
+  >
+    {{ message() }}
+  </p>
+}
+
 
     <p class="login-text">
       Zaten hesabın var mı?

@@ -4,6 +4,10 @@
   font-family: 'Segoe UI', Arial, sans-serif;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 .container {
   max-width: 1180px;
   margin: 0 auto;
@@ -11,7 +15,7 @@
 }
 
 .navbar {
-  background: white;
+  background: #ffffff;
   border-bottom: 1px solid #eeeeee;
 }
 
@@ -50,6 +54,26 @@
   color: white !important;
   padding: 13px 22px;
   border-radius: 10px;
+  text-decoration: none;
+}
+
+.user-name {
+  color: #29235e;
+  font-weight: 700;
+}
+
+.logout-btn {
+  border: 1px solid #7152e8;
+  background: white;
+  color: #7152e8;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #f3efff;
 }
 
 @media (max-width: 750px) {
@@ -64,5 +88,96 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 20, 55, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.logout-modal {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  padding: 36px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.20);
+  text-align: center;
+}
+
+.modal-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #f0ebff;
+  color: #7152e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.logout-modal h2 {
+  color: #29235e;
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.logout-modal p {
+  color: #777b8f;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cancel-btn,
+.confirm-btn {
+  padding: 13px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #ffffff;
+  color: #55566d;
+  border: 1px solid #ddddeb;
+}
+
+.confirm-btn {
+  background: #7152e8;
+  color: white;
+  border: 1px solid #7152e8;
+}
+
+.cancel-btn:hover {
+  background: #f5f5fa;
+}
+
+.confirm-btn:hover {
+  background: #6040d5;
+}
+
+@media (max-width: 450px) {
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .logout-modal {
+    padding: 26px;
   }
 }

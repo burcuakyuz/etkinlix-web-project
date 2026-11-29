@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Auth, RegisterData } from '../../services/auth';
@@ -21,28 +21,35 @@ export class Register {
     password: ''
   };
 
-  message = '';
-  isError = false;
-  isLoading = false;
+  message = signal('');
+  isError = signal(false);
+  isLoading = signal(false);
 
   onSubmit() {
-    this.message = '';
-    this.isLoading = true;
+    if (this.isLoading()) return;
+
+    this.message.set('');
+    this.isError.set(false);
+    this.isLoading.set(true);
 
     this.auth.register(this.userData).subscribe({
       next: () => {
-        this.message = 'Kayıt başarılı! Artık giriş yapabilirsiniz.';
-        this.isError = false;
-        this.isLoading = false;
+        this.message.set('Kayıt başarılı! Artık giriş yapabilirsiniz.');
+        this.isError.set(false);
+        this.isLoading.set(false);
+
+        this.userData.password = '';
       },
       error: (error) => {
-        this.isError = true;
-        this.isLoading = false;
+        this.isError.set(true);
+        this.isLoading.set(false);
 
         if (error.status === 409) {
-          this.message = 'Bu e-posta adresi zaten kayıtlı.';
+          this.message.set('Bu e-posta adresi zaten kayıtlı.');
+        } else if (error.status === 400) {
+          this.message.set('Lütfen girdiğiniz bilgileri kontrol edin.');
         } else {
-          this.message = 'Kayıt sırasında bir hata oluştu.';
+          this.message.set('Kayıt sırasında bir hata oluştu.');
         }
       }
     });

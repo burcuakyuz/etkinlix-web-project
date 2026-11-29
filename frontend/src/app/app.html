@@ -8,12 +8,68 @@
     <nav class="nav-links">
       <a routerLink="/">Ana Sayfa</a>
       <a routerLink="/events">Etkinlikler</a>
-      <a routerLink="/login">Giriş Yap</a>
-      <a routerLink="/register" class="register-btn">
-        Kayıt Ol
-      </a>
+
+      @if (auth.currentUser(); as user) {
+        <span class="user-name">
+          Merhaba, {{ user.name }}!
+        </span>
+
+       <button
+  type="button"
+  class="logout-btn"
+  (click)="openLogoutModal()"
+>
+  Çıkış Yap
+</button>
+      } @else {
+        <a routerLink="/login">Giriş Yap</a>
+
+        <a routerLink="/register" class="register-btn">
+          Kayıt Ol
+        </a>
+      }
     </nav>
   </div>
 </header>
 
 <router-outlet></router-outlet>
+
+@if (showLogoutModal()) {
+  <div class="modal-overlay" (click)="closeLogoutModal()">
+    <section
+      class="logout-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="logout-title"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeLogoutModal()"
+    >
+      <div class="modal-icon">↪</div>
+
+      <h2 id="logout-title">Çıkış yapmak istiyor musunuz?</h2>
+
+      <p>
+        Oturumunuz sonlandırılacak ve ana sayfaya
+        yönlendirileceksiniz.
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeLogoutModal()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="confirm-btn"
+          (click)="confirmLogout()"
+        >
+          Evet, Çıkış Yap
+        </button>
+      </div>
+    </section>
+  </div>
+}
