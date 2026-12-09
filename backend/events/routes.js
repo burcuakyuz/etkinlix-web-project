@@ -6,6 +6,9 @@ const {
   Location,
   Ticket
 } = require('../common/models/associations');
+const EventController = require('./controller');
+const { check } = require('../common/middlewares/IsAuthenticated');
+const { has } = require('../common/middlewares/CheckPermission');
 
 const router = express.Router();
 
@@ -186,5 +189,7 @@ router.get('/:eventId', async (req, res) => {
     });
   }
 });
-
+router.post('/', check, has('ADMIN'), EventController.createEvent);
+router.put('/:eventId', check, has('ADMIN'), EventController.updateEvent);
+router.delete('/:eventId', check, has('ADMIN'), EventController.deleteEvent);
 module.exports = router;
