@@ -1,0 +1,170 @@
+
+<section class="detail-page">
+
+  @if (event(); as event) {
+
+    <nav class="breadcrumb">
+      <a routerLink="/">Ana Sayfa</a>
+      <span>/</span>
+      <a routerLink="/events">Etkinlikler</a>
+      <span>/</span>
+      <span class="current">{{ event.title }}</span>
+    </nav>
+
+    <div class="detail-layout">
+
+      <div class="main-column">
+
+        <div class="detail-image">
+          <img [src]="event.image" [alt]="event.title">
+
+          <span class="category-badge">
+            {{ event.category }}
+          </span>
+        </div>
+
+        <div class="event-heading">
+          <span class="eyebrow">ETKİNLİK DETAYLARI</span>
+          <h1>{{ event.title }}</h1>
+          <p class="subtitle">{{ event.description }}</p>
+        </div>
+
+        <div class="info-grid">
+
+          <div class="info-item">
+            <span class="info-icon">📅</span>
+            <div>
+              <small>Etkinlik Tarihi</small>
+              <strong>
+                {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">📍</span>
+            <div>
+              <small>Etkinlik Mekânı</small>
+              <strong>{{ event.location }}</strong>
+              <span>{{ event.city }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">🎭</span>
+            <div>
+              <small>Kategori</small>
+              <strong>{{ event.category }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon">🎟️</span>
+            <div>
+              <small>Başlangıç Fiyatı</small>
+              <strong>{{ event.price }} TL</strong>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="description-card">
+          <h2>Etkinlik Hakkında</h2>
+          <p>{{ event.description }}</p>
+        </div>
+
+      </div>
+
+      <aside class="sidebar">
+
+        <div class="booking-card">
+
+          <span class="booking-label">BİLET SEÇİMİ</span>
+          <h2>Etkinliğe Katıl</h2>
+
+          <p class="booking-description">
+            Sana uygun bilet türünü seçerek
+            etkinlik detaylarını inceleyebilirsin.
+          </p>
+
+          <div class="ticket-list">
+
+            @for (ticket of event.tickets; track ticket.ticket_id) {
+
+              <button
+                type="button"
+                class="ticket-option"
+                [class.selected]="selectedTicketId() === ticket.ticket_id"
+                [disabled]="ticket.remaining === 0"
+                [attr.aria-pressed]="selectedTicketId() === ticket.ticket_id"
+                (click)="selectTicket(ticket.ticket_id)"
+              >
+                <div class="ticket-main">
+                  <strong>{{ ticket.type }}</strong>
+                  <span>{{ ticket.remaining }} yer kaldı</span>
+                </div>
+
+                <strong class="ticket-price">
+                  {{ ticket.price }} TL
+                </strong>
+              </button>
+
+            }
+
+          </div>
+
+          @if (selectedTicket(); as ticket) {
+
+            <div class="selection-summary">
+              <span>Seçilen bilet</span>
+              <strong>{{ ticket.type }}</strong>
+
+              <div class="summary-price">
+                <span>Toplam</span>
+                <strong>{{ ticket.price }} TL</strong>
+              </div>
+            </div>
+
+          } @else {
+
+            <p class="selection-hint">
+              Devam etmek için bir bilet türü seç.
+            </p>
+
+          }
+
+          <button class="join-btn" type="button" disabled>
+            Katılım İşlemleri Yakında
+          </button>
+
+          <p class="booking-note">
+            Bilet ve kontenjan bilgileri örnektir.
+            Gerçek katılım ve ödeme işlemleri henüz aktif değildir.
+          </p>
+
+        </div>
+
+        <a routerLink="/events" class="back-link">
+          ← Tüm Etkinliklere Dön
+        </a>
+
+      </aside>
+
+    </div>
+
+  } @else {
+
+    <div class="not-found">
+      <h1>Etkinlik bulunamadı</h1>
+
+      <p>
+        Aradığın etkinlik mevcut değil
+        veya bağlantı hatalı olabilir.
+      </p>
+
+      <a routerLink="/events">Etkinlikleri Keşfet</a>
+    </div>
+
+  }
+
+</section>

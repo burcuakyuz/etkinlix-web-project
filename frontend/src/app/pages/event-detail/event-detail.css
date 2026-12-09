@@ -1,0 +1,401 @@
+
+/* ETKİNLİX - ETKİNLİK DETAY */
+
+.detail-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 90px;
+  box-sizing: border-box;
+  color: #212121;
+}
+
+/* SAYFA YOLU */
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+  font-size: 13px;
+  color: #999;
+}
+
+.breadcrumb a {
+  color: #777;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover,
+.breadcrumb .current {
+  color: #f65858;
+}
+
+/* SAYFA YERLEŞİMİ */
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.main-column,
+.sidebar {
+  min-width: 0;
+}
+
+/* GÖRSEL */
+
+.detail-image {
+  position: relative;
+  height: 380px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+
+.detail-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-badge {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  background: #fff;
+  color: #f65858;
+  padding: 9px 16px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ETKİNLİK BAŞLIĞI */
+
+.event-heading {
+  margin-top: 35px;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #f65858;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.event-heading h1 {
+  margin: 0 0 16px;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.subtitle {
+  margin: 0;
+  color: #777;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* BİLGİ KARTLARI */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.info-item {
+  display: flex;
+  gap: 14px;
+  padding: 20px;
+  background: #fff8f7;
+  border: 1px solid #ffe9e7;
+  border-radius: 14px;
+}
+
+.info-icon {
+  font-size: 22px;
+}
+
+.info-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.info-item small {
+  color: #888;
+  font-size: 12px;
+}
+
+.info-item strong {
+  color: #222;
+  font-size: 15px;
+}
+
+.info-item div > span {
+  color: #777;
+  font-size: 13px;
+}
+
+/* AÇIKLAMA */
+
+.description-card {
+  margin-top: 32px;
+  padding: 30px;
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.description-card h2 {
+  margin: 0 0 18px;
+  font-size: 23px;
+}
+
+.description-card p {
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* BİLET KARTI */
+
+.booking-card {
+  padding: 28px;
+  border: 1px solid #ededed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.05);
+}
+
+.booking-label {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #f65858;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.booking-card h2 {
+  margin: 0 0 12px;
+  font-size: 27px;
+}
+
+.booking-description {
+  margin: 0 0 26px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* BİLET SEÇENEKLERİ */
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ticket-option {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  background: #fff;
+  border: 1px solid #e9e9e9;
+  border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ticket-option:hover:not(:disabled) {
+  border-color: #f65858;
+  background: #fffafa;
+}
+
+.ticket-option.selected {
+  border-color: #f65858;
+  background: #fff4f3;
+  box-shadow: 0 0 0 1px #f65858;
+}
+
+.ticket-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ticket-main {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ticket-main strong {
+  font-size: 14px;
+}
+
+.ticket-main span {
+  color: #999;
+  font-size: 12px;
+}
+
+.ticket-price {
+  color: #f65858;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+/* SEÇİLEN BİLET */
+
+.selection-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+}
+
+.selection-summary > span {
+  color: #888;
+  font-size: 12px;
+}
+
+.selection-summary > strong {
+  font-size: 14px;
+}
+
+.summary-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+}
+
+.summary-price span {
+  font-weight: 600;
+}
+
+.summary-price strong {
+  color: #f65858;
+  font-size: 23px;
+}
+
+.selection-hint {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: #888;
+  text-align: center;
+}
+
+/* KATILIM BUTONU */
+
+.join-btn {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  background: #f65858;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.join-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.booking-note {
+  margin: 16px 0 0;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* GERİ DÖN */
+
+.back-link {
+  display: block;
+  padding: 20px;
+  color: #f65858;
+  text-decoration: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ETKİNLİK BULUNAMADI */
+
+.not-found {
+  padding: 100px 20px;
+  text-align: center;
+}
+
+.not-found p {
+  color: #777;
+}
+
+.not-found a {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 14px 22px;
+  color: #fff;
+  background: #f65858;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+/* TABLET */
+
+@media (max-width: 950px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-image {
+    height: 350px;
+  }
+}
+
+/* MOBİL */
+
+@media (max-width: 600px) {
+  .detail-page {
+    padding: 25px 16px 65px;
+  }
+
+  .detail-image {
+    height: 240px;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .description-card,
+  .booking-card {
+    padding: 20px;
+  }
+
+  .booking-card h2 {
+    font-size: 24px;
+  }
+}
