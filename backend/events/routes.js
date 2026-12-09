@@ -268,4 +268,102 @@ router.post('/:eventId/tickets', check, has('ADMIN'), async (req, res) => {
     });
   }
 });
+router.patch('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, res) => {
+  const { eventId, ticketId } = req.params;
+  const { price, total_quantity } = req.body ?? {};
+  const changesPrice = price !== undefined;
+  const changesQuantity = total_quantity !== undefined;
+  const priceText =
+    typeof price === 'number' || typeof price === 'string'
+      ? String(price).trim()
+      : '';
+
+  if (
+    !isValidId(eventId) ||
+    !isValidId(ticketId) ||
+    (!changesPrice && !changesQuantity) ||
+    (changesPrice && (
+      !/^\d{1,8}(\.\d{1,2})?$/.test(priceText) || Number(priceText) <= 0
+    )) ||
+    (changesQuantity && (
+      !Number.isInteger(total_quantity) ||
+      total_quantity < 1 ||
+      total_quantity > 2147483647
+    ))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik numarası, bilet numarası, fiyat veya kontenjan geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: Number(ticketId), event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket) {
+        return { status: 404, message: 'Bu etkinliğe ait bilet bulunamadı.' };
+      }
+
+      const updates = {};
+
+      if (changesPrice) {
+        updates.price = priceText;
+      }
+
+      if (changesQuantity) {
+        const reserved = ticket.total_quantity - ticket.available_quantity;
+
+        if (total_quantity < reserved) {
+          return { status: 409, message: 'Kontenjan ayrılan bilet sayısının altına düşemez.' };
+        }
+
+        const allocated = await Ticket.sum('total_quantity', {
+          where: { event_id: event.event_id },
+          transaction
+        });
+
+        const newTotal = Number(allocated ?? 0) - ticket.total_quantity + total_quantity;
+
+        if (event.capacity !== null && newTotal > event.capacity) {
+          return { status: 409, message: 'Bilet toplamı etkinlik kapasitesini aşamaz.' };
+        }
+
+        updates.total_quantity = total_quantity;
+        updates.available_quantity = total_quantity - reserved;
+      }
+
+      await ticket.update(updates, { transaction });
+      return { ticket };
+    });
+
+    if (!result.ticket) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.json({ success: true, data: result.ticket });
+  } catch (error) {
+    console.error('Bilet güncelleme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Bilet güncellenemedi.'
+    });
+  }
+});
 module.exports = router;
