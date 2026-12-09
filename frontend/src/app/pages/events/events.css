@@ -1,0 +1,437 @@
+
+/* =========================================
+   ETKİNLİX - ETKİNLİKLER SAYFASI
+   Ana renk: #F65858
+========================================= */
+
+/* SAYFA GENELİ */
+
+.events-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 65px 24px 100px;
+  color: #212121;
+  box-sizing: border-box;
+}
+
+/* BAŞLIK ALANI */
+
+.events-header {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #f65858;
+}
+
+.events-header h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  margin: 14px 0;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.events-header h1 span {
+  color: #f65858;
+}
+
+.events-header p {
+  color: #777;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* FİLTRELEME ALANI */
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  padding: 22px;
+  background: #fff8f7;
+  border: 1px solid #ffe9e7;
+  border-radius: 16px;
+  margin-bottom: 45px;
+  align-items: end;
+  box-sizing: border-box;
+}
+
+.filters > input,
+.filters > select {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 12px 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.filters input::placeholder {
+  color: #999;
+}
+
+.filters input:focus,
+.filters select:focus {
+  border-color: #f65858;
+  outline: 2px solid rgba(246, 88, 88, 0.2);
+  outline-offset: 1px;
+}
+
+/* TARİH FİLTRELERİ */
+
+.date-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.date-filter label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+}
+
+.date-filter input {
+  width: 100%;
+  height: 47px;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.date-filter input:focus {
+  border-color: #f65858;
+  outline: 2px solid rgba(246, 88, 88, 0.2);
+  outline-offset: 1px;
+}
+
+/* FİLTRELERİ TEMİZLE BUTONU */
+
+.clear-btn {
+  min-height: 47px;
+  padding: 12px 15px;
+  background: #fff;
+  color: #f65858;
+  border: 1px solid #f65858;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-btn:hover {
+  background: #f65858;
+  color: #fff;
+}
+
+/* SONUÇ BAŞLIĞI */
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.results-header h2 {
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.results-header span {
+  color: #888;
+  font-size: 14px;
+}
+
+/* ETKİNLİK KARTLARI */
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.event-card {
+  background: #fff;
+  border: 1px solid #ededed;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* ETKİNLİK GÖRSELİ */
+
+.event-image {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+}
+
+.event-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.event-card:hover .event-image img {
+  transform: scale(1.04);
+}
+
+/* KATEGORİ ETİKETİ */
+
+.category-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  background: #fff;
+  color: #f65858;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* KART İÇERİĞİ */
+
+.event-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 23px;
+}
+
+.event-date {
+  color: #f65858;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.event-content h3 {
+  color: #212121;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+
+.description {
+  color: #777;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 14px;
+  min-height: 45px;
+}
+
+.location {
+  color: #666;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: auto 0 18px;
+  padding-top: 12px;
+}
+
+/* KART ALT ALANI */
+
+.event-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.price small {
+  color: #999;
+  font-size: 11px;
+}
+
+.price strong {
+  color: #f65858;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* DETAY BUTONU */
+
+.detail-btn {
+  padding: 11px 15px;
+  background: #f65858;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.detail-btn:hover:not(:disabled) {
+  background: #e74848;
+}
+
+.detail-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ETKİNLİK BULUNAMADI */
+
+.empty-state {
+  text-align: center;
+  padding: 55px 20px;
+  background: #fff8f7;
+  border: 1px solid #ffe9e7;
+  border-radius: 15px;
+}
+
+.empty-state h3 {
+  font-size: 23px;
+  color: #212121;
+  margin: 0 0 12px;
+}
+
+.empty-state p {
+  color: #777;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.empty-state button {
+  background: #f65858;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-state button:hover {
+  background: #e74848;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .events-page {
+    padding: 50px 20px 80px;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .events-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* MOBİL */
+
+@media (max-width: 600px) {
+  .events-page {
+    padding: 35px 16px 60px;
+  }
+
+  .events-header {
+    margin-bottom: 30px;
+  }
+
+  .events-header p {
+    font-size: 14px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 32px;
+  }
+
+  .clear-btn {
+    width: 100%;
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .results-header h2 {
+    font-size: 21px;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .event-image {
+    height: 220px;
+  }
+
+  .event-content {
+    padding: 20px;
+  }
+
+  .event-content h3 {
+    font-size: 18px;
+  }
+
+  .event-footer {
+    flex-wrap: wrap;
+  }
+}
+.detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.detail-btn:hover {
+  background: #e74848;
+  color: #fff;
+}

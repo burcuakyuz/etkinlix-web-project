@@ -1,0 +1,181 @@
+
+<section class="events-page">
+
+  <div class="events-header">
+    <span class="section-label">
+      ETKİNLİXLİ DENEYİMLER
+    </span>
+
+    <h1>
+      Etkinlikleri <span>Keşfet</span>
+    </h1>
+
+    <p>
+      İlgi alanlarına uygun etkinlikleri keşfet,
+      yeni deneyimlere katıl!
+    </p>
+  </div>
+
+  <div class="filters">
+
+    <input
+      type="text"
+      placeholder="Etkinlik ara..."
+      aria-label="Etkinlik ara"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+    />
+
+    <select
+      aria-label="Şehir seç"
+      [ngModel]="selectedCity()"
+      (ngModelChange)="selectedCity.set($event)"
+    >
+      <option value="">Tüm Şehirler</option>
+
+      <option
+        *ngFor="let city of cities"
+        [value]="city"
+      >
+        {{ city }}
+      </option>
+    </select>
+
+    <select
+      aria-label="Kategori seç"
+      [ngModel]="selectedCategory()"
+      (ngModelChange)="selectedCategory.set($event)"
+    >
+      <option value="">Tüm Kategoriler</option>
+
+      <option
+        *ngFor="let category of categories"
+        [value]="category"
+      >
+        {{ category }}
+      </option>
+    </select>
+
+    <div class="date-filter">
+      <label for="startDate">
+        Başlangıç Tarihi
+      </label>
+
+      <input
+        id="startDate"
+        type="date"
+        [ngModel]="startDate()"
+        (ngModelChange)="startDate.set($event)"
+      />
+    </div>
+
+    <div class="date-filter">
+      <label for="endDate">
+        Bitiş Tarihi
+      </label>
+
+      <input
+        id="endDate"
+        type="date"
+        [ngModel]="endDate()"
+        (ngModelChange)="endDate.set($event)"
+        [min]="startDate() || null"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="clear-btn"
+      (click)="clearFilters()"
+    >
+      Filtreleri Temizle
+    </button>
+
+  </div>
+
+  <div class="results-header">
+    <h2>Keşfedilecek Etkinlikler</h2>
+
+    <span>
+      {{ filteredEvents().length }} etkinlik bulundu
+    </span>
+  </div>
+
+  <div class="events-grid">
+
+    <article
+      class="event-card"
+      *ngFor="let event of filteredEvents()"
+    >
+
+      <div class="event-image">
+        <img
+          [src]="event.image"
+          [alt]="event.title"
+        />
+
+        <span class="category-badge">
+          {{ event.category }}
+        </span>
+      </div>
+
+      <div class="event-content">
+
+        <span class="event-date">
+          {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
+        </span>
+
+        <h3>{{ event.title }}</h3>
+
+        <p class="description">
+          {{ event.description }}
+        </p>
+
+        <p class="location">
+          📍 {{ event.location }}, {{ event.city }}
+        </p>
+
+        <div class="event-footer">
+
+          <div class="price">
+            <small>Başlangıç fiyatı</small>
+            <strong>
+              {{ event.price }} TL
+            </strong>
+          </div>
+
+          <a
+            class="detail-btn"
+            [routerLink]="[
+              '/event-detail',
+              event.event_id
+            ]"
+          >
+            Detayları Gör
+          </a>
+
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div
+    class="empty-state"
+    *ngIf="filteredEvents().length === 0"
+  >
+    <h3>Etkinlik bulunamadı</h3>
+
+    <p>
+      Farklı bir şehir, kategori veya
+      tarih aralığı deneyebilirsin.
+    </p>
+
+    <button
+      type="button"
+      (click)="clearFilters()"
+    >
+      Filtreleri Temizle
+    </button>
+  </div>
+
+</section>
