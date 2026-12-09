@@ -61,4 +61,44 @@ export class EventDetail {
   selectTicket(ticketId: number): void {
     this.selectedTicketId.set(ticketId);
   }
+
+  // Hava durumu bölümünün örnek verileri
+  // Backend API bağlantısı daha sonra yapılacak.
+
+  readonly weather = {
+    status: 'demo',
+    temperature: 12,
+    condition: 'Parçalı bulutlu',
+    city: 'Ankara',
+    warning: 'Etkinlik günü için hava koşullarını kontrol edin.'
+  };
+
+  getWeatherWarning(): string {
+    return this.weather.warning;
+  }
+
+  // Değerlendirme arayüzü için geçici durum
+  readonly selectedRating = signal(0);
+  readonly reviewText = signal('');
+
+  readonly ratingOptions = [1, 2, 3, 4, 5];
+
+  readonly reviewExamples = [
+    {
+      name: 'Örnek Katılımcı',
+      rating: 5,
+      comment: 'Etkinlik organizasyonu oldukça başarılıydı.',
+      date: 'Örnek değerlendirme'
+    }
+  ];
+
+  selectRating(rating: number): void {
+    this.selectedRating.set(rating);
+  }
+
+  updateReview(text: string): void {
+    this.reviewText.set(text);
+  }
+
+
 }
