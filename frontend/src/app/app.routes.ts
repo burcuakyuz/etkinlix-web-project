@@ -4,10 +4,17 @@ import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { Register } from './pages/register/register';
 import { Login } from './pages/login/login';
+import { Events } from './pages/events/events';
+import { EventDetail } from './pages/event-detail/event-detail';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'register', component: Register },
   { path: 'login', component: Login },
+  { path: 'events', component: Events },
+  {
+    path: 'event-detail/:id',
+    component: EventDetail
+  },
   { path: '**', redirectTo: '' }
 ];
