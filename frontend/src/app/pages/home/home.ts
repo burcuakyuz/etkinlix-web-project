@@ -1,6 +1,7 @@
 
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-home',
@@ -8,4 +9,23 @@ import { RouterLink } from '@angular/router';
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
-export class Home {}
+export class Home {
+  auth = inject(Auth);
+
+  cities = [
+    'Sivas',
+    'Ankara',
+    'İstanbul',
+    'İzmir',
+    'Konya'
+  ];
+
+  categories = [
+    { name: 'Konser', icon: '🎵' },
+    { name: 'Tiyatro', icon: '🎭' },
+    { name: 'Eğitim', icon: '🎓' },
+    { name: 'Spor', icon: '⚽' },
+    { name: 'Festival', icon: '🎉' },
+    { name: 'Atölye', icon: '🎨' }
+  ];
+}

@@ -1,38 +1,100 @@
 
-<main>
-  <section class="hero">
-    <div class="container hero-content">
-      <span class="hero-label">
-        ETKİNLİX • ETKİNLİK PLATFORMU
-      </span>
+<section class="home-hero">
+  <div class="hero-background"></div>
 
-      <h1>
-        Yeni deneyimler keşfet,<br />
-        anılarını biriktir.
-      </h1>
+  <div class="home-hero-content">
+    <span class="hero-eyebrow">ETKİNLİX</span>
 
-      <p>
-        Konserlerden tiyatroya, eğitimlerden festivallere
-        kadar sana özel etkinlikleri Etkinlix ile keşfet.
-      </p>
+    <h1>
+      Şehrindeki etkinlikleri keşfet,
+      <span>yeni deneyimlere katıl.</span>
+    </h1>
 
-      <a routerLink="/events" class="primary-btn">
+    <p class="hero-description">
+      Konserlerden tiyatrolara, seminerlerden atölyelere kadar
+      sana uygun etkinlikleri keşfet ve kolayca yerini ayır.
+    </p>
+
+    <div class="hero-actions">
+      <a routerLink="/events" class="hero-primary-button">
         Etkinlikleri Keşfet
       </a>
-    </div>
-  </section>
 
-  <section class="categories container">
-    <div class="section-heading">
-      <h2>Kategorileri Keşfet</h2>
-      <p>İlgi alanına göre etkinliğini seç.</p>
+      @if (!auth.currentUser()) {
+        <a routerLink="/register" class="hero-secondary-button">
+          Ücretsiz Kayıt Ol
+        </a>
+      }
     </div>
 
-    <div class="category-grid">
-      <div class="category-card">🎵 Konser</div>
-      <div class="category-card">🎭 Tiyatro</div>
-      <div class="category-card">🎓 Eğitim</div>
-      <div class="category-card">🏃 Spor</div>
+    <div class="hero-city-area">
+      <span class="hero-city-title">POPÜLER ŞEHİRLER</span>
+
+      <div class="hero-city-list">
+        @for (city of cities; track city) {
+          <a
+            routerLink="/events"
+            [queryParams]="{ city: city }"
+            class="hero-city-item"
+          >
+            <span class="city-dot"></span>
+            {{ city }}
+          </a>
+        }
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+
+  <div class="hero-bottom-info">
+    <div class="hero-info-item">
+      <strong>6</strong>
+      <span>Farklı kategori</span>
+    </div>
+
+    <div class="hero-info-divider"></div>
+
+    <div class="hero-info-item">
+      <strong>Kolay</strong>
+      <span>Etkinlik keşfi</span>
+    </div>
+
+    <div class="hero-info-divider"></div>
+
+    <div class="hero-info-item">
+      <strong>Tek platform</strong>
+      <span>Birçok deneyim</span>
+    </div>
+  </div>
+</section>
+
+<section class="categories-section">
+  <div class="section-container">
+
+    <div class="section-header">
+      <span class="section-label">KATEGORİLER</span>
+      <h2>İlgi Alanına Göre Keşfet</h2>
+      <p>
+        Sana en uygun etkinlikleri bulmak için
+        kategorilere göz at.
+      </p>
+    </div>
+
+    <div class="categories-grid">
+      @for (category of categories; track category.name) {
+        <a
+          routerLink="/events"
+          [queryParams]="{ category: category.name }"
+          class="category-card"
+        >
+          <div class="category-icon">
+            {{ category.icon }}
+          </div>
+
+          <h3>{{ category.name }}</h3>
+          <span>Etkinlikleri Gör →</span>
+        </a>
+      }
+    </div>
+
+  </div>
+</section>
