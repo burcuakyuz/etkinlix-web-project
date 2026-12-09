@@ -4,7 +4,8 @@ const {
   Event,
   Category,
   Location,
-  Ticket
+  Ticket,
+  Registration
 } = require('../common/models/associations');
 const EventController = require('./controller');
 const { check } = require('../common/middlewares/IsAuthenticated');
@@ -363,6 +364,63 @@ router.patch('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, res
     return res.status(500).json({
       success: false,
       message: 'Bilet güncellenemedi.'
+    });
+  }
+});
+router.delete('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, res) => {
+  const { eventId, ticketId } = req.params;
+
+  if (!isValidId(eventId) || !isValidId(ticketId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya bilet numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: Number(ticketId), event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket) {
+        return { status: 404, message: 'Bu etkinliğe ait bilet bulunamadı.' };
+      }
+
+      const registration = await Registration.findOne({
+        where: { ticket_id: ticket.ticket_id },
+        attributes: ['registration_id'],
+        transaction
+      });
+
+      if (registration) {
+        return { status: 409, message: 'Katılım kaydı bulunan bilet türü silinemez.' };
+      }
+
+      await ticket.destroy({ transaction });
+      return { status: 200, message: 'Bilet türü silindi.' };
+    });
+
+    return res.status(result.status).json({
+      success: result.status === 200,
+      message: result.message
+    });
+  } catch (error) {
+    console.error('Bilet silme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Bilet türü silinemedi.'
     });
   }
 });
