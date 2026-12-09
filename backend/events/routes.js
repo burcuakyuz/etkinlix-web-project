@@ -9,6 +9,7 @@ const {
 const EventController = require('./controller');
 const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
+const sequelize = require('../common/database');
 
 const router = express.Router();
 
@@ -192,4 +193,79 @@ router.get('/:eventId', async (req, res) => {
 router.post('/', check, has('ADMIN'), EventController.createEvent);
 router.put('/:eventId', check, has('ADMIN'), EventController.updateEvent);
 router.delete('/:eventId', check, has('ADMIN'), EventController.deleteEvent);
+router.post('/:eventId/tickets', check, has('ADMIN'), async (req, res) => {
+  const { eventId } = req.params;
+  const { ticket_type, price, total_quantity } = req.body ?? {};
+  const type = typeof ticket_type === 'string' ? ticket_type.trim() : '';
+  const priceText =
+    typeof price === 'number' || typeof price === 'string'
+      ? String(price).trim()
+      : '';
+
+  if (
+    !isValidId(eventId) ||
+    !type ||
+    type.length > 100 ||
+    !/^\d{1,8}(\.\d{1,2})?$/.test(priceText) ||
+    Number(priceText) <= 0 ||
+    !Number.isInteger(total_quantity) ||
+    total_quantity < 1 ||
+    total_quantity > 2147483647
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik numarası, bilet türü, fiyat veya kontenjan geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const allocated = await Ticket.sum('total_quantity', {
+        where: { event_id: event.event_id },
+        transaction
+      });
+
+      if (
+        event.capacity !== null &&
+        Number(allocated ?? 0) + total_quantity > event.capacity
+      ) {
+        return { status: 409, message: 'Bilet toplamı etkinlik kapasitesini aşamaz.' };
+      }
+
+      const ticket = await Ticket.create({
+        event_id: event.event_id,
+        ticket_type: type,
+        price: priceText,
+        total_quantity,
+        available_quantity: total_quantity
+      }, { transaction });
+
+      return { status: 201, ticket };
+    });
+
+    if (!result.ticket) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.status(201).json({ success: true, data: result.ticket });
+  } catch (error) {
+    console.error('Bilet oluşturma hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Bilet oluşturulamadı.'
+    });
+  }
+});
 module.exports = router;
