@@ -424,4 +424,91 @@ router.delete('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, re
     });
   }
 });
+router.post('/:eventId/registrations', check, async (req, res) => {
+  const { eventId } = req.params;
+  const { ticket_id: ticketId } = req.body ?? {};
+
+  if (
+    !isValidId(eventId) ||
+    !Number.isInteger(ticketId) ||
+    ticketId < 1 ||
+    ticketId > 2147483647
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya bilet numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      if (event.status !== 'ACTIVE') {
+        return { status: 409, message: 'Bu etkinlik katılıma açık değil.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: ticketId, event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket) {
+        return { status: 404, message: 'Bu etkinliğe ait bilet bulunamadı.' };
+      }
+
+      const existingRegistration = await Registration.findOne({
+        where: {
+          user_id: req.user.user_id,
+          event_id: event.event_id,
+          status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
+        },
+        transaction
+      });
+
+      if (existingRegistration) {
+        return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
+      }
+
+      if (ticket.available_quantity < 1) {
+        return { status: 409, message: 'Bu bilet türü için kontenjan kalmadı.' };
+      }
+
+      const registration = await Registration.create({
+        user_id: req.user.user_id,
+        event_id: event.event_id,
+        ticket_id: ticket.ticket_id,
+        registration_date: new Date(),
+        status: 'PENDING'
+      }, { transaction });
+
+      await ticket.decrement('available_quantity', { by: 1, transaction });
+
+      return { registration };
+    });
+
+    if (!result.registration) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.status(201).json({ success: true, data: result.registration });
+  } catch (error) {
+    console.error('Katılım oluşturma hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kaydı oluşturulamadı.'
+    });
+  }
+});
 module.exports = router;
