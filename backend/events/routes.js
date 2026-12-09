@@ -511,4 +511,103 @@ router.post('/:eventId/registrations', check, async (req, res) => {
     });
   }
 });
+router.get('/registrations/me', check, async (req, res) => {
+  try {
+    const registrations = await Registration.findAll({
+      where: { user_id: req.user.user_id },
+      attributes: [
+        'registration_id', 'event_id', 'ticket_id', 'registration_date', 'status'
+      ],
+      include: [
+        { association: 'event', attributes: ['event_id', 'title', 'event_date'] },
+        { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] }
+      ],
+      order: [['registration_date', 'DESC'], ['registration_id', 'DESC']]
+    });
+
+    return res.json({ success: true, data: registrations });
+  } catch (error) {
+    console.error('Katılım listeleme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kayıtları listelenemedi.'
+    });
+  }
+});
+
+router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req, res) => {
+  const { eventId, registrationId } = req.params;
+
+  if (!isValidId(eventId) || !isValidId(registrationId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya katılım numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const registration = await Registration.findOne({
+        where: {
+          registration_id: Number(registrationId),
+          event_id: event.event_id,
+          user_id: req.user.user_id
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!registration) {
+        return { status: 404, message: 'Katılım kaydı bulunamadı.' };
+      }
+
+      if (registration.status === 'CANCELLED') {
+        return { registration };
+      }
+
+      if (registration.status !== 'PENDING') {
+        return { status: 409, message: 'Yalnızca bekleyen katılımlar iptal edilebilir.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: registration.ticket_id, event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket || ticket.available_quantity >= ticket.total_quantity) {
+        return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
+      }
+
+      await registration.update({ status: 'CANCELLED' }, { transaction });
+      await ticket.increment('available_quantity', { by: 1, transaction });
+
+      return { registration };
+    });
+
+    if (!result.registration) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.json({ success: true, data: result.registration });
+  } catch (error) {
+    console.error('Katılım iptal hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kaydı iptal edilemedi.'
+    });
+  }
+});
 module.exports = router;
