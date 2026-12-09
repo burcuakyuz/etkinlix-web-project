@@ -5,7 +5,8 @@ const {
   Category,
   Location,
   Ticket,
-  Registration
+  Registration,
+  Payment
 } = require('../common/models/associations');
 const EventController = require('./controller');
 const { check } = require('../common/middlewares/IsAuthenticated');
@@ -610,4 +611,118 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
     });
   }
 });
+router.post(
+  '/:eventId/registrations/:registrationId/test-payment',
+  check,
+  has('ADMIN'),
+  async (req, res) => {
+    const { eventId, registrationId } = req.params;
+
+    if (process.env.ENABLE_TEST_PAYMENTS !== 'true') {
+      return res.status(404).json({
+        success: false,
+        message: 'Test ödeme rotası kapalı.'
+      });
+    }
+
+    if (!isValidId(eventId) || !isValidId(registrationId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Etkinlik veya katılım numarası geçersiz.'
+      });
+    }
+
+    try {
+      const result = await sequelize.transaction(async (transaction) => {
+        const event = await Event.findByPk(Number(eventId), {
+          transaction,
+          lock: transaction.LOCK.UPDATE
+        });
+
+        if (!event) {
+          return { status: 404, message: 'Etkinlik bulunamadı.' };
+        }
+
+        const registration = await Registration.findOne({
+          where: {
+            registration_id: Number(registrationId),
+            event_id: event.event_id,
+            user_id: req.user.user_id
+          },
+          transaction,
+          lock: transaction.LOCK.UPDATE
+        });
+
+        if (!registration) {
+          return { status: 404, message: 'Katılım kaydı bulunamadı.' };
+        }
+
+        const reference = `TEST-${registration.registration_id}`;
+
+        const existingPayment = await Payment.findOne({
+          where: {
+            registration_id: registration.registration_id,
+            provider_reference: reference,
+            status: 'SUCCESS'
+          },
+          transaction
+        });
+
+        if (existingPayment && registration.status === 'CONFIRMED') {
+          return { status: 200, payment: existingPayment, registration };
+        }
+
+        if (registration.status !== 'PENDING' || event.status !== 'ACTIVE') {
+          return { status: 409, message: 'Bu katılım için ödeme alınamaz.' };
+        }
+
+        const ticket = await Ticket.findOne({
+          where: { ticket_id: registration.ticket_id, event_id: event.event_id },
+          transaction,
+          lock: transaction.LOCK.UPDATE
+        });
+
+        if (!ticket || Number(ticket.price) <= 0) {
+          return { status: 409, message: 'Geçerli bilet fiyatı bulunamadı.' };
+        }
+
+        const payment = await Payment.create({
+          registration_id: registration.registration_id,
+          amount: ticket.price,
+          status: 'SUCCESS',
+          provider_reference: reference,
+          created_at: new Date()
+        }, { transaction });
+
+        await registration.update({ status: 'CONFIRMED' }, { transaction });
+
+        return { status: 201, payment, registration };
+      });
+
+      if (!result.payment) {
+        return res.status(result.status).json({
+          success: false,
+          message: result.message
+        });
+      }
+
+      return res.status(result.status).json({
+        success: true,
+        data: {
+          payment_id: result.payment.payment_id,
+          amount: result.payment.amount,
+          payment_status: result.payment.status,
+          registration_id: result.registration.registration_id,
+          registration_status: result.registration.status
+        }
+      });
+    } catch (error) {
+      console.error('Test ödeme hatası:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Test ödemesi kaydedilemedi.'
+      });
+    }
+  }
+);
 module.exports = router;
