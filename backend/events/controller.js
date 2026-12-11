@@ -19,7 +19,7 @@ const editableFields = [
   'status',
   'organizer_id',
   'category_id',
-  'location_id,',
+  'location_id',
   'is_outdoor'
 ];
 
