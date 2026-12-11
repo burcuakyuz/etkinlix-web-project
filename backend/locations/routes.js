@@ -4,6 +4,8 @@ const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
 
 const router = express.Router();
+const { Op } = require('sequelize');
+const Event = require('../common/models/Event');
 
 router.get('/', async (req, res) => {
   try {
@@ -54,6 +56,96 @@ router.post('/', check, has('ADMIN'), async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Mekân eklenemedi.'
+    });
+  }
+});
+router.patch('/:locationId', check, has('ADMIN'), async (req, res) => {
+  const { locationId } = req.params;
+  const id = Number(locationId);
+
+  if (!/^[1-9]\d*$/.test(locationId) || id > 2147483647) {
+    return res.status(400).json({
+      success: false,
+      message: 'Mekân numarası geçersiz.'
+    });
+  }
+
+  const body = req.body ?? {};
+  const updates = {};
+
+  for (const [field, maxLength] of [
+    ['name', 150],
+    ['address', Infinity],
+    ['city', 100]
+  ]) {
+    if (!Object.hasOwn(body, field)) continue;
+
+    const value = typeof body[field] === 'string' ? body[field].trim() : '';
+
+    if (!value || value.length > maxLength) {
+      return res.status(400).json({
+        success: false,
+        message: `${field} alanı geçersiz.`
+      });
+    }
+
+    updates[field] = value;
+  }
+
+  if (Object.hasOwn(body, 'capacity')) {
+    const { capacity } = body;
+
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 2147483647) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kapasite pozitif bir tam sayı olmalıdır.'
+      });
+    }
+
+    updates.capacity = capacity;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Güncellenecek en az bir mekân alanı gönderin.'
+    });
+  }
+
+  try {
+    const location = await Location.findByPk(id);
+
+    if (!location) {
+      return res.status(404).json({
+        success: false,
+        message: 'Mekân bulunamadı.'
+      });
+    }
+
+    if (updates.capacity !== undefined) {
+      const largerEvent = await Event.findOne({
+        where: {
+          location_id: id,
+          capacity: { [Op.gt]: updates.capacity }
+        },
+        attributes: ['event_id']
+      });
+
+      if (largerEvent) {
+        return res.status(409).json({
+          success: false,
+          message: 'Mekân kapasitesi bağlı bir etkinliğin kapasitesinden düşük olamaz.'
+        });
+      }
+    }
+
+    await location.update(updates);
+    return res.json({ success: true, data: location });
+  } catch (error) {
+    console.error('Mekân güncelleme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Mekân güncellenemedi.'
     });
   }
 });
