@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 
 type ProfileSection = 'general' | 'events' | 'reviews';
+type EventFilter = 'all' | 'upcoming' | 'completed';
 
 @Component({
   selector: 'app-profile',
@@ -18,6 +19,11 @@ export class Profile {
 
   readonly user = this.auth.currentUser;
   readonly activeSection = signal<ProfileSection>('general');
+readonly eventFilter = signal<EventFilter>('all');
+
+selectEventFilter(filter: EventFilter): void {
+  this.eventFilter.set(filter);
+}
 
   // Sol menü başlangıçta açık
   readonly sidebarCollapsed = signal(false);

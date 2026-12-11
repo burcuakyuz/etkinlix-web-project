@@ -293,53 +293,137 @@
         }
 
         <!-- ETKİNLİKLERİM SAYFASI -->
-        @else if (activeSection() === 'events') {
+        
+@else if (activeSection() === 'events') {
 
-          <div class="content-header">
+  <!-- ETKİNLİKLERİM BAŞLIĞI -->
+  <div class="content-header">
+    <div>
+      <span class="eyebrow">ETKİNLİK HESABIM</span>
 
-            <div>
+      <h1>Etkinliklerim</h1>
 
-              <span class="eyebrow">
-                ETKİNLİK HESABIM
-              </span>
+      <p>
+        Katıldığın etkinlikleri ve bilet bilgilerini
+        tek bir yerden takip edebilirsin.
+      </p>
+    </div>
+  </div>
 
-              <h1>Etkinliklerim</h1>
+  <!-- ETKİNLİK İSTATİSTİKLERİ -->
+  <div class="event-stats">
 
-              <p>
-                Katıldığın etkinlikleri ve biletlerini
-                bu bölümden takip edebileceksin.
-              </p>
+    <div class="event-stat-card">
+      <span class="stat-icon">🎟️</span>
 
-            </div>
+      <div class="stat-details">
+        <strong>—</strong>
+        <span>Toplam Katılım</span>
+      </div>
+    </div>
 
-          </div>
+    <div class="event-stat-card">
+      <span class="stat-icon">📅</span>
 
-          <div class="empty-events">
+      <div class="stat-details">
+        <strong>—</strong>
+        <span>Yaklaşan Etkinlikler</span>
+      </div>
+    </div>
 
-            <div class="empty-icon">🎟️</div>
+    <div class="event-stat-card">
+      <span class="stat-icon">✅</span>
 
-            <h2>
-              Etkinliklerim alanı hazırlanıyor
-            </h2>
+      <div class="stat-details">
+        <strong>—</strong>
+        <span>Tamamlanan Etkinlikler</span>
+      </div>
+    </div>
 
-            <p>
-              Etkinlik katılım ve bilet işlemleri
-              backend ile bağlandığında
-              etkinliklerin burada listelenecek.
-            </p>
+  </div>
 
-            <a routerLink="/events" class="discover-button">
+  <!-- FİLTRE ALANI -->
+  <div class="my-events-toolbar">
 
-              Etkinliklere Göz At
+    <h2>Katılım Kayıtlarım</h2>
 
-              <span>→</span>
+    <div class="my-events-filters">
 
-            </a>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'all'"
+        [attr.aria-pressed]="eventFilter() === 'all'"
+        (click)="selectEventFilter('all')"
+      >
+        Tümü
+      </button>
 
-          </div>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'upcoming'"
+        [attr.aria-pressed]="eventFilter() === 'upcoming'"
+        (click)="selectEventFilter('upcoming')"
+      >
+        Yaklaşan
+      </button>
 
-        }
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'completed'"
+        [attr.aria-pressed]="eventFilter() === 'completed'"
+        (click)="selectEventFilter('completed')"
+      >
+        Tamamlanan
+      </button>
 
+    </div>
+  </div>
+
+  <!-- ETKİNLİK LİSTESİ ALANI -->
+  <div class="my-events-empty">
+
+    <div class="my-events-empty-icon">🎟️</div>
+
+    @if (eventFilter() === 'all') {
+
+      <h3>Etkinlik kayıtların burada görüntülenecek</h3>
+
+      <p>
+        Katıldığın tüm etkinlikleri ve bilet bilgilerini,
+        katılım sistemi tamamlandığında burada görebileceksin.
+      </p>
+
+    } @else if (eventFilter() === 'upcoming') {
+
+      <h3>Yaklaşan etkinlikler</h3>
+
+      <p>
+        Katıldığın ve henüz gerçekleşmemiş etkinlikler
+        bu bölümde listelenecek.
+      </p>
+
+    } @else {
+
+      <h3>Tamamlanan etkinlikler</h3>
+
+      <p>
+        Geçmişte katıldığın etkinlikleri bu alanda
+        görüntüleyebilecek ve değerlendirebileceksin.
+      </p>
+
+    }
+
+    <a routerLink="/events" class="discover-button">
+      Etkinlikleri Keşfet
+      <span>→</span>
+    </a>
+
+  </div>
+
+}
         <!-- DEĞERLENDİRMELERİM SAYFASI -->
         @else if (activeSection() === 'reviews') {
 

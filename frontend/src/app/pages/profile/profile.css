@@ -603,3 +603,197 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+/* ===================================
+   ETKİNLİKLERİM SAYFASI
+=================================== */
+
+/* İSTATİSTİK KARTLARI */
+
+.event-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.event-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 106px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ededed;
+  border-radius: 13px;
+  box-sizing: border-box;
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff0ee;
+  font-size: 23px;
+}
+
+.stat-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-details strong {
+  color: #222;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.stat-details span {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* BAŞLIK VE FİLTRELER */
+
+.my-events-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.my-events-toolbar h2 {
+  margin: 0;
+  color: #222;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.my-events-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid #ededed;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.filter-btn {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #777;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.filter-btn:hover {
+  background: #fff8f7;
+  color: #f65858;
+}
+
+.filter-btn.active {
+  background: #f65858;
+  color: #fff;
+}
+
+/* BOŞ ETKİNLİK LİSTESİ */
+
+.my-events-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 320px;
+  padding: 35px 25px;
+  border: 1px dashed #ffd8d4;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.my-events-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: #fff0ee;
+  font-size: 30px;
+}
+
+.my-events-empty h3 {
+  margin: 0;
+  color: #222;
+  font-size: 20px;
+}
+
+.my-events-empty p {
+  max-width: 430px;
+  margin: 0 0 8px;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+  .event-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .event-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .my-events-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .my-events-filters {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .event-stat-card {
+    padding: 16px;
+  }
+
+  .my-events-filters {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .filter-btn {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .my-events-empty {
+    padding: 30px 18px;
+  }
+
+  .my-events-empty h3 {
+    font-size: 18px;
+  }
+}
