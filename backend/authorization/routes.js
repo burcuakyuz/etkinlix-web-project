@@ -6,7 +6,7 @@ const { User } = require('../common/models/associations');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { check } = require('../common/middlewares/IsAuthenticated');
-
+const EventReview = require('../common/models/EventReview');
 router.post('/signup', async (req, res) => {
   try {
     const { name, surname, email, password, phone } = req.body || {};
@@ -184,5 +184,25 @@ router.get('/users/me', check, async (req, res) => {
     });
   }
 });
+router.get('/users/me/reviews', check, async (req, res) => {
+  try {
+    const reviews = await EventReview.findAll({
+      where: { user_id: req.user.user_id },
+      attributes: ['review_id', 'event_id', 'rating', 'comment', 'created_at'],
+      include: [{
+        association: 'event',
+        attributes: ['event_id', 'title', 'event_date']
+      }],
+      order: [['created_at', 'DESC'], ['review_id', 'DESC']]
+    });
 
+    return res.json({ success: true, data: reviews });
+  } catch (error) {
+    console.error('Kullanıcı değerlendirmeleri listelenemedi:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Değerlendirmelerin getirilemedi.'
+    });
+  }
+});
 module.exports = router;

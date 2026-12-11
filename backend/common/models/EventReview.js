@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../database');
 const User = require('./User');
+const Event = require('./Event');
 
 const EventReview = sequelize.define('EventReview', {
   review_id: {
@@ -19,5 +20,5 @@ const EventReview = sequelize.define('EventReview', {
 });
 
 EventReview.belongsTo(User, { foreignKey: 'user_id', as: 'author' });
-
+EventReview.belongsTo(Event, { foreignKey: 'event_id', as: 'event' });
 module.exports = EventReview;
