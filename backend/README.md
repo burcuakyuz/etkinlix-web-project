@@ -42,7 +42,7 @@ pgAdmin Query Tool'u `etkinlix_db` üzerinde açın. `backend/migrations` altın
 2. `002_add_event_weather_fields.sql`
 3. `003_add_payment_refunded_at.sql`
 4. `004_add_location_coordinate_checks.sql`
-
+5. `005_create_user_interests.sql`
 Mevcut bir veritabanında yalnızca eksik migration dosyalarını uygulayın. `002` ile eklenen `locations_coordinates_pair` kısıtı varsa bu dosya zaten uygulanmıştır. `sync-db.js` mevcut tabloların eksik sütunlarını tamamlamak için kullanılmaz.
 
 ## 3. API'yi başlatma ve kontrol

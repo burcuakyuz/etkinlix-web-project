@@ -9,6 +9,8 @@ const {
   Payment
 } = require('../common/models/associations');
 const EventController = require('./controller');
+const EventReview = require('../common/models/EventReview');
+const UserInterest = require('../common/models/UserInterest');
 const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
@@ -154,24 +156,45 @@ router.get('/', async (req, res) => {
 });
 router.get('/recommendations', check, async (req, res) => {
   try {
-    const registrations = await Registration.findAll({
-      where: {
-        user_id: req.user.user_id,
-        status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
-      },
-      attributes: ['event_id', 'status'],
-      include: [{ association: 'event', attributes: ['category_id'] }]
-    });
+       const userId = req.user.user_id;
+    const now = new Date();
+
+    const [registrations, interests, reviews] = await Promise.all([
+      Registration.findAll({
+        where: {
+          user_id: userId,
+          status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
+        },
+        attributes: ['event_id', 'status'],
+        include: [{
+          association: 'event',
+          attributes: ['category_id', 'event_date', 'end_time', 'status']
+        }]
+      }),
+      UserInterest.findAll({ where: { user_id: userId }, attributes: ['category_id'] }),
+      EventReview.findAll({ where: { user_id: userId }, attributes: ['event_id', 'rating'] })
+    ]);
 
     const joinedEventIds = registrations.map((item) => item.event_id);
-    const categoryIds = [...new Set(
-      registrations
-        .filter((item) => item.status === 'CONFIRMED')
-        .map((item) => item.event?.category_id)
-        .filter((id) => id != null)
-    )];
+    const scores = new Map(interests.map((item) => [item.category_id, 3]));
+    const ratings = new Map(reviews.map((item) => [item.event_id, item.rating]));
 
-        const [today, currentTime] = getIstanbulDateTime();
+    for (const registration of registrations) {
+      const { event } = registration;
+
+      if (
+        registration.status !== 'CONFIRMED' || event?.category_id == null ||
+        event.status === 'CANCELLED' || !hasReachedEventTime(event, event.end_time, now)
+      ) {
+        continue;
+      }
+
+      const rating = ratings.get(registration.event_id) ?? 3;
+      const score = 1 + (rating - 3);
+      scores.set(event.category_id, (scores.get(event.category_id) ?? 0) + score);
+    }
+
+    const [today, currentTime] = getIstanbulDateTime(now);
 
     const where = {
       status: 'ACTIVE',
@@ -195,46 +218,31 @@ router.get('/recommendations', check, async (req, res) => {
       `)
     };
 
-    const options = {
+       if (joinedEventIds.length) {
+      where.event_id = { [Op.notIn]: joinedEventIds };
+    }
+
+    const order = [['event_date', 'ASC'], ['start_time', 'ASC'], ['event_id', 'ASC']];
+    const scoredCategories = [...scores].filter(([id, score]) =>
+      Number.isInteger(id) && Number.isSafeInteger(score) && score !== 0
+    );
+
+    if (scoredCategories.length) {
+      const clauses = scoredCategories.map(([id, score]) => `WHEN ${id} THEN ${score}`);
+      order.unshift([
+        sequelize.literal(`CASE "Event"."category_id" ${clauses.join(' ')} ELSE 0 END`),
+        'DESC'
+      ]);
+    }
+
+    const events = await Event.findAll({
+      where,
       include: ['category', 'location', 'tickets'],
-      order: [['event_date', 'ASC'], ['start_time', 'ASC'], ['event_id', 'ASC']]
-    };
-
-    const limit = 6;
-    const preferred = categoryIds.length
-      ? await Event.findAll({
-          ...options,
-          where: {
-            ...where,
-            category_id: { [Op.in]: categoryIds },
-            event_id: { [Op.notIn]: joinedEventIds }
-          },
-          limit
-        })
-      : [];
-
-    const excludedIds = [
-      ...joinedEventIds,
-      ...preferred.map((event) => event.event_id)
-    ];
-
-    const upcoming = preferred.length < limit
-      ? await Event.findAll({
-          ...options,
-          where: {
-            ...where,
-            ...(excludedIds.length
-              ? { event_id: { [Op.notIn]: excludedIds } }
-              : {})
-          },
-          limit: limit - preferred.length
-        })
-      : [];
-
-    return res.json({
-      success: true,
-      data: [...preferred, ...upcoming].map(toEventResponse)
+      order,
+      limit: 6
     });
+
+    return res.json({ success: true, data: events.map(toEventResponse) });
   } catch (error) {
     console.error('Etkinlik önerisi hatası:', error);
     return res.status(500).json({
