@@ -620,3 +620,22 @@
     font-size: 19px;
   }
 }
+.join-feedback {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #eaf8ef;
+  color: #24764a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.join-feedback.error {
+  background: #fff0ee;
+  color: #d94444;
+}
+
+.join-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -213,20 +213,35 @@
 
           }
 
-          <button
-            class="join-btn"
-            type="button"
-            disabled
-          >
-            Katılım İşlemleri Yakında
-          </button>
+      
+<button
+  class="join-btn"
+  type="button"
+  [disabled]="joining() || !selectedTicket()"
+  (click)="joinEvent()"
+>
+  @if (joining()) {
+    İşlem Yapılıyor...
+  } @else {
+    Katılım Kaydı Oluştur
+  }
+</button>
 
-          <p class="booking-note">
-            Bilet ve kontenjan bilgileri örnektir.
-            Gerçek katılım ve ödeme işlemleri
-            henüz aktif değildir.
-          </p>
+@if (joinMessage()) {
+  <div
+    class="join-feedback"
+    [class.error]="joinError()"
+    role="status"
+  >
+    {{ joinMessage() }}
+  </div>
+}
 
+
+        <p class="booking-note">
+  Katılım kaydı oluşturmak ödeme veya kesin
+  bilet onayı anlamına gelmez.
+</p>
         </section>
 
         <!-- KÜÇÜK HAVA DURUMU KARTI -->

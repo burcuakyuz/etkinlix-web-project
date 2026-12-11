@@ -21,6 +21,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { EventDataService } from '../../services/event-data';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RegistrationService } from '../../services/registration';
+import { Auth } from '../../services/auth';
 
 registerLocaleData(localeTr);
 
@@ -32,7 +36,78 @@ registerLocaleData(localeTr);
   styleUrl: './event-detail.css'
 })
 export class EventDetail {
+private readonly registrationService = inject(RegistrationService);
+private readonly auth = inject(Auth);
+private readonly router = inject(Router);
 
+readonly joining = signal(false);
+readonly joinMessage = signal('');
+readonly joinError = signal(false);
+
+joinEvent(): void {
+  if (this.joining()) return;
+
+  const event = this.event();
+  const ticket = this.selectedTicket();
+
+  this.joinMessage.set('');
+  this.joinError.set(false);
+
+  if (!event || !ticket) {
+    this.joinError.set(true);
+    this.joinMessage.set('Lütfen bir bilet türü seçin.');
+    return;
+  }
+
+  if (!this.auth.currentUser()) {
+    this.router.navigate(['/login']);
+    return;
+  }
+
+  if (ticket.remaining <= 0) {
+    this.joinError.set(true);
+    this.joinMessage.set('Bu bilet türünün kontenjanı dolmuş.');
+    return;
+  }
+
+  this.joining.set(true);
+
+  this.registrationService.register(
+    event.event_id,
+    ticket.ticket_id
+  ).subscribe({
+    next: (response) => {
+      this.joining.set(false);
+
+      if (response.success) {
+        this.joinMessage.set(
+          'Katılım kaydın oluşturuldu. Ödeme ve onay durumunu Etkinliklerim bölümünden takip edebilirsin.'
+        );
+      } else {
+        this.joinError.set(true);
+        this.joinMessage.set(
+          response.message || 'Katılım kaydı oluşturulamadı.'
+        );
+      }
+    },
+
+    error: (error: HttpErrorResponse) => {
+      this.joining.set(false);
+      this.joinError.set(true);
+
+      if (error.status === 401) {
+        this.joinMessage.set(
+          'Oturumun geçersiz veya süresi dolmuş. Lütfen yeniden giriş yap.'
+        );
+      } else {
+        this.joinMessage.set(
+          error.error?.message ||
+          'Katılım işlemi sırasında bir hata oluştu.'
+        );
+      }
+    }
+  });
+}
   private readonly route = inject(ActivatedRoute);
   private readonly eventService = inject(EventDataService);
 
