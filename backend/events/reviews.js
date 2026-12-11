@@ -138,5 +138,63 @@ router.post('/', check, async (req, res) => {
     });
   }
 });
+router.patch('/:reviewId', check, async (req, res) => {
+  const { reviewId } = req.params;
+  const id = Number(reviewId);
+
+  if (!/^[1-9]\d*$/.test(reviewId) || id > 2147483647) {
+    return res.status(400).json({
+      success: false,
+      message: 'Değerlendirme numarası geçersiz.'
+    });
+  }
+
+  const body = req.body ?? {};
+  const { rating, comment } = body;
+  const hasRating = Object.hasOwn(body, 'rating');
+  const hasComment = Object.hasOwn(body, 'comment');
+
+  if (
+    (!hasRating && !hasComment) ||
+    (hasRating && (!Number.isInteger(rating) || rating < 1 || rating > 5)) ||
+    (hasComment && comment !== null &&
+      (typeof comment !== 'string' || [...comment.trim()].length > 1000))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Puan veya yorum gönderin. Puan 1–5 arasında, yorum en fazla 1000 karakter olmalıdır.'
+    });
+  }
+
+  const updates = {};
+  if (hasRating) updates.rating = rating;
+  if (hasComment) updates.comment = comment?.trim() || null;
+
+  try {
+    const [, [review]] = await EventReview.update(updates, {
+      where: {
+        review_id: id,
+        event_id: res.locals.eventId,
+        user_id: req.user.user_id
+      },
+      returning: true
+    });
+
+    if (!review) {
+      return res.status(404).json({
+        success: false,
+        message: 'Değerlendirme bulunamadı.'
+      });
+    }
+
+    return res.json({ success: true, data: review });
+  } catch (error) {
+    console.error('Değerlendirme güncelleme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Değerlendirme güncellenemedi.'
+    });
+  }
+});
 
 module.exports = router;
