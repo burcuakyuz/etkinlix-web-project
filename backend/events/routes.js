@@ -14,6 +14,14 @@ const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
 
 const router = express.Router();
+function validCoordinates(latitude, longitude) {
+  if (latitude === null && longitude === null) {
+    return true;
+  }
+
+  return Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+}
 router.use('/:eventId/reviews', require('./reviews'));
 
 function isValidDate(value) {
@@ -654,8 +662,33 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
         return { registration };
       }
 
-      if (registration.status !== 'PENDING') {
-        return { status: 409, message: 'Yalnızca bekleyen katılımlar iptal edilebilir.' };
+            let paymentToRefund = null;
+
+      if (registration.status === 'CONFIRMED') {
+        if (event.status === 'COMPLETED') {
+          return { status: 409, message: 'Tamamlanmış etkinliğin katılımı iptal edilemez.' };
+        }
+
+        if (process.env.ENABLE_TEST_PAYMENTS !== 'true') {
+          return { status: 409, message: 'Test iadesi etkin değil.' };
+        }
+
+        paymentToRefund = await Payment.findOne({
+          where: {
+            registration_id: registration.registration_id,
+            provider_reference: `TEST-${registration.registration_id}`,
+            status: 'SUCCESS',
+            refunded_at: null
+          },
+          transaction,
+          lock: transaction.LOCK.UPDATE
+        });
+
+        if (!paymentToRefund) {
+          return { status: 409, message: 'İade edilebilir test ödemesi bulunamadı.' };
+        }
+      } else if (registration.status !== 'PENDING') {
+        return { status: 409, message: 'Bu katılım iptal edilemez.' };
       }
 
       const ticket = await Ticket.findOne({
@@ -667,7 +700,9 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
       if (!ticket || ticket.available_quantity >= ticket.total_quantity) {
         return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
       }
-
+if (paymentToRefund) {
+  await paymentToRefund.update({ refunded_at: new Date() }, { transaction });
+}
       await registration.update({ status: 'CANCELLED' }, { transaction });
       await ticket.increment('available_quantity', { by: 1, transaction });
 
