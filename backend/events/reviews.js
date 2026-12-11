@@ -1,6 +1,7 @@
 const express = require('express');
 const { UniqueConstraintError } = require('sequelize');
 const sequelize = require('../common/database');
+const { hasReachedEventTime } = require('./event-time');
 const { Event, Registration } = require('../common/models/associations');
 const EventReview = require('../common/models/EventReview');
 const { check } = require('../common/middlewares/IsAuthenticated');
@@ -85,7 +86,7 @@ router.post('/', check, async (req, res) => {
         return { status: 404, message: 'Etkinlik bulunamadı.' };
       }
 
-      if (event.status !== 'COMPLETED') {
+            if (event.status !== 'COMPLETED' || !hasReachedEventTime(event, event.end_time)) {
         return { status: 409, message: 'Etkinlik henüz tamamlanmadı.' };
       }
 

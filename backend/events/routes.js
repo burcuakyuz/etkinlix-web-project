@@ -12,7 +12,7 @@ const EventController = require('./controller');
 const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
-
+const { hasReachedEventTime } = require('./event-time');
 const router = express.Router();
 function validCoordinates(latitude, longitude) {
   if (latitude === null && longitude === null) {
@@ -542,7 +542,9 @@ router.post('/:eventId/registrations', check, async (req, res) => {
       if (event.status !== 'ACTIVE') {
         return { status: 409, message: 'Bu etkinlik katılıma açık değil.' };
       }
-
+      if (hasReachedEventTime(event, event.start_time)) {
+        return { status: 409, message: 'Başlamış etkinliklere kayıt yapılamaz.' };
+      }
       const ticket = await Ticket.findOne({
         where: { ticket_id: ticketId, event_id: event.event_id },
         transaction,
