@@ -6,6 +6,7 @@ const { has } = require('../common/middlewares/CheckPermission');
 const router = express.Router();
 const { Op } = require('sequelize');
 const Event = require('../common/models/Event');
+const sequelize = require('../common/database');
 
 router.get('/', async (req, res) => {
   try {
@@ -146,6 +147,54 @@ router.patch('/:locationId', check, has('ADMIN'), async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Mekân güncellenemedi.'
+    });
+  }
+});
+router.delete('/:locationId', check, has('ADMIN'), async (req, res) => {
+  const { locationId } = req.params;
+  const id = Number(locationId);
+
+  if (!/^[1-9]\d*$/.test(locationId) || id > 2147483647) {
+    return res.status(400).json({
+      success: false,
+      message: 'Mekân numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const location = await Location.findByPk(id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!location) {
+        return { status: 404, message: 'Mekân bulunamadı.' };
+      }
+
+      const linkedEvent = await Event.findOne({
+        where: { location_id: id },
+        attributes: ['event_id'],
+        transaction
+      });
+
+      if (linkedEvent) {
+        return { status: 409, message: 'Etkinliğe bağlı mekân silinemez.' };
+      }
+
+      await location.destroy({ transaction });
+      return { status: 200, message: 'Mekân silindi.' };
+    });
+
+    return res.status(result.status).json({
+      success: result.status === 200,
+      message: result.message
+    });
+  } catch (error) {
+    console.error('Mekân silme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Mekân silinemedi.'
     });
   }
 });
