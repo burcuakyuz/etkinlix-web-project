@@ -33,7 +33,28 @@ export class Auth {
 
   private apiUrl = 'http://localhost:3000';
 
-  currentUser = signal<AuthUser | null>(null);
+ 
+currentUser = signal<AuthUser | null>(this.getStoredUser());
+
+private getStoredUser(): AuthUser | null {
+  if (typeof sessionStorage === 'undefined') {
+    return null;
+  }
+
+  const storedUser = sessionStorage.getItem('etkinlix_user');
+  const token = sessionStorage.getItem('etkinlix_token');
+
+  if (!storedUser || !token) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(storedUser) as AuthUser;
+  } catch {
+    return null;
+  }
+}
+
 
   register(userData: RegisterData): Observable<unknown> {
     return this.http.post(

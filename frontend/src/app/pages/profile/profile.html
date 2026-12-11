@@ -1,0 +1,443 @@
+
+<section class="account-page">
+
+  @if (user(); as user) {
+
+    <div
+      class="account-layout"
+      [class.sidebar-collapsed]="sidebarCollapsed()"
+    >
+
+      <!-- SOL AÇILIR KAPANIR MENÜ -->
+      <aside class="account-sidebar">
+
+        <div class="sidebar-top">
+
+          <!-- MENÜ BAŞLIĞI -->
+          <div class="sidebar-heading">
+
+            @if (!sidebarCollapsed()) {
+              <span>HESABIM</span>
+            }
+
+            <button
+              type="button"
+              class="toggle-button"
+              (click)="toggleSidebar()"
+              [attr.aria-label]="sidebarCollapsed() ? 'Menüyü aç' : 'Menüyü daralt'"
+              [attr.aria-expanded]="!sidebarCollapsed()"
+              title="Menüyü aç / daralt"
+            >
+              ☰
+            </button>
+
+          </div>
+
+          <!-- KULLANICI BİLGİLERİ -->
+          <div class="sidebar-user">
+
+            <div class="sidebar-avatar">
+              {{ initials() }}
+            </div>
+
+            @if (!sidebarCollapsed()) {
+
+              <div class="sidebar-user-info">
+
+                <h2>{{ fullName() }}</h2>
+
+                <p>{{ user.email }}</p>
+
+                <span class="role-badge">
+                  {{ roleLabel() }}
+                </span>
+
+              </div>
+
+            }
+
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- SOL MENÜ SEÇENEKLERİ -->
+          <nav class="sidebar-nav" aria-label="Hesap menüsü">
+
+            <!-- GENEL BİLGİLER -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'general'"
+              [attr.aria-current]="activeSection() === 'general' ? 'page' : null"
+              title="Genel Bilgiler"
+              (click)="selectSection('general')"
+            >
+
+              <span class="menu-icon">👤</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Genel Bilgiler
+                </span>
+              }
+
+            </button>
+
+            <!-- ETKİNLİKLERİM -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'events'"
+              [attr.aria-current]="activeSection() === 'events' ? 'page' : null"
+              title="Etkinliklerim"
+              (click)="selectSection('events')"
+            >
+
+              <span class="menu-icon">🎟️</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Etkinliklerim
+                </span>
+              }
+
+            </button>
+
+            <!-- DEĞERLENDİRMELERİM -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'reviews'"
+              [attr.aria-current]="activeSection() === 'reviews' ? 'page' : null"
+              title="Değerlendirmelerim"
+              (click)="selectSection('reviews')"
+            >
+
+              <span class="menu-icon">⭐</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Değerlendirmelerim
+                </span>
+              }
+
+            </button>
+
+            <!-- ETKİNLİKLERİ KEŞFET -->
+            <a
+              routerLink="/events"
+              class="menu-item"
+              title="Etkinlikleri Keşfet"
+              aria-label="Etkinlikleri Keşfet"
+            >
+
+              <span class="menu-icon">🔎</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Etkinlikleri Keşfet
+                </span>
+              }
+
+            </a>
+
+          </nav>
+
+        </div>
+
+        <!-- SOL MENÜNÜN ALT KISMI -->
+        <div class="sidebar-bottom">
+
+          <button
+            type="button"
+            class="menu-item logout-item"
+            title="Çıkış Yap"
+            aria-label="Çıkış Yap"
+            (click)="logout()"
+          >
+
+            <span class="menu-icon">↪</span>
+
+            @if (!sidebarCollapsed()) {
+              <span class="menu-text">
+                Çıkış Yap
+              </span>
+            }
+
+          </button>
+
+        </div>
+
+      </aside>
+
+      <!-- SAĞ ANA İÇERİK -->
+      <main class="account-content">
+
+        <!-- GENEL BİLGİLER SAYFASI -->
+        @if (activeSection() === 'general') {
+
+          <div class="content-header">
+
+            <div>
+
+              <span class="eyebrow">
+                HESAP BİLGİLERİ
+              </span>
+
+              <h1>Kişisel Bilgiler</h1>
+
+              <p>
+                Hesabına kayıtlı kişisel bilgilerini
+                bu alanda görüntüleyebilirsin.
+              </p>
+
+            </div>
+
+            <span class="account-status">
+              <span class="status-dot"></span>
+              Oturum açık
+            </span>
+
+          </div>
+
+          <!-- KİŞİSEL BİLGİLER -->
+          <div class="personal-grid">
+
+            <div class="personal-item">
+
+              <span class="field-icon">👤</span>
+
+              <div>
+                <span class="field-label">AD</span>
+                <strong>{{ user.name }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">👤</span>
+
+              <div>
+                <span class="field-label">SOYAD</span>
+                <strong>{{ user.surname }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">✉️</span>
+
+              <div>
+                <span class="field-label">
+                  E-POSTA ADRESİ
+                </span>
+                <strong>{{ user.email }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">🛡️</span>
+
+              <div>
+                <span class="field-label">
+                  HESAP TÜRÜ
+                </span>
+                <strong>{{ roleLabel() }}</strong>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- BİLGİLENDİRME -->
+          <div class="account-info-note">
+
+            <span class="note-icon">ℹ️</span>
+
+            <p>
+              Hesap bilgilerini düzenleme özelliği
+              ilerleyen aşamada eklenecektir.
+            </p>
+
+          </div>
+
+          <!-- ETKİNLİK YÖNLENDİRMESİ -->
+          <div class="content-footer">
+
+            <div>
+
+              <h3>
+                Yeni etkinlikleri keşfetmeye hazır mısın?
+              </h3>
+
+              <p>
+                İlgi alanlarına uygun etkinlikleri incele.
+              </p>
+
+            </div>
+
+            <a routerLink="/events" class="discover-button">
+
+              Etkinlikleri Keşfet
+
+              <span>→</span>
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- ETKİNLİKLERİM SAYFASI -->
+        @else if (activeSection() === 'events') {
+
+          <div class="content-header">
+
+            <div>
+
+              <span class="eyebrow">
+                ETKİNLİK HESABIM
+              </span>
+
+              <h1>Etkinliklerim</h1>
+
+              <p>
+                Katıldığın etkinlikleri ve biletlerini
+                bu bölümden takip edebileceksin.
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="empty-events">
+
+            <div class="empty-icon">🎟️</div>
+
+            <h2>
+              Etkinliklerim alanı hazırlanıyor
+            </h2>
+
+            <p>
+              Etkinlik katılım ve bilet işlemleri
+              backend ile bağlandığında
+              etkinliklerin burada listelenecek.
+            </p>
+
+            <a routerLink="/events" class="discover-button">
+
+              Etkinliklere Göz At
+
+              <span>→</span>
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- DEĞERLENDİRMELERİM SAYFASI -->
+        @else if (activeSection() === 'reviews') {
+
+          <div class="content-header">
+
+            <div>
+
+              <span class="eyebrow">
+                KATILIMCI DENEYİMLERİ
+              </span>
+
+              <h1>Değerlendirmelerim</h1>
+
+              <p>
+                Katıldığın etkinliklere verdiğin
+                puanları ve yazdığın yorumları
+                bu bölümden takip edebileceksin.
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- DEĞERLENDİRME BAŞLIĞI -->
+          <div class="reviews-summary">
+
+            <div class="summary-icon">⭐</div>
+
+            <div>
+
+              <h3>Yorumların ve Puanların</h3>
+
+              <p>
+                Değerlendirmelerin bu alanda listelenecek.
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- DEĞERLENDİRME BOŞ DURUMU -->
+          <div class="empty-reviews">
+
+            <div class="empty-icon">💬</div>
+
+            <h2>
+              Değerlendirmeler yakında burada!
+            </h2>
+
+            <p>
+              Değerlendirme sistemi backend ile
+              bağlandığında, katıldığın etkinliklere
+              verdiğin yıldız puanları ve yorumların
+              burada görüntülenecek.
+            </p>
+
+            <a routerLink="/events" class="discover-button">
+
+              Etkinlikleri Keşfet
+
+              <span>→</span>
+
+            </a>
+
+          </div>
+
+        }
+
+      </main>
+
+    </div>
+
+  } @else {
+
+    <!-- GİRİŞ YAPILMAMIŞSA -->
+    <div class="login-required">
+
+      <div class="empty-icon">🔒</div>
+
+      <h2>
+        Profilini görüntülemek için giriş yapmalısın
+      </h2>
+
+      <p>
+        Hesap bilgilerine erişmek için
+        oturum aç.
+      </p>
+
+      <a routerLink="/login" class="discover-button">
+
+        Giriş Yap
+
+        <span>→</span>
+
+      </a>
+
+    </div>
+
+  }
+
+</section>

@@ -6,6 +6,7 @@ import { Register } from './pages/register/register';
 import { Login } from './pages/login/login';
 import { Events } from './pages/events/events';
 import { EventDetail } from './pages/event-detail/event-detail';
+import { Profile } from './pages/profile/profile';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -16,5 +17,7 @@ export const routes: Routes = [
     path: 'event-detail/:id',
     component: EventDetail
   },
+  { path: 'profile', component: Profile },
+  
   { path: '**', redirectTo: '' }
 ];

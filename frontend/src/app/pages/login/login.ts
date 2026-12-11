@@ -1,7 +1,7 @@
 
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 
 @Component({
@@ -12,6 +12,7 @@ import { Auth } from '../../services/auth';
 })
 export class Login {
   private auth = inject(Auth);
+  private router = inject(Router);
 
   email = '';
   password = '';
@@ -28,19 +29,22 @@ export class Login {
     this.isLoading.set(true);
 
     this.auth.login(this.email, this.password).subscribe({
-      next: (response) => {
 
-        // Başarılı girişte oturum bilgilerini kaydet
-        this.auth.setSession(response.token, response.user);
+next: (response) => {
 
-        // Kullanıcıya başarı mesajı göster
-        this.message.set('Giriş başarılı! Hoş geldiniz.');
-        this.isError.set(false);
-        this.isLoading.set(false);
+  // Oturum bilgilerini kaydet
+  this.auth.setSession(response.token, response.user);
 
-        // Güvenlik için şifre alanını temizle
-        this.password = '';
-      },
+  this.message.set('Giriş başarılı! Hoş geldiniz.');
+  this.isError.set(false);
+  this.isLoading.set(false);
+
+  // Şifre alanını temizle
+  this.password = '';
+
+  // Kullanıcıyı profil sayfasına yönlendir
+  this.router.navigate(['/profile']);
+},
 
       error: (error) => {
         this.isError.set(true);
