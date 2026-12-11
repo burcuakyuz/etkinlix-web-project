@@ -5,6 +5,7 @@ const { User } = require('../common/models/associations');
 
 const router = express.Router();
 const jwt = require('jsonwebtoken');
+const { check } = require('../common/middlewares/IsAuthenticated');
 
 router.post('/signup', async (req, res) => {
   try {
@@ -161,6 +162,27 @@ router.post('/login', async (req, res) => {
     });
   }
 });
+router.get('/users/me', check, async (req, res) => {
+  try {
+    const user = await User.findByPk(req.user.user_id, {
+      attributes: ['user_id', 'name', 'surname', 'email', 'phone', 'role']
+    });
 
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Kullanıcı bulunamadı.'
+      });
+    }
+
+    return res.json({ success: true, data: user });
+  } catch (error) {
+    console.error('Profil getirme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Profil bilgileri getirilemedi.'
+    });
+  }
+});
 
 module.exports = router;
