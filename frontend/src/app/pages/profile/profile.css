@@ -971,3 +971,257 @@
     padding: 30px 18px;
   }
 }
+
+/* Gerçek katılım kayıtları */
+
+.registration-list {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.registration-card {
+  background: #ffffff;
+  border: 1px solid #ededed;
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.registration-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.registration-card-top h3 {
+  margin: 10px 0 0;
+  font-size: 20px;
+  color: #242424;
+}
+
+.registration-status {
+  display: inline-flex;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: #fff3dc;
+  color: #9a6500;
+}
+
+.status-confirmed {
+  background: #e4f8e9;
+  color: #23834a;
+}
+
+.status-cancelled {
+  background: #ffe8e8;
+  color: #c33e3e;
+}
+
+.registration-card-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.registration-card-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.registration-card-details span {
+  font-size: 13px;
+  color: #777;
+}
+
+.registration-card-details strong {
+  font-size: 15px;
+  color: #292929;
+}
+
+.registration-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #eeeeee;
+  padding-top: 18px;
+}
+
+@media (max-width: 700px) {
+  .registration-card-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cancel-registration-button {
+  background: #ffffff;
+  color: #e14b4b;
+  border: 1px solid #f0b7b7;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-registration-button:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #e14b4b;
+}
+
+.cancel-registration-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.registration-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.registration-error {
+  color: #c33e3e;
+  background: #fff0f0;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+/* ETKİNLİK İPTAL ONAY MODALI */
+
+.cancel-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(20, 24, 35, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.cancel-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 430px;
+  border-radius: 22px;
+  padding: 34px 30px;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16);
+  animation: cancelModalAppear 0.2s ease-out;
+}
+
+.cancel-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #fff0f0;
+  margin: 0 auto 20px;
+  font-size: 29px;
+}
+
+.cancel-modal h2 {
+  font-size: 23px;
+  font-weight: 800;
+  color: #222222;
+  margin: 0 0 14px;
+}
+
+.cancel-modal p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #737373;
+  margin: 0;
+}
+
+.cancel-modal p strong {
+  color: #292929;
+}
+
+.cancel-modal-note {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7f7;
+  color: #a85b5b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cancel-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.cancel-modal-actions button {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cancel-modal-back {
+  background: #ffffff;
+  color: #555555;
+  border: 1px solid #e5e5e5;
+}
+
+.cancel-modal-back:hover:not(:disabled) {
+  background: #f6f6f6;
+}
+
+.cancel-modal-confirm {
+  background: #f2575b;
+  color: #ffffff;
+  border: 1px solid #f2575b;
+}
+
+.cancel-modal-confirm:hover:not(:disabled) {
+  background: #e4474c;
+}
+
+.cancel-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes cancelModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .cancel-modal {
+    padding: 28px 20px;
+  }
+
+  .cancel-modal h2 {
+    font-size: 20px;
+  }
+}

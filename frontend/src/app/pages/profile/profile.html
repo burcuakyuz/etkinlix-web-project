@@ -317,7 +317,7 @@
       <span class="stat-icon">🎟️</span>
 
       <div class="stat-details">
-        <strong>—</strong>
+        <strong>{{ totalRegistrations() }}</strong>
         <span>Toplam Katılım</span>
       </div>
     </div>
@@ -326,7 +326,7 @@
       <span class="stat-icon">📅</span>
 
       <div class="stat-details">
-        <strong>—</strong>
+        <strong>{{ upcomingRegistrations() }}</strong>
         <span>Yaklaşan Etkinlikler</span>
       </div>
     </div>
@@ -335,7 +335,7 @@
       <span class="stat-icon">✅</span>
 
       <div class="stat-details">
-        <strong>—</strong>
+       <strong>{{ completedRegistrations() }}</strong>
         <span>Tamamlanan Etkinlikler</span>
       </div>
     </div>
@@ -383,38 +383,150 @@
   </div>
 
   <!-- ETKİNLİK LİSTESİ ALANI -->
+
+  @if (cancellationError()) {
+  <p class="registration-error">
+    {{ cancellationError() }}
+  </p>
+}
+
+@if (registrationsLoading()) {
+
+  <div class="my-events-empty">
+    <div class="my-events-empty-icon">⏳</div>
+    <h3>Etkinliklerin yükleniyor...</h3>
+    <p>Katılım kayıtların getiriliyor.</p>
+  </div>
+
+} @else if (registrationsError()) {
+
+  <div class="my-events-empty">
+    <div class="my-events-empty-icon">⚠️</div>
+    <h3>Bir sorun oluştu</h3>
+    <p>{{ registrationsError() }}</p>
+
+    <button
+      type="button"
+      class="filter-btn"
+      (click)="loadRegistrations()"
+    >
+      Tekrar Dene
+    </button>
+  </div>
+
+} @else if (filteredRegistrations().length > 0) {
+
+  <div class="registration-list">
+
+    @for (
+      registration of filteredRegistrations();
+      track registration.registration_id
+    ) {
+
+      <div class="registration-card">
+
+        <div class="registration-card-top">
+          <div>
+            <span class="eyebrow">
+              KATILIM KAYDI #{{ registration.registration_id }}
+            </span>
+
+            <h3>
+              {{ registration.event?.title || 'Etkinlik' }}
+            </h3>
+          </div>
+
+          <span
+            class="registration-status"
+            [class.status-pending]="registration.status === 'PENDING'"
+            [class.status-confirmed]="registration.status === 'CONFIRMED'"
+            [class.status-cancelled]="registration.status === 'CANCELLED'"
+          >
+            @switch (registration.status) {
+              @case ('PENDING') {
+                Ödeme Bekleniyor
+              }
+              @case ('CONFIRMED') {
+                Onaylandı
+              }
+              @case ('CANCELLED') {
+                İptal Edildi
+              }
+            }
+          </span>
+        </div>
+
+        <div class="registration-card-details">
+
+          <div>
+            <span>📅 Etkinlik Tarihi</span>
+            <strong>
+              {{ registration.event?.event_date || 'Belirtilmemiş' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>🎟️ Bilet Türü</span>
+            <strong>
+              {{ registration.ticket?.ticket_type || 'Belirtilmemiş' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>💳 Bilet Fiyatı</span>
+            <strong>
+              {{ registration.ticket?.price ?? '—' }} TL
+            </strong>
+          </div>
+
+        </div>
+
+      
+<div class="registration-card-footer">
+
+  @if (registration.status !== 'CANCELLED') {
+    <button
+      type="button"
+      class="cancel-registration-button"
+      [disabled]="cancellingRegistrationId() !== null"
+     (click)="openCancelModal(registration)"
+    >
+      @if (cancellingRegistrationId() === registration.registration_id) {
+        İptal Ediliyor...
+      } @else {
+        Kaydı İptal Et
+      }
+    </button>
+  }
+
+  <a
+    [routerLink]="['/events', registration.event_id]"
+    class="discover-button"
+  >
+    Etkinliği Gör
+    <span>→</span>
+  </a>
+
+</div>
+
+      </div>
+
+    }
+
+  </div>
+
+} @else {
+
   <div class="my-events-empty">
 
     <div class="my-events-empty-icon">🎟️</div>
 
-    @if (eventFilter() === 'all') {
+    <h3>Bu bölümde etkinlik bulunamadı</h3>
 
-      <h3>Etkinlik kayıtların burada görüntülenecek</h3>
-
-      <p>
-        Katıldığın tüm etkinlikleri ve bilet bilgilerini,
-        katılım sistemi tamamlandığında burada görebileceksin.
-      </p>
-
-    } @else if (eventFilter() === 'upcoming') {
-
-      <h3>Yaklaşan etkinlikler</h3>
-
-      <p>
-        Katıldığın ve henüz gerçekleşmemiş etkinlikler
-        bu bölümde listelenecek.
-      </p>
-
-    } @else {
-
-      <h3>Tamamlanan etkinlikler</h3>
-
-      <p>
-        Geçmişte katıldığın etkinlikleri bu alanda
-        görüntüleyebilecek ve değerlendirebileceksin.
-      </p>
-
-    }
+    <p>
+      Seçtiğin filtreye uygun katılım kaydın bulunmuyor.
+      Yeni etkinlikleri keşfedebilirsin.
+    </p>
 
     <a routerLink="/events" class="discover-button">
       Etkinlikleri Keşfet
@@ -422,6 +534,8 @@
     </a>
 
   </div>
+
+}
 
 }
         <!-- DEĞERLENDİRMELERİM SAYFASI -->
@@ -580,5 +694,76 @@
     </div>
 
   }
+
+<!-- ETKİNLİK İPTAL ONAY PENCERESİ -->
+
+@if (registrationToCancel(); as registration) {
+
+  <div
+    class="cancel-modal-overlay"
+    (click)="closeCancelModal()"
+  >
+
+    <div
+      class="cancel-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-modal-title"
+      aria-describedby="cancel-modal-description"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="cancel-modal-icon">
+        📅
+      </div>
+
+      <h2 id="cancel-modal-title">
+        Katılımını İptal Et
+      </h2>
+
+      <p id="cancel-modal-description">
+        <strong>
+          {{ registration.event?.title || 'Bu etkinlik' }}
+        </strong>
+        etkinliğine ait katılım kaydını
+        iptal etmek istediğine emin misin?
+      </p>
+
+      <div class="cancel-modal-note">
+        İptal edilen kayıt, geçmişinde görüntülenmeye
+        devam edecek.
+      </div>
+
+      <div class="cancel-modal-actions">
+
+        <button
+          type="button"
+          class="cancel-modal-back"
+          [disabled]="cancellingRegistrationId() !== null"
+          (click)="closeCancelModal()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="cancel-modal-confirm"
+          [disabled]="cancellingRegistrationId() !== null"
+          (click)="confirmCancellation()"
+        >
+          @if (cancellingRegistrationId() !== null) {
+            İptal Ediliyor...
+          } @else {
+            Evet, İptal Et
+          }
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
 
 </section>
