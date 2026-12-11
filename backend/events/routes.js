@@ -12,7 +12,7 @@ const EventController = require('./controller');
 const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
-const { hasReachedEventTime } = require('./event-time');
+const { getIstanbulDateTime, hasReachedEventTime } = require('./event-time');
 const router = express.Router();
 function validCoordinates(latitude, longitude) {
   if (latitude === null && longitude === null) {
@@ -171,16 +171,28 @@ router.get('/recommendations', check, async (req, res) => {
         .filter((id) => id != null)
     )];
 
-    const today = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Europe/Istanbul',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(new Date());
+        const [today, currentTime] = getIstanbulDateTime();
 
     const where = {
       status: 'ACTIVE',
-      event_date: { [Op.gte]: today }
+      [Op.or]: [
+        { event_date: { [Op.gt]: today } },
+        {
+          event_date: today,
+          [Op.or]: [
+            { start_time: null },
+            { start_time: { [Op.gt]: currentTime } }
+          ]
+        }
+      ],
+      [Op.and]: sequelize.literal(`
+        EXISTS (
+          SELECT 1
+          FROM "tickets" AS "available_ticket"
+          WHERE "available_ticket"."event_id" = "Event"."event_id"
+            AND "available_ticket"."available_quantity" > 0
+        )
+      `)
     };
 
     const options = {

@@ -8,10 +8,11 @@ const istanbulDateTime = new Intl.DateTimeFormat('sv-SE', {
   second: '2-digit',
   hourCycle: 'h23'
 });
-
+function getIstanbulDateTime(now = new Date()) {
+  return istanbulDateTime.format(now).split(' ');
+}
 function hasReachedEventTime(event, time, now = new Date()) {
-  const [today, currentTime] = istanbulDateTime.format(now).split(' ');
-
+  const [today, currentTime] = getIstanbulDateTime(now);
   if (event.event_date !== today) {
     return event.event_date < today;
   }
@@ -20,4 +21,4 @@ function hasReachedEventTime(event, time, now = new Date()) {
     currentTime >= (time.length === 5 ? `${time}:00` : time);
 }
 
-module.exports = { hasReachedEventTime };
+module.exports = { getIstanbulDateTime, hasReachedEventTime };
