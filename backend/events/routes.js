@@ -804,4 +804,149 @@ router.post(
     }
   }
 );
+router.get('/:eventId/weather', async (req, res) => {
+  const { eventId } = req.params;
+
+  if (!isValidId(eventId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik numarası geçersiz.'
+    });
+  }
+
+  try {
+    const event = await Event.findByPk(Number(eventId), {
+      attributes: ['event_id', 'event_date', 'is_outdoor'],
+      include: [{
+        association: 'location',
+        attributes: ['city', 'latitude', 'longitude']
+      }]
+    });
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: 'Etkinlik bulunamadı.'
+      });
+    }
+
+    const data = {
+      event_id: event.event_id,
+      date: event.event_date,
+      city: event.location?.city ?? null
+    };
+
+    if (!event.is_outdoor) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'not_outdoor' }
+      });
+    }
+
+    const { latitude, longitude } = event.location ?? {};
+
+    if (latitude == null || longitude == null) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'missing_location' }
+      });
+    }
+
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    const daysAhead =
+      (Date.parse(event.event_date) - Date.parse(today)) / 86400000;
+
+    if (daysAhead < 0 || daysAhead >= 16) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'outside_forecast_range' }
+      });
+    }
+
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: String(latitude),
+      longitude: String(longitude),
+      timezone: 'Europe/Istanbul',
+      forecast_days: String(daysAhead + 1),
+      daily: [
+        'temperature_2m_max',
+        'temperature_2m_min',
+        'precipitation_probability_max',
+        'wind_gusts_10m_max',
+        'weather_code'
+      ].join(',')
+    }).toString();
+
+    let daily;
+
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+
+      if (!response.ok) {
+        throw new Error(`Open-Meteo HTTP ${response.status}`);
+      }
+
+      ({ daily } = await response.json());
+    } catch (error) {
+      console.error('Tahmin servisi hatası:', error.message);
+      return res.status(502).json({
+        success: false,
+        message: 'Hava durumu servisine şu anda ulaşılamıyor.'
+      });
+    }
+
+    const index = daily?.time?.indexOf(event.event_date) ?? -1;
+
+    if (index === -1) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'forecast_unavailable' }
+      });
+    }
+
+    const rainProbability = daily.precipitation_probability_max?.[index] ?? null;
+    const windGust = daily.wind_gusts_10m_max?.[index] ?? null;
+    const weatherCode = daily.weather_code?.[index] ?? null;
+    const warnings = [];
+
+    if (rainProbability !== null && rainProbability >= 70) {
+      warnings.push('Yağış olasılığı yüksek.');
+    }
+
+    if (windGust !== null && windGust >= 50) {
+      warnings.push('Kuvvetli rüzgâr bekleniyor.');
+    }
+
+    if ([95, 96, 99].includes(weatherCode)) {
+      warnings.push('Gök gürültülü fırtına tahmini var.');
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        ...data,
+        status: 'available',
+        temperature_max_c: daily.temperature_2m_max?.[index] ?? null,
+        temperature_min_c: daily.temperature_2m_min?.[index] ?? null,
+        precipitation_probability: rainProbability,
+        wind_gust_kmh: windGust,
+        weather_code: weatherCode,
+        warnings
+      }
+    });
+  } catch (error) {
+    console.error('Etkinlik hava durumu hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Etkinliğin hava durumu getirilemedi.'
+    });
+  }
+});
 module.exports = router;
