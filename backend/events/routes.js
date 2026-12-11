@@ -144,7 +144,85 @@ router.get('/', async (req, res) => {
     });
   }
 });
+router.get('/recommendations', check, async (req, res) => {
+  try {
+    const registrations = await Registration.findAll({
+      where: {
+        user_id: req.user.user_id,
+        status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
+      },
+      attributes: ['event_id', 'status'],
+      include: [{ association: 'event', attributes: ['category_id'] }]
+    });
 
+    const joinedEventIds = registrations.map((item) => item.event_id);
+    const categoryIds = [...new Set(
+      registrations
+        .filter((item) => item.status === 'CONFIRMED')
+        .map((item) => item.event?.category_id)
+        .filter((id) => id != null)
+    )];
+
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    const where = {
+      status: 'ACTIVE',
+      event_date: { [Op.gte]: today }
+    };
+
+    const options = {
+      include: ['category', 'location', 'tickets'],
+      order: [['event_date', 'ASC'], ['start_time', 'ASC'], ['event_id', 'ASC']]
+    };
+
+    const limit = 6;
+    const preferred = categoryIds.length
+      ? await Event.findAll({
+          ...options,
+          where: {
+            ...where,
+            category_id: { [Op.in]: categoryIds },
+            event_id: { [Op.notIn]: joinedEventIds }
+          },
+          limit
+        })
+      : [];
+
+    const excludedIds = [
+      ...joinedEventIds,
+      ...preferred.map((event) => event.event_id)
+    ];
+
+    const upcoming = preferred.length < limit
+      ? await Event.findAll({
+          ...options,
+          where: {
+            ...where,
+            ...(excludedIds.length
+              ? { event_id: { [Op.notIn]: excludedIds } }
+              : {})
+          },
+          limit: limit - preferred.length
+        })
+      : [];
+
+    return res.json({
+      success: true,
+      data: [...preferred, ...upcoming].map(toEventResponse)
+    });
+  } catch (error) {
+    console.error('Etkinlik önerisi hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Etkinlik önerileri getirilemedi.'
+    });
+  }
+});
 router.get('/:eventId', async (req, res) => {
   const { eventId } = req.params;
 
