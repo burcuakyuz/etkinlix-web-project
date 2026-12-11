@@ -5,6 +5,7 @@ import { Auth } from '../../services/auth';
 
 type ProfileSection = 'general' | 'events' | 'reviews';
 type EventFilter = 'all' | 'upcoming' | 'completed';
+type ReviewFilter = 'all' | 'five' | 'other';
 
 @Component({
   selector: 'app-profile',
@@ -20,6 +21,11 @@ export class Profile {
   readonly user = this.auth.currentUser;
   readonly activeSection = signal<ProfileSection>('general');
 readonly eventFilter = signal<EventFilter>('all');
+readonly reviewFilter = signal<ReviewFilter>('all');
+
+selectReviewFilter(filter: ReviewFilter): void {
+  this.reviewFilter.set(filter);
+}
 
 selectEventFilter(filter: EventFilter): void {
   this.eventFilter.set(filter);

@@ -797,3 +797,177 @@
     font-size: 18px;
   }
 }
+
+/* ===================================
+   DEĞERLENDİRMELERİM SAYFASI
+=================================== */
+
+/* İSTATİSTİK KARTLARI */
+
+.review-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.review-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 106px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ededed;
+  border-radius: 13px;
+  box-sizing: border-box;
+}
+
+.review-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff0ee;
+  font-size: 23px;
+}
+
+.review-stat-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-stat-details strong {
+  color: #222;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.review-stat-details span {
+  color: #888;
+  font-size: 12px;
+}
+
+/* BAŞLIK VE FİLTRELER */
+
+.my-reviews-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.my-reviews-toolbar h2 {
+  margin: 0;
+  color: #222;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.my-reviews-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid #ededed;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.review-filter-btn {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #777;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.review-filter-btn:hover {
+  background: #fff8f7;
+  color: #f65858;
+}
+
+.review-filter-btn.active {
+  background: #f65858;
+  color: #fff;
+}
+
+/* BOŞ DEĞERLENDİRME ALANI */
+
+.my-reviews-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 320px;
+  padding: 35px 25px;
+  border: 1px dashed #ffd8d4;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.my-reviews-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: #fff0ee;
+  font-size: 30px;
+}
+
+.my-reviews-empty h3 {
+  margin: 0;
+  color: #222;
+  font-size: 20px;
+}
+
+.my-reviews-empty p {
+  max-width: 430px;
+  margin: 0 0 8px;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* MOBİL UYUM */
+
+@media (max-width: 700px) {
+  .review-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .my-reviews-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .my-reviews-filters {
+    flex-wrap: wrap;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .review-filter-btn {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .my-reviews-empty {
+    padding: 30px 18px;
+  }
+}

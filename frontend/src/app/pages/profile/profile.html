@@ -425,72 +425,129 @@
 
 }
         <!-- DEĞERLENDİRMELERİM SAYFASI -->
-        @else if (activeSection() === 'reviews') {
+        
+@else if (activeSection() === 'reviews') {
 
-          <div class="content-header">
+  <!-- DEĞERLENDİRMELERİM BAŞLIĞI -->
+  <div class="content-header">
+    <div>
+      <span class="eyebrow">KATILIMCI DENEYİMLERİ</span>
 
-            <div>
+      <h1>Değerlendirmelerim</h1>
 
-              <span class="eyebrow">
-                KATILIMCI DENEYİMLERİ
-              </span>
+      <p>
+        Etkinliklere verdiğin puanları ve
+        yazdığın yorumları tek bir yerden takip edebilirsin.
+      </p>
+    </div>
+  </div>
 
-              <h1>Değerlendirmelerim</h1>
+  <!-- DEĞERLENDİRME İSTATİSTİKLERİ -->
+  <div class="review-stats">
 
-              <p>
-                Katıldığın etkinliklere verdiğin
-                puanları ve yazdığın yorumları
-                bu bölümden takip edebileceksin.
-              </p>
+    <div class="review-stat-card">
+      <span class="review-stat-icon">💬</span>
 
-            </div>
+      <div class="review-stat-details">
+        <strong>—</strong>
+        <span>Toplam Değerlendirme</span>
+      </div>
+    </div>
 
-          </div>
+    <div class="review-stat-card">
+      <span class="review-stat-icon">⭐</span>
 
-          <!-- DEĞERLENDİRME BAŞLIĞI -->
-          <div class="reviews-summary">
+      <div class="review-stat-details">
+        <strong>—</strong>
+        <span>Ortalama Puanım</span>
+      </div>
+    </div>
 
-            <div class="summary-icon">⭐</div>
+  </div>
 
-            <div>
+  <!-- YORUM FİLTRELERİ -->
+  <div class="my-reviews-toolbar">
 
-              <h3>Yorumların ve Puanların</h3>
+    <h2>Yorumlarım</h2>
 
-              <p>
-                Değerlendirmelerin bu alanda listelenecek.
-              </p>
+    <div class="my-reviews-filters">
 
-            </div>
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'all'"
+        [attr.aria-pressed]="reviewFilter() === 'all'"
+        (click)="selectReviewFilter('all')"
+      >
+        Tümü
+      </button>
 
-          </div>
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'five'"
+        [attr.aria-pressed]="reviewFilter() === 'five'"
+        (click)="selectReviewFilter('five')"
+      >
+        5 Yıldız
+      </button>
 
-          <!-- DEĞERLENDİRME BOŞ DURUMU -->
-          <div class="empty-reviews">
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'other'"
+        [attr.aria-pressed]="reviewFilter() === 'other'"
+        (click)="selectReviewFilter('other')"
+      >
+        4 ve Altı
+      </button>
 
-            <div class="empty-icon">💬</div>
+    </div>
+  </div>
 
-            <h2>
-              Değerlendirmeler yakında burada!
-            </h2>
+  <!-- YORUM LİSTESİ -->
+  <div class="my-reviews-empty">
 
-            <p>
-              Değerlendirme sistemi backend ile
-              bağlandığında, katıldığın etkinliklere
-              verdiğin yıldız puanları ve yorumların
-              burada görüntülenecek.
-            </p>
+    <div class="my-reviews-empty-icon">💬</div>
 
-            <a routerLink="/events" class="discover-button">
+    @if (reviewFilter() === 'all') {
 
-              Etkinlikleri Keşfet
+      <h3>Değerlendirmelerin burada görüntülenecek</h3>
 
-              <span>→</span>
+      <p>
+        Etkinliklere verdiğin puanlar ve yazdığın
+        yorumlar, değerlendirme sistemi hazır olduğunda
+        burada listelenecek.
+      </p>
 
-            </a>
+    } @else if (reviewFilter() === 'five') {
 
-          </div>
+      <h3>5 yıldızlı değerlendirmelerin</h3>
 
-        }
+      <p>
+        En yüksek puanı verdiğin etkinliklere ait
+        yorumların bu bölümde gösterilecek.
+      </p>
+
+    } @else {
+
+      <h3>4 yıldız ve altındaki değerlendirmelerin</h3>
+
+      <p>
+        4 yıldız veya daha düşük puan verdiğin
+        etkinliklere ait yorumların burada gösterilecek.
+      </p>
+
+    }
+
+    <a routerLink="/events" class="discover-button">
+      Etkinlikleri Keşfet
+      <span>→</span>
+    </a>
+
+  </div>
+
+}
 
       </main>
 
