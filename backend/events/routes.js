@@ -4,14 +4,27 @@ const {
   Event,
   Category,
   Location,
-  Ticket
+  Ticket,
+  Registration,
+  Payment
 } = require('../common/models/associations');
 const EventController = require('./controller');
+const EventReview = require('../common/models/EventReview');
+const UserInterest = require('../common/models/UserInterest');
 const { check } = require('../common/middlewares/IsAuthenticated');
 const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
-
+const { getIstanbulDateTime, hasReachedEventTime } = require('./event-time');
 const router = express.Router();
+function validCoordinates(latitude, longitude) {
+  if (latitude === null && longitude === null) {
+    return true;
+  }
+
+  return Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+}
+router.use('/:eventId/reviews', require('./reviews'));
 
 function isValidDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -141,7 +154,103 @@ router.get('/', async (req, res) => {
     });
   }
 });
+router.get('/recommendations', check, async (req, res) => {
+  try {
+       const userId = req.user.user_id;
+    const now = new Date();
 
+    const [registrations, interests, reviews] = await Promise.all([
+      Registration.findAll({
+        where: {
+          user_id: userId,
+          status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
+        },
+        attributes: ['event_id', 'status'],
+        include: [{
+          association: 'event',
+          attributes: ['category_id', 'event_date', 'end_time', 'status']
+        }]
+      }),
+      UserInterest.findAll({ where: { user_id: userId }, attributes: ['category_id'] }),
+      EventReview.findAll({ where: { user_id: userId }, attributes: ['event_id', 'rating'] })
+    ]);
+
+    const joinedEventIds = registrations.map((item) => item.event_id);
+    const scores = new Map(interests.map((item) => [item.category_id, 3]));
+    const ratings = new Map(reviews.map((item) => [item.event_id, item.rating]));
+
+    for (const registration of registrations) {
+      const { event } = registration;
+
+      if (
+        registration.status !== 'CONFIRMED' || event?.category_id == null ||
+        event.status === 'CANCELLED' || !hasReachedEventTime(event, event.end_time, now)
+      ) {
+        continue;
+      }
+
+      const rating = ratings.get(registration.event_id) ?? 3;
+      const score = 1 + (rating - 3);
+      scores.set(event.category_id, (scores.get(event.category_id) ?? 0) + score);
+    }
+
+    const [today, currentTime] = getIstanbulDateTime(now);
+
+    const where = {
+      status: 'ACTIVE',
+      [Op.or]: [
+        { event_date: { [Op.gt]: today } },
+        {
+          event_date: today,
+          [Op.or]: [
+            { start_time: null },
+            { start_time: { [Op.gt]: currentTime } }
+          ]
+        }
+      ],
+      [Op.and]: sequelize.literal(`
+        EXISTS (
+          SELECT 1
+          FROM "tickets" AS "available_ticket"
+          WHERE "available_ticket"."event_id" = "Event"."event_id"
+            AND "available_ticket"."available_quantity" > 0
+        )
+      `)
+    };
+
+       if (joinedEventIds.length) {
+      where.event_id = { [Op.notIn]: joinedEventIds };
+    }
+
+    const order = [['event_date', 'ASC'], ['start_time', 'ASC'], ['event_id', 'ASC']];
+    const scoredCategories = [...scores].filter(([id, score]) =>
+      Number.isInteger(id) && Number.isSafeInteger(score) && score !== 0
+    );
+
+    if (scoredCategories.length) {
+      const clauses = scoredCategories.map(([id, score]) => `WHEN ${id} THEN ${score}`);
+      order.unshift([
+        sequelize.literal(`CASE "Event"."category_id" ${clauses.join(' ')} ELSE 0 END`),
+        'DESC'
+      ]);
+    }
+
+    const events = await Event.findAll({
+      where,
+      include: ['category', 'location', 'tickets'],
+      order,
+      limit: 6
+    });
+
+    return res.json({ success: true, data: events.map(toEventResponse) });
+  } catch (error) {
+    console.error('Etkinlik önerisi hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Etkinlik önerileri getirilemedi.'
+    });
+  }
+});
 router.get('/:eventId', async (req, res) => {
   const { eventId } = req.params;
 
@@ -363,6 +472,433 @@ router.patch('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, res
     return res.status(500).json({
       success: false,
       message: 'Bilet güncellenemedi.'
+    });
+  }
+});
+router.delete('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, res) => {
+  const { eventId, ticketId } = req.params;
+
+  if (!isValidId(eventId) || !isValidId(ticketId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya bilet numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: Number(ticketId), event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket) {
+        return { status: 404, message: 'Bu etkinliğe ait bilet bulunamadı.' };
+      }
+
+      const registration = await Registration.findOne({
+        where: { ticket_id: ticket.ticket_id },
+        attributes: ['registration_id'],
+        transaction
+      });
+
+      if (registration) {
+        return { status: 409, message: 'Katılım kaydı bulunan bilet türü silinemez.' };
+      }
+
+      await ticket.destroy({ transaction });
+      return { status: 200, message: 'Bilet türü silindi.' };
+    });
+
+    return res.status(result.status).json({
+      success: result.status === 200,
+      message: result.message
+    });
+  } catch (error) {
+    console.error('Bilet silme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Bilet türü silinemedi.'
+    });
+  }
+});
+router.post('/:eventId/registrations', check, async (req, res) => {
+  const { eventId } = req.params;
+  const { ticket_id: ticketId } = req.body ?? {};
+
+  if (
+    !isValidId(eventId) ||
+    !Number.isInteger(ticketId) ||
+    ticketId < 1 ||
+    ticketId > 2147483647
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya bilet numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      if (event.status !== 'ACTIVE') {
+        return { status: 409, message: 'Bu etkinlik katılıma açık değil.' };
+      }
+      if (hasReachedEventTime(event, event.start_time)) {
+        return { status: 409, message: 'Başlamış etkinliklere kayıt yapılamaz.' };
+      }
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: ticketId, event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket) {
+        return { status: 404, message: 'Bu etkinliğe ait bilet bulunamadı.' };
+      }
+
+      const existingRegistration = await Registration.findOne({
+        where: {
+          user_id: req.user.user_id,
+          event_id: event.event_id,
+          status: { [Op.in]: ['PENDING', 'CONFIRMED'] }
+        },
+        transaction
+      });
+
+      if (existingRegistration) {
+        return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
+      }
+
+      if (ticket.available_quantity < 1) {
+        return { status: 409, message: 'Bu bilet türü için kontenjan kalmadı.' };
+      }
+
+      const registration = await Registration.create({
+        user_id: req.user.user_id,
+        event_id: event.event_id,
+        ticket_id: ticket.ticket_id,
+        registration_date: new Date(),
+        status: 'PENDING'
+      }, { transaction });
+
+      await ticket.decrement('available_quantity', { by: 1, transaction });
+
+      return { registration };
+    });
+
+    if (!result.registration) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.status(201).json({ success: true, data: result.registration });
+  } catch (error) {
+    console.error('Katılım oluşturma hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kaydı oluşturulamadı.'
+    });
+  }
+});
+router.get('/registrations/me', check, async (req, res) => {
+  try {
+    const registrations = await Registration.findAll({
+      where: { user_id: req.user.user_id },
+      attributes: [
+        'registration_id', 'event_id', 'ticket_id', 'registration_date', 'status'
+      ],
+      include: [
+        { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
+        { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] }
+      ],
+      order: [['registration_date', 'DESC'], ['registration_id', 'DESC']]
+    });
+
+    return res.json({ success: true, data: registrations });
+  } catch (error) {
+    console.error('Katılım listeleme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kayıtları listelenemedi.'
+    });
+  }
+});
+
+router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req, res) => {
+  const { eventId, registrationId } = req.params;
+
+  if (!isValidId(eventId) || !isValidId(registrationId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik veya katılım numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.findByPk(Number(eventId), {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!event) {
+        return { status: 404, message: 'Etkinlik bulunamadı.' };
+      }
+
+      const registration = await Registration.findOne({
+        where: {
+          registration_id: Number(registrationId),
+          event_id: event.event_id,
+          user_id: req.user.user_id
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!registration) {
+        return { status: 404, message: 'Katılım kaydı bulunamadı.' };
+      }
+
+      if (registration.status === 'CANCELLED') {
+        return { registration };
+      }
+
+            let paymentToRefund = null;
+
+      if (registration.status === 'CONFIRMED') {
+        if (event.status === 'COMPLETED') {
+          return { status: 409, message: 'Tamamlanmış etkinliğin katılımı iptal edilemez.' };
+        }
+
+        if (process.env.ENABLE_TEST_PAYMENTS !== 'true') {
+          return { status: 409, message: 'Test iadesi etkin değil.' };
+        }
+
+        paymentToRefund = await Payment.findOne({
+          where: {
+            registration_id: registration.registration_id,
+            provider_reference: `TEST-${registration.registration_id}`,
+            status: 'SUCCESS',
+            refunded_at: null
+          },
+          transaction,
+          lock: transaction.LOCK.UPDATE
+        });
+
+        if (!paymentToRefund) {
+          return { status: 409, message: 'İade edilebilir test ödemesi bulunamadı.' };
+        }
+      } else if (registration.status !== 'PENDING') {
+        return { status: 409, message: 'Bu katılım iptal edilemez.' };
+      }
+
+      const ticket = await Ticket.findOne({
+        where: { ticket_id: registration.ticket_id, event_id: event.event_id },
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!ticket || ticket.available_quantity >= ticket.total_quantity) {
+        return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
+      }
+      if (paymentToRefund) {
+        await paymentToRefund.update({ refunded_at: new Date() }, { transaction });
+      } else {
+        await Payment.update({ status: 'FAILED' }, {
+          where: {
+            registration_id: registration.registration_id,
+            provider_reference: `TEST-${registration.registration_id}`,
+            status: 'PENDING'
+          },
+          transaction
+        });
+      }
+      await registration.update({ status: 'CANCELLED' }, { transaction });
+      await ticket.increment('available_quantity', { by: 1, transaction });
+
+      return { registration };
+    });
+
+    if (!result.registration) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.json({ success: true, data: result.registration });
+  } catch (error) {
+    console.error('Katılım iptal hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Katılım kaydı iptal edilemedi.'
+    });
+  }
+});
+router.use('/:eventId/registrations/:registrationId', require('./registration-payments'));
+router.get('/:eventId/weather', async (req, res) => {
+  const { eventId } = req.params;
+
+  if (!isValidId(eventId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik numarası geçersiz.'
+    });
+  }
+
+  try {
+    const event = await Event.findByPk(Number(eventId), {
+      attributes: ['event_id', 'event_date', 'is_outdoor'],
+      include: [{
+        association: 'location',
+        attributes: ['city', 'latitude', 'longitude']
+      }]
+    });
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: 'Etkinlik bulunamadı.'
+      });
+    }
+
+    const data = {
+      event_id: event.event_id,
+      date: event.event_date,
+      city: event.location?.city ?? null
+    };
+
+    if (!event.is_outdoor) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'not_outdoor' }
+      });
+    }
+
+    const { latitude, longitude } = event.location ?? {};
+
+    if (latitude == null || longitude == null) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'missing_location' }
+      });
+    }
+
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+
+    const daysAhead =
+      (Date.parse(event.event_date) - Date.parse(today)) / 86400000;
+
+    if (daysAhead < 0 || daysAhead >= 16) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'outside_forecast_range' }
+      });
+    }
+
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: String(latitude),
+      longitude: String(longitude),
+      timezone: 'Europe/Istanbul',
+      forecast_days: String(daysAhead + 1),
+      daily: [
+        'temperature_2m_max',
+        'temperature_2m_min',
+        'precipitation_probability_max',
+        'wind_gusts_10m_max',
+        'weather_code'
+      ].join(',')
+    }).toString();
+
+    let daily;
+
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+
+      if (!response.ok) {
+        throw new Error(`Open-Meteo HTTP ${response.status}`);
+      }
+
+      ({ daily } = await response.json());
+    } catch (error) {
+      console.error('Tahmin servisi hatası:', error.message);
+      return res.status(502).json({
+        success: false,
+        message: 'Hava durumu servisine şu anda ulaşılamıyor.'
+      });
+    }
+
+    const index = daily?.time?.indexOf(event.event_date) ?? -1;
+
+    if (index === -1) {
+      return res.json({
+        success: true,
+        data: { ...data, status: 'forecast_unavailable' }
+      });
+    }
+
+    const rainProbability = daily.precipitation_probability_max?.[index] ?? null;
+    const windGust = daily.wind_gusts_10m_max?.[index] ?? null;
+    const weatherCode = daily.weather_code?.[index] ?? null;
+    const warnings = [];
+
+    if (rainProbability !== null && rainProbability >= 70) {
+      warnings.push('Yağış olasılığı yüksek.');
+    }
+
+    if (windGust !== null && windGust >= 50) {
+      warnings.push('Kuvvetli rüzgâr bekleniyor.');
+    }
+
+    if ([95, 96, 99].includes(weatherCode)) {
+      warnings.push('Gök gürültülü fırtına tahmini var.');
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        ...data,
+        status: 'available',
+        temperature_max_c: daily.temperature_2m_max?.[index] ?? null,
+        temperature_min_c: daily.temperature_2m_min?.[index] ?? null,
+        precipitation_probability: rainProbability,
+        wind_gust_kmh: windGust,
+        weather_code: weatherCode,
+        warnings
+      }
+    });
+  } catch (error) {
+    console.error('Etkinlik hava durumu hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Etkinliğin hava durumu getirilemedi.'
     });
   }
 });

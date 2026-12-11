@@ -19,7 +19,8 @@ const editableFields = [
   'status',
   'organizer_id',
   'category_id',
-  'location_id'
+  'location_id',
+  'is_outdoor'
 ];
 
 function isValidId(value) {
@@ -66,6 +67,14 @@ exports.createEvent = async (req, res) => {
     const endTime = normalizeTime(body.end_time);
     const capacity = body.capacity == null ? null : body.capacity;
     const status = body.status ?? 'ACTIVE';
+    const isOutdoor = body.is_outdoor === undefined ? false : body.is_outdoor;
+
+if (typeof isOutdoor !== 'boolean') {
+  return res.status(400).json({
+    success: false,
+    message: 'is_outdoor true veya false olmalıdır.'
+  });
+}
 
     if (!title || title.length > 200 || !isValidDate(body.event_date)) {
       return res.status(400).json({
@@ -145,6 +154,7 @@ exports.createEvent = async (req, res) => {
       end_time: endTime,
       capacity,
       status,
+      is_outdoor: isOutdoor,
       organizer_id: Number(body.organizer_id),
       category_id: body.category_id == null ? null : Number(body.category_id),
       location_id: body.location_id == null ? null : Number(body.location_id),
@@ -200,6 +210,12 @@ exports.updateEvent = async (req, res) => {
 
     const updates = { ...body };
 
+if (Object.hasOwn(body, 'is_outdoor') && typeof body.is_outdoor !== 'boolean') {
+  return res.status(400).json({
+    success: false,
+    message: 'is_outdoor true veya false olmalıdır.'
+  });
+}
     if ('title' in body) {
       if (typeof body.title !== 'string' || !body.title.trim() || body.title.trim().length > 200) {
         return res.status(400).json({

@@ -23,7 +23,14 @@ const Location = sequelize.define('Location', {
     type: DataTypes.STRING(100),
     allowNull: false
   },
-
+latitude: {
+  type: DataTypes.DECIMAL(8, 5),
+  allowNull: true
+},
+longitude: {
+  type: DataTypes.DECIMAL(8, 5),
+  allowNull: true
+},
   capacity: {
     type: DataTypes.INTEGER,
     allowNull: true,

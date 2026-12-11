@@ -37,7 +37,10 @@ const Payment = sequelize.define('Payment', {
     allowNull: true,
     unique: true
   },
-
+refunded_at: {
+  type: DataTypes.DATE,
+  allowNull: true
+},
   created_at: {
     type: DataTypes.DATE,
     allowNull: false,

@@ -1,11 +1,13 @@
 
 const express = require('express');
 const bcrypt = require('bcrypt');
-const { User } = require('../common/models/associations');
-
 const router = express.Router();
 const jwt = require('jsonwebtoken');
-
+const { check } = require('../common/middlewares/IsAuthenticated');
+const EventReview = require('../common/models/EventReview');
+const { User, Category } = require('../common/models/associations');
+const UserInterest = require('../common/models/UserInterest');
+const sequelize = require('../common/database');
 router.post('/signup', async (req, res) => {
   try {
     const { name, surname, email, password, phone } = req.body || {};
@@ -161,6 +163,128 @@ router.post('/login', async (req, res) => {
     });
   }
 });
+router.get('/users/me', check, async (req, res) => {
+  try {
+    const user = await User.findByPk(req.user.user_id, {
+      attributes: ['user_id', 'name', 'surname', 'email', 'phone', 'role']
+    });
 
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Kullanıcı bulunamadı.'
+      });
+    }
 
+    return res.json({ success: true, data: user });
+  } catch (error) {
+    console.error('Profil getirme hatası:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Profil bilgileri getirilemedi.'
+    });
+  }
+});
+router.get('/users/me/reviews', check, async (req, res) => {
+  try {
+    const reviews = await EventReview.findAll({
+      where: { user_id: req.user.user_id },
+      attributes: ['review_id', 'event_id', 'rating', 'comment', 'created_at'],
+      include: [{
+        association: 'event',
+        attributes: ['event_id', 'title', 'event_date']
+      }],
+      order: [['created_at', 'DESC'], ['review_id', 'DESC']]
+    });
+
+    return res.json({ success: true, data: reviews });
+  } catch (error) {
+    console.error('Kullanıcı değerlendirmeleri listelenemedi:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Değerlendirmelerin getirilemedi.'
+    });
+  }
+});
+router.get('/users/me/interests', check, async (req, res) => {
+  try {
+    const interests = await UserInterest.findAll({
+      where: { user_id: req.user.user_id },
+      attributes: ['category_id'],
+      order: [['category_id', 'ASC']]
+    });
+
+    return res.json({
+      success: true,
+      data: { category_ids: interests.map((item) => item.category_id) }
+    });
+  } catch (error) {
+    console.error('İlgi alanı listeleme hatası:', error);
+    return res.status(500).json({ success: false, message: 'İlgi alanları getirilemedi.' });
+  }
+});
+
+router.put('/users/me/interests', check, async (req, res) => {
+  const { category_ids: categoryIds } = req.body ?? {};
+
+  if (!Array.isArray(categoryIds) || categoryIds.some(
+    (id) => !Number.isInteger(id) || id < 1 || id > 2147483647
+  )) {
+    return res.status(400).json({
+      success: false,
+      message: 'Geçerli kategori numaraları gönderin.'
+    });
+  }
+
+  const ids = [...new Set(categoryIds)].sort((a, b) => a - b);
+  const userId = req.user.user_id;
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const user = await User.findByPk(userId, {
+        attributes: ['user_id'],
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      });
+
+      if (!user) {
+        return { status: 401, message: 'Kullanıcı bulunamadı.' };
+      }
+
+      if (ids.length) {
+        const categories = await Category.findAll({
+          where: { category_id: ids },
+          attributes: ['category_id'],
+          order: [['category_id', 'ASC']],
+          transaction,
+          lock: transaction.LOCK.KEY_SHARE
+        });
+
+        if (categories.length !== ids.length) {
+          return { status: 400, message: 'Seçilen kategorilerden biri bulunamadı.' };
+        }
+      }
+
+      await UserInterest.destroy({ where: { user_id: userId }, transaction });
+
+      if (ids.length) {
+        await UserInterest.bulkCreate(ids.map((id) => ({
+          user_id: userId,
+          category_id: id
+        })), { transaction });
+      }
+
+      return { status: 200 };
+    });
+
+    if (result.status !== 200) {
+      return res.status(result.status).json({ success: false, message: result.message });
+    }
+
+    return res.json({ success: true, data: { category_ids: ids } });
+  } catch (error) {
+    console.error('İlgi alanı kaydetme hatası:', error);
+    return res.status(500).json({ success: false, message: 'İlgi alanları kaydedilemedi.' });
+  }
+});
 module.exports = router;
