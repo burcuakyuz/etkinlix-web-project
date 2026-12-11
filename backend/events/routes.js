@@ -14,6 +14,7 @@ const { has } = require('../common/middlewares/CheckPermission');
 const sequelize = require('../common/database');
 
 const router = express.Router();
+router.use('/:eventId/reviews', require('./reviews'));
 
 function isValidDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
