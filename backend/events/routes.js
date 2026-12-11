@@ -550,7 +550,14 @@ router.delete('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, re
 });
 router.post('/:eventId/registrations', check, async (req, res) => {
   const { eventId } = req.params;
-  const { ticket_id: ticketId } = req.body ?? {};
+  const { ticket_id: ticketId, quantity = 1 } = req.body ?? {};
+
+if (!Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
+  return res.status(400).json({
+    success: false,
+    message: 'Bilet adedi pozitif bir tam sayı olmalıdır.'
+  });
+}
 
   if (
     !isValidId(eventId) ||
@@ -604,19 +611,22 @@ router.post('/:eventId/registrations', check, async (req, res) => {
         return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
       }
 
-      if (ticket.available_quantity < 1) {
-        return { status: 409, message: 'Bu bilet türü için kontenjan kalmadı.' };
-      }
+      if (ticket.available_quantity < quantity) {
+  return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
+}
 
       const registration = await Registration.create({
         user_id: req.user.user_id,
         event_id: event.event_id,
         ticket_id: ticket.ticket_id,
+        ticket_id: ticket.ticket_id,
+quantity,
+registration_date: new Date(),
         registration_date: new Date(),
         status: 'PENDING'
       }, { transaction });
 
-      await ticket.decrement('available_quantity', { by: 1, transaction });
+     await ticket.decrement('available_quantity', { by: quantity, transaction });
 
       return { registration };
     });
@@ -642,7 +652,7 @@ router.get('/registrations/me', check, async (req, res) => {
     const registrations = await Registration.findAll({
       where: { user_id: req.user.user_id },
       attributes: [
-        'registration_id', 'event_id', 'ticket_id', 'registration_date', 'status'
+        'registration_id', 'event_id', 'ticket_id','quantity', 'registration_date', 'status'
       ],
       include: [
         { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
@@ -735,9 +745,9 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
         lock: transaction.LOCK.UPDATE
       });
 
-      if (!ticket || ticket.available_quantity >= ticket.total_quantity) {
-        return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
-      }
+      if (!ticket || registration.quantity > ticket.total_quantity - ticket.available_quantity) {
+  return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
+}
       if (paymentToRefund) {
         await paymentToRefund.update({ refunded_at: new Date() }, { transaction });
       } else {
@@ -751,7 +761,7 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
         });
       }
       await registration.update({ status: 'CANCELLED' }, { transaction });
-      await ticket.increment('available_quantity', { by: 1, transaction });
+      await ticket.increment('available_quantity', { by: registration.quantity, transaction });
 
       return { registration };
     });

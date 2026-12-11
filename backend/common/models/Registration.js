@@ -35,7 +35,12 @@ const Registration = sequelize.define('Registration', {
       key: 'ticket_id'
     }
   },
-
+  quantity: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 1,
+    validate: { min: 1 }
+  },
   registration_date: {
     type: DataTypes.DATE,
     allowNull: false,

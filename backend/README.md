@@ -44,6 +44,7 @@ pgAdmin Query Tool'u `etkinlix_db` üzerinde açın. `backend/migrations` altın
 4. `004_add_location_coordinate_checks.sql`
 5. `005_create_user_interests.sql`
 6. `006_create_revoked_tokens.sql`
+7. `007_add_registration_quantity.sql`
 
 Mevcut bir veritabanında yalnızca eksik migration dosyalarını uygulayın. `002` ile eklenen `locations_coordinates_pair` kısıtı varsa bu dosya zaten uygulanmıştır. `sync-db.js` mevcut tabloların eksik sütunlarını tamamlamak için kullanılmaz.
 
@@ -67,6 +68,7 @@ Invoke-RestMethod "$api/events"
 
 Giriş yapmak için `POST /login` kullanılır. Giriş yanıtındaki `token`, oturum gerektiren isteklerde `Authorization: Bearer <token>` başlığıyla gönderilir.
 `POST /logout`, `Authorization: Bearer <token>` ile çağrılır ve mevcut oturumu kapatır. Kapatılan token ile korumalı bir rotaya yapılan sonraki istek `401` döner. Aynı hesabın diğer oturumları açık kalır.
+`POST /events/:eventId/registrations` isteğinde `{"ticket_id":1,"quantity":3}` gövdesiyle aynı bilet türünden 3 adet alınabilir. `quantity` gönderilmezse 1 kabul edilir. Ödeme tutarı birim fiyat ile adedin çarpımıdır. Katılım iptal edildiğinde alınan adet stoğa geri eklenir.
 | İşlem | Rota | Erişim |
 | --- | --- | --- |
 | Etkinlik listesi | `GET /events` | Herkese açık |
