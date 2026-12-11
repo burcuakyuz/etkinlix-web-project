@@ -43,6 +43,8 @@ pgAdmin Query Tool'u `etkinlix_db` üzerinde açın. `backend/migrations` altın
 3. `003_add_payment_refunded_at.sql`
 4. `004_add_location_coordinate_checks.sql`
 5. `005_create_user_interests.sql`
+6. `006_create_revoked_tokens.sql`
+
 Mevcut bir veritabanında yalnızca eksik migration dosyalarını uygulayın. `002` ile eklenen `locations_coordinates_pair` kısıtı varsa bu dosya zaten uygulanmıştır. `sync-db.js` mevcut tabloların eksik sütunlarını tamamlamak için kullanılmaz.
 
 ## 3. API'yi başlatma ve kontrol
@@ -64,7 +66,7 @@ Invoke-RestMethod "$api/events"
 ## Entegrasyon için başlıca rotalar
 
 Giriş yapmak için `POST /login` kullanılır. Giriş yanıtındaki `token`, oturum gerektiren isteklerde `Authorization: Bearer <token>` başlığıyla gönderilir.
-
+`POST /logout`, `Authorization: Bearer <token>` ile çağrılır ve mevcut oturumu kapatır. Kapatılan token ile korumalı bir rotaya yapılan sonraki istek `401` döner. Aynı hesabın diğer oturumları açık kalır.
 | İşlem | Rota | Erişim |
 | --- | --- | --- |
 | Etkinlik listesi | `GET /events` | Herkese açık |
