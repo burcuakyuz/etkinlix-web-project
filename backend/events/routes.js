@@ -629,7 +629,7 @@ router.get('/registrations/me', check, async (req, res) => {
         'registration_id', 'event_id', 'ticket_id', 'registration_date', 'status'
       ],
       include: [
-        { association: 'event', attributes: ['event_id', 'title', 'event_date'] },
+        { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
         { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] }
       ],
       order: [['registration_date', 'DESC'], ['registration_id', 'DESC']]
