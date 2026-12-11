@@ -22,7 +22,18 @@ router.use((req, res, next) => {
   res.locals.eventId = id;
   return next();
 });
+async function getAverageRating(eventId, transaction) {
+  const result = await EventReview.findOne({
+    attributes: [[sequelize.fn('AVG', sequelize.col('rating')), 'average_rating']],
+    where: { event_id: eventId },
+    raw: true,
+    transaction
+  });
 
+  return result?.average_rating == null
+    ? null
+    : Number(Number(result.average_rating).toFixed(2));
+}
 router.get('/', async (req, res) => {
   const eventId = res.locals.eventId;
 
@@ -86,7 +97,11 @@ router.post('/', check, async (req, res) => {
         return { status: 404, message: 'Etkinlik bulunamadı.' };
       }
 
-            if (event.status !== 'COMPLETED' || !hasReachedEventTime(event, event.end_time)) {
+                 if (event.status === 'CANCELLED') {
+        return { status: 409, message: 'İptal edilen etkinlik değerlendirilemez.' };
+      }
+
+      if (!hasReachedEventTime(event, event.end_time)) {
         return { status: 409, message: 'Etkinlik henüz tamamlanmadı.' };
       }
 
@@ -112,7 +127,8 @@ router.post('/', check, async (req, res) => {
         created_at: new Date()
       }, { transaction });
 
-      return { status: 201, review };
+            const averageRating = await getAverageRating(event.event_id, transaction);
+      return { status: 201, review, averageRating };
     });
 
     if (!result.review) {
@@ -122,7 +138,11 @@ router.post('/', check, async (req, res) => {
       });
     }
 
-    return res.status(201).json({ success: true, data: result.review });
+     return res.status(201).json({
+      success: true,
+      data: result.review,
+      average_rating: result.averageRating
+    });
   } catch (error) {
     if (error instanceof UniqueConstraintError) {
       return res.status(409).json({
@@ -171,23 +191,47 @@ router.patch('/:reviewId', check, async (req, res) => {
   if (hasComment) updates.comment = comment?.trim() || null;
 
   try {
-    const [, [review]] = await EventReview.update(updates, {
-      where: {
-        review_id: id,
-        event_id: res.locals.eventId,
-        user_id: req.user.user_id
-      },
-      returning: true
+        const result = await sequelize.transaction(async (transaction) => {
+      const eventId = res.locals.eventId;
+
+      if (!(await Event.findByPk(eventId, {
+        attributes: ['event_id'],
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      }))) {
+        return null;
+      }
+
+      const [, [review]] = await EventReview.update(updates, {
+        where: {
+          review_id: id,
+          event_id: eventId,
+          user_id: req.user.user_id
+        },
+        returning: true,
+        transaction
+      });
+
+      if (!review) {
+        return null;
+      }
+
+      const averageRating = await getAverageRating(eventId, transaction);
+      return { review, averageRating };
     });
 
-    if (!review) {
+    if (!result) {
       return res.status(404).json({
         success: false,
         message: 'Değerlendirme bulunamadı.'
       });
     }
 
-    return res.json({ success: true, data: review });
+    return res.json({
+      success: true,
+      data: result.review,
+      average_rating: result.averageRating
+    });
   } catch (error) {
     console.error('Değerlendirme güncelleme hatası:', error);
     return res.status(500).json({

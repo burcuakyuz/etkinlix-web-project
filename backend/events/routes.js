@@ -687,7 +687,7 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
             let paymentToRefund = null;
 
       if (registration.status === 'CONFIRMED') {
-        if (event.status === 'COMPLETED') {
+               if (event.status === 'COMPLETED' || hasReachedEventTime(event, event.end_time)) {
           return { status: 409, message: 'Tamamlanmış etkinliğin katılımı iptal edilemez.' };
         }
 
