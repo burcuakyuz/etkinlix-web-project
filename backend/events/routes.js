@@ -77,7 +77,7 @@ function toEventResponse(event) {
 }
 
 router.get('/', async (req, res) => {
-  const { city, categoryId, startDate, endDate } = req.query;
+  const { city, categoryId, startDate, endDate, page, pageSize } = req.query;
 
   if (
     (city !== undefined && (typeof city !== 'string' || !city.trim())) ||
@@ -92,7 +92,18 @@ router.get('/', async (req, res) => {
     });
   }
 
+  if (
+    (page !== undefined && !isValidId(page)) ||
+    (pageSize !== undefined && (!isValidId(pageSize) || Number(pageSize) > 100))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Sayfa pozitif tam sayı, sayfa boyutu 1 ile 100 arasında olmalıdır.'
+    });
+  }
+
   const where = {};
+  const paginated = page !== undefined || pageSize !== undefined;
 
   if (categoryId) {
     where.category_id = Number(categoryId);
@@ -101,53 +112,58 @@ router.get('/', async (req, res) => {
   if (startDate || endDate) {
     where.event_date = {};
 
-    if (startDate) {
-      where.event_date[Op.gte] = startDate;
-    }
-
-    if (endDate) {
-      where.event_date[Op.lte] = endDate;
-    }
+    if (startDate) where.event_date[Op.gte] = startDate;
+    if (endDate) where.event_date[Op.lte] = endDate;
   }
 
-  const locationInclude = {
-    model: Location,
-    as: 'location'
-  };
+  const locationInclude = { model: Location, as: 'location' };
 
   if (city) {
     locationInclude.where = { city: city.trim() };
     locationInclude.required = true;
   }
 
+  const options = {
+    where,
+    include: [
+      { model: Category, as: 'category' },
+      locationInclude,
+      { model: Ticket, as: 'tickets', separate: paginated }
+    ],
+    order: [
+      ['event_date', 'ASC'],
+      ['start_time', 'ASC'],
+      ['event_id', 'ASC']
+    ]
+  };
+
   try {
-    const events = await Event.findAll({
-      where,
-      include: [
-        {
-          model: Category,
-          as: 'category'
-        },
-        locationInclude,
-        {
-          model: Ticket,
-          as: 'tickets'
-        }
-      ],
-      order: [
-        ['event_date', 'ASC'],
-        ['start_time', 'ASC'],
-        ['event_id', 'ASC']
-      ]
+    if (!paginated) {
+      const events = await Event.findAll(options);
+      return res.json({ success: true, data: events.map(toEventResponse) });
+    }
+
+    const currentPage = Number(page ?? 1);
+    const limit = Number(pageSize ?? 20);
+    const { count, rows } = await Event.findAndCountAll({
+      ...options,
+      distinct: true,
+      limit,
+      offset: (currentPage - 1) * limit
     });
 
     return res.json({
       success: true,
-      data: events.map(toEventResponse)
+      data: rows.map(toEventResponse),
+      pagination: {
+        page: currentPage,
+        pageSize: limit,
+        totalItems: count,
+        totalPages: Math.ceil(count / limit)
+      }
     });
   } catch (error) {
     console.error('Etkinlik listeleme hatası:', error);
-
     return res.status(500).json({
       success: false,
       message: 'Etkinlikler listelenemedi.'
