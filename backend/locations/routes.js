@@ -7,12 +7,21 @@ const router = express.Router();
 const { Op } = require('sequelize');
 const Event = require('../common/models/Event');
 const sequelize = require('../common/database');
+function validCoordinates(latitude, longitude) {
+  if (latitude === null && longitude === null) {
+    return true;
+  }
 
+  return (
+    Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
+  );
+}
 router.get('/', async (req, res) => {
   try {
     const locations = await Location.findAll({
-      attributes: ['location_id', 'name', 'city', 'address', 'capacity'],
-      order: [['city', 'ASC'], ['name', 'ASC'], ['location_id', 'ASC']]
+  attributes: ['location_id', 'name', 'city', 'address', 'capacity', 'latitude', 'longitude'],
+  order: [['city', 'ASC'], ['name', 'ASC'], ['location_id', 'ASC']]
     });
 
     return res.json({ success: true, data: locations });
@@ -25,7 +34,15 @@ router.get('/', async (req, res) => {
   }
 });
 router.post('/', check, has('ADMIN'), async (req, res) => {
-  const { name, address, city, capacity = null } = req.body ?? {};
+  const {
+    name,
+    address,
+    city,
+    capacity = null,
+    latitude = null,
+    longitude = null
+  } = req.body ?? {};
+
   const locationName = typeof name === 'string' ? name.trim() : '';
   const locationAddress = typeof address === 'string' ? address.trim() : '';
   const locationCity = typeof city === 'string' ? city.trim() : '';
@@ -43,12 +60,21 @@ router.post('/', check, has('ADMIN'), async (req, res) => {
     });
   }
 
+  if (!validCoordinates(latitude, longitude)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Enlem ve boylam geçerli sayılar olarak birlikte gönderilmelidir.'
+    });
+  }
+
   try {
     const location = await Location.create({
       name: locationName,
       address: locationAddress,
       city: locationCity,
-      capacity
+      capacity,
+      latitude,
+      longitude
     });
 
     return res.status(201).json({ success: true, data: location });
@@ -105,7 +131,19 @@ router.patch('/:locationId', check, has('ADMIN'), async (req, res) => {
 
     updates.capacity = capacity;
   }
+if (Object.hasOwn(body, 'latitude') || Object.hasOwn(body, 'longitude')) {
+  const { latitude, longitude } = body;
 
+  if (!validCoordinates(latitude, longitude)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Enlem ve boylam geçerli sayılar olarak birlikte gönderilmelidir.'
+    });
+  }
+
+  updates.latitude = latitude;
+  updates.longitude = longitude;
+}
   if (Object.keys(updates).length === 0) {
     return res.status(400).json({
       success: false,
