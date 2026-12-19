@@ -34,13 +34,18 @@ export class RegistrationService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:3000/events';
 
-  private authHeaders(): HttpHeaders {
-    const token = sessionStorage.getItem('etkinlix_token');
 
-    return new HttpHeaders({
-      Authorization: `Bearer ${token ?? ''}`
-    });
-  }
+private authHeaders(): HttpHeaders {
+  // SSR sırasında sessionStorage kullanılamaz.
+  const token = typeof sessionStorage !== 'undefined'
+    ? sessionStorage.getItem('etkinlix_token')
+    : null;
+
+  return new HttpHeaders({
+    Authorization: `Bearer ${token ?? ''}`
+  });
+}
+
 
   // Etkinliğe kayıt oluşturma
   register(

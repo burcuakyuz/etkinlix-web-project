@@ -159,23 +159,38 @@
     </article>
   </div>
 
-  <div
-    class="empty-state"
-    *ngIf="filteredEvents().length === 0"
-  >
-    <h3>Etkinlik bulunamadı</h3>
 
-    <p>
-      Farklı bir şehir, kategori veya
-      tarih aralığı deneyebilirsin.
-    </p>
+<!-- Backend'den veriler yüklenirken -->
+<div class="empty-state" *ngIf="loading()">
+  <h3>Etkinlikler yükleniyor...</h3>
+  <p>Etkinlik bilgileri getiriliyor.</p>
+</div>
 
-    <button
-      type="button"
-      (click)="clearFilters()"
-    >
-      Filtreleri Temizle
-    </button>
-  </div>
+<!-- API bağlantısında hata oluşursa -->
+<div class="empty-state" *ngIf="!loading() && error()">
+  <h3>Etkinlikler yüklenemedi</h3>
+  <p>{{ error() }}</p>
+
+  <button type="button" (click)="refreshEvents()">
+    Tekrar Dene
+  </button>
+</div>
+
+<!-- Yükleme tamamlandığı hâlde sonuç bulunamazsa -->
+<div
+  class="empty-state"
+  *ngIf="!loading() && !error() && filteredEvents().length === 0"
+>
+  <h3>Etkinlik bulunamadı</h3>
+
+  <p>
+    Farklı bir şehir, kategori veya tarih aralığı deneyebilirsin.
+  </p>
+
+  <button type="button" (click)="clearFilters()">
+    Filtreleri Temizle
+  </button>
+</div>
+
 
 </section>

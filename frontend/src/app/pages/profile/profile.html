@@ -170,8 +170,11 @@
 
       </aside>
 
-      <!-- SAĞ ANA İÇERİK -->
-      <main class="account-content">
+      <!-- Aktif bölüm değerlendirmeler olduğunda özel stil uygular -->
+<main
+  class="account-content"
+  [class.reviews-active]="activeSection() === 'reviews'"
+>
 
         <!-- GENEL BİLGİLER SAYFASI -->
         @if (activeSection() === 'general') {
@@ -293,7 +296,7 @@
         }
 
         <!-- ETKİNLİKLERİM SAYFASI -->
-        
+
 @else if (activeSection() === 'events') {
 
   <!-- ETKİNLİKLERİM BAŞLIĞI -->
@@ -481,17 +484,34 @@
 
         </div>
 
-      
+
 <div class="registration-card-footer">
+
+  <!-- Ödemesi bekleyen katılımlar için ödeme bağlantısı -->
+  @if (registration.status === 'PENDING') {
+    <a
+      [routerLink]="[
+        '/payment',
+        registration.event_id,
+        registration.registration_id
+      ]"
+      class="payment-link-button"
+    >
+      💳 Ödemeye Git
+    </a>
+  }
 
   @if (registration.status !== 'CANCELLED') {
     <button
       type="button"
       class="cancel-registration-button"
       [disabled]="cancellingRegistrationId() !== null"
-     (click)="openCancelModal(registration)"
+      (click)="openCancelModal(registration)"
     >
-      @if (cancellingRegistrationId() === registration.registration_id) {
+      @if (
+        cancellingRegistrationId() ===
+        registration.registration_id
+      ) {
         İptal Ediliyor...
       } @else {
         Kaydı İptal Et
@@ -500,7 +520,7 @@
   }
 
   <a
-    [routerLink]="['/events', registration.event_id]"
+    [routerLink]="['/event-detail', registration.event_id]"
     class="discover-button"
   >
     Etkinliği Gör
@@ -508,6 +528,7 @@
   </a>
 
 </div>
+
 
       </div>
 
@@ -539,7 +560,7 @@
 
 }
         <!-- DEĞERLENDİRMELERİM SAYFASI -->
-        
+
 @else if (activeSection() === 'reviews') {
 
   <!-- DEĞERLENDİRMELERİM BAŞLIĞI -->
@@ -563,7 +584,8 @@
       <span class="review-stat-icon">💬</span>
 
       <div class="review-stat-details">
-        <strong>—</strong>
+        <!-- Kullanıcının toplam değerlendirme sayısı -->
+<strong>{{ totalReviews() }}</strong>
         <span>Toplam Değerlendirme</span>
       </div>
     </div>
@@ -572,7 +594,14 @@
       <span class="review-stat-icon">⭐</span>
 
       <div class="review-stat-details">
-        <strong>—</strong>
+        <!-- Kullanıcının verdiği puanların ortalaması -->
+<strong>
+  @if (totalReviews() > 0) {
+    {{ averageRating().toFixed(1) }} / 5
+  } @else {
+    —
+  }
+</strong>
         <span>Ortalama Puanım</span>
       </div>
     </div>
@@ -620,36 +649,135 @@
   </div>
 
   <!-- YORUM LİSTESİ -->
+
+
+<!-- YORUM LİSTESİ: Backend'den gelen değerlendirmeler -->
+
+@if (reviewsLoading()) {
+
+  <!-- Yorumlar API'den yüklenirken gösterilir -->
+  <div class="my-reviews-empty">
+    <div class="my-reviews-empty-icon">⏳</div>
+    <h3>Değerlendirmelerin yükleniyor...</h3>
+    <p>Lütfen verilerin getirilmesini bekle.</p>
+  </div>
+
+} @else if (reviewsError()) {
+
+  <!-- API isteği başarısız olursa hata mesajı gösterilir -->
+  <div class="my-reviews-empty">
+    <div class="my-reviews-empty-icon">⚠️</div>
+
+    <h3>Değerlendirmeler yüklenemedi</h3>
+    <p>{{ reviewsError() }}</p>
+
+    <button
+      type="button"
+      class="review-filter-btn"
+      (click)="loadReviews()"
+    >
+      Tekrar Dene
+    </button>
+  </div>
+
+} @else if (filteredReviews().length > 0) {
+
+  <!-- Filtreye uygun gerçek değerlendirmeler listelenir -->
+  <div class="review-list">
+
+    @for (review of filteredReviews(); track review.review_id) {
+
+      <article class="my-review-card">
+
+        <div class="my-review-card-header">
+
+          <div>
+            <span class="eyebrow">
+              DEĞERLENDİRME #{{ review.review_id }}
+            </span>
+
+            <h3>
+              {{ review.event?.title || 'Etkinlik' }}
+            </h3>
+          </div>
+
+          <!-- Kullanıcının verdiği yıldız puanı -->
+          <div
+            class="my-review-rating"
+            [attr.aria-label]="review.rating + ' üzerinden 5 yıldız'"
+          >
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <span [class.filled]="star <= review.rating">
+                ★
+              </span>
+            }
+          </div>
+
+        </div>
+
+        <!-- Kullanıcı yorum yazdıysa gösterilir -->
+        <div class="my-review-comment">
+          @if (review.comment) {
+            <p>{{ review.comment }}</p>
+          } @else {
+            <p class="no-comment">
+              Bu değerlendirmeye yazılı yorum eklenmemiş.
+            </p>
+          }
+        </div>
+
+        <div class="my-review-card-footer">
+
+          <span>
+            📅 {{ review.created_at.slice(0, 10) }}
+          </span>
+
+          <a
+           [routerLink]="['/event-detail', review.event_id]"
+            class="review-event-link"
+          >
+            Etkinliği Gör →
+          </a>
+
+        </div>
+
+      </article>
+
+    }
+
+  </div>
+
+} @else {
+
+  <!-- Hiç yorum yoksa veya seçilen filtre boşsa -->
   <div class="my-reviews-empty">
 
     <div class="my-reviews-empty-icon">💬</div>
 
     @if (reviewFilter() === 'all') {
 
-      <h3>Değerlendirmelerin burada görüntülenecek</h3>
+      <h3>Henüz değerlendirme yapmadın</h3>
 
       <p>
-        Etkinliklere verdiğin puanlar ve yazdığın
-        yorumlar, değerlendirme sistemi hazır olduğunda
-        burada listelenecek.
+        Katıldığın etkinliklere verdiğin puanlar ve
+        yorumların burada görüntülenecek.
       </p>
 
     } @else if (reviewFilter() === 'five') {
 
-      <h3>5 yıldızlı değerlendirmelerin</h3>
+      <h3>5 yıldızlı değerlendirmen bulunmuyor</h3>
 
       <p>
-        En yüksek puanı verdiğin etkinliklere ait
-        yorumların bu bölümde gösterilecek.
+        Beş yıldız verdiğin etkinlikler burada listelenecek.
       </p>
 
     } @else {
 
-      <h3>4 yıldız ve altındaki değerlendirmelerin</h3>
+      <h3>Bu filtrede değerlendirme bulunamadı</h3>
 
       <p>
-        4 yıldız veya daha düşük puan verdiğin
-        etkinliklere ait yorumların burada gösterilecek.
+        Dört yıldız ve altında puan verdiğin
+        etkinlikler burada listelenecek.
       </p>
 
     }
@@ -660,6 +788,8 @@
     </a>
 
   </div>
+
+}
 
 }
 

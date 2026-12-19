@@ -7,6 +7,7 @@ import { Login } from './pages/login/login';
 import { Events } from './pages/events/events';
 import { EventDetail } from './pages/event-detail/event-detail';
 import { Profile } from './pages/profile/profile';
+import { Payment } from './pages/payment/payment';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -17,7 +18,11 @@ export const routes: Routes = [
     path: 'event-detail/:id',
     component: EventDetail
   },
+  {
+    path: 'payment/:eventId/:registrationId',
+    component: Payment
+  },
   { path: 'profile', component: Profile },
-  
+
   { path: '**', redirectTo: '' }
 ];

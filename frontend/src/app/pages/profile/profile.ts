@@ -1,11 +1,21 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import {
+  Component,
+  afterNextRender,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+
 import { Router, RouterLink } from '@angular/router';
+import { Review, ReviewService } from '../../services/review';
 import { Auth } from '../../services/auth';
 import {
   Registration,
   RegistrationService
 } from '../../services/registration';
+
 
 type ProfileSection = 'general' | 'events' | 'reviews';
 type EventFilter = 'all' | 'upcoming' | 'completed';
@@ -18,16 +28,61 @@ type ReviewFilter = 'all' | 'five' | 'other';
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
-export class Profile implements OnInit {
+export class Profile {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
-
+// Değerlendirme verilerini backend'den almak için kullandığımız servis
+private readonly reviewService = inject(ReviewService);
   readonly user = this.auth.currentUser;
 
   readonly activeSection = signal<ProfileSection>('general');
   readonly eventFilter = signal<EventFilter>('all');
   readonly reviewFilter = signal<ReviewFilter>('all');
+
+  // Kullanıcının backend'den gelen değerlendirmeleri
+  readonly reviews = signal<Review[]>([]);
+
+  // Değerlendirmeler yüklenirken gösterilecek durum
+  readonly reviewsLoading = signal(false);
+
+  // API isteği başarısız olursa hata mesajını tutar
+  readonly reviewsError = signal('');
+
+  // Kullanıcının yaptığı toplam değerlendirme sayısı
+  readonly totalReviews = computed(() => this.reviews().length);
+
+  // Kullanıcının verdiği puanların ortalaması
+  readonly averageRating = computed(() => {
+    const reviews = this.reviews();
+
+    if (reviews.length === 0) {
+      return 0;
+    }
+
+    const totalRating = reviews.reduce(
+      (total, review) => total + review.rating,
+      0
+    );
+
+    return totalRating / reviews.length;
+  });
+
+  // Seçilen yıldız filtresine göre değerlendirmeleri listeler
+  readonly filteredReviews = computed(() => {
+    const reviews = this.reviews();
+    const filter = this.reviewFilter();
+
+    if (filter === 'five') {
+      return reviews.filter(review => review.rating === 5);
+    }
+
+    if (filter === 'other') {
+      return reviews.filter(review => review.rating <= 4);
+    }
+
+    return reviews;
+  });
 
   readonly sidebarCollapsed = signal(false);
 
@@ -120,9 +175,15 @@ readonly registrationToCancel = signal<Registration | null>(null);
     ).length
   );
 
-  ngOnInit(): void {
+
+// Kullanıcıya özel verileri yalnızca tarayıcı açıldıktan sonra yükler.
+constructor() {
+  afterNextRender(() => {
     this.loadRegistrations();
-  }
+  });
+}
+
+
 
   loadRegistrations(): void {
     this.registrationsLoading.set(true);
@@ -141,6 +202,32 @@ readonly registrationToCancel = signal<Registration | null>(null);
         );
 
         this.registrationsLoading.set(false);
+      }
+    });
+  }
+
+  // Giriş yapan kullanıcının değerlendirmelerini API'den getirir
+  loadReviews(): void {
+    this.reviewsLoading.set(true);
+    this.reviewsError.set('');
+
+    this.reviewService.getMyReviews().subscribe({
+      next: response => {
+        // Backend'den gelen değerlendirmeleri saklıyoruz
+        this.reviews.set(response.data ?? []);
+
+        // Yükleme işlemi tamamlandı
+        this.reviewsLoading.set(false);
+      },
+
+      error: error => {
+        console.error('Değerlendirmeler yüklenemedi:', error);
+
+        this.reviewsError.set(
+          'Değerlendirmelerin yüklenirken bir hata oluştu.'
+        );
+
+        this.reviewsLoading.set(false);
       }
     });
   }
@@ -213,9 +300,18 @@ confirmCancellation(): void {
     this.sidebarCollapsed.update(value => !value);
   }
 
+
+  // Sol menüden seçilen profil bölümünü açar
   selectSection(section: ProfileSection): void {
     this.activeSection.set(section);
+
+    // Değerlendirmelerim sayfası açıldığında
+    // kullanıcının güncel yorumlarını backend'den getiriyoruz
+    if (section === 'reviews') {
+      this.loadReviews();
+    }
   }
+
 
   logout(): void {
     this.auth.logout();
