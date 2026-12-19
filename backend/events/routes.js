@@ -55,12 +55,13 @@ function toEventResponse(event) {
     ...fields
   } = event.get({ plain: true });
 
-  const ticketOptions = tickets.map((ticket) => ({
-    ticket_id: ticket.ticket_id,
-    type: ticket.ticket_type,
-    price: Number(ticket.price),
-    remaining: ticket.available_quantity
-  }));
+ const ticketOptions = tickets.map((ticket) => ({
+  ticket_id: ticket.ticket_id,
+  type: ticket.ticket_type,
+  price: Number(ticket.price),
+  total_quantity: ticket.total_quantity,
+  remaining: ticket.available_quantity
+}));
 
   return {
     ...fields,
