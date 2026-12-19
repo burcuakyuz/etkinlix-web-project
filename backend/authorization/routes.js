@@ -8,6 +8,7 @@ const EventReview = require('../common/models/EventReview');
 const { User, Category } = require('../common/models/associations');
 const UserInterest = require('../common/models/UserInterest');
 const sequelize = require('../common/database');
+const { randomUUID } = require('node:crypto');
 router.post('/signup', async (req, res) => {
   try {
     const { name, surname, email, password, phone } = req.body || {};
@@ -140,7 +141,7 @@ router.post('/login', async (req, res) => {
         role: user.role
       },
       process.env.JWT_SECRET,
-      { expiresIn: '2h' }
+      { expiresIn: '2h', jwtid: randomUUID() }
     );
 
     return res.status(200).json({
@@ -160,6 +161,34 @@ router.post('/login', async (req, res) => {
 
     return res.status(500).json({
       message: 'Giriş sırasında bir sunucu hatası oluştu.'
+    });
+  }
+});
+router.post('/logout', check, async (req, res) => {
+  try {
+    await sequelize.transaction(async (transaction) => {
+      await sequelize.query(
+        'DELETE FROM public.revoked_tokens WHERE expires_at <= NOW()',
+        { transaction }
+      );
+
+      await sequelize.query(
+        `INSERT INTO public.revoked_tokens (token_hash, expires_at)
+         VALUES ($1, to_timestamp($2))
+         ON CONFLICT (token_hash) DO NOTHING`,
+        {
+          bind: [res.locals.tokenHash, req.user.exp],
+          transaction
+        }
+      );
+    });
+
+    return res.json({ success: true, message: 'Çıkış yapıldı.' });
+  } catch (error) {
+    console.error('Çıkış hatası:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Oturum kapatılamadı.'
     });
   }
 });

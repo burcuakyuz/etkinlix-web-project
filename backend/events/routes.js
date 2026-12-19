@@ -55,12 +55,13 @@ function toEventResponse(event) {
     ...fields
   } = event.get({ plain: true });
 
-  const ticketOptions = tickets.map((ticket) => ({
-    ticket_id: ticket.ticket_id,
-    type: ticket.ticket_type,
-    price: Number(ticket.price),
-    remaining: ticket.available_quantity
-  }));
+ const ticketOptions = tickets.map((ticket) => ({
+  ticket_id: ticket.ticket_id,
+  type: ticket.ticket_type,
+  price: Number(ticket.price),
+  total_quantity: ticket.total_quantity,
+  remaining: ticket.available_quantity
+}));
 
   return {
     ...fields,
@@ -77,7 +78,7 @@ function toEventResponse(event) {
 }
 
 router.get('/', async (req, res) => {
-  const { city, categoryId, startDate, endDate } = req.query;
+  const { city, categoryId, startDate, endDate, page, pageSize } = req.query;
 
   if (
     (city !== undefined && (typeof city !== 'string' || !city.trim())) ||
@@ -92,7 +93,18 @@ router.get('/', async (req, res) => {
     });
   }
 
+  if (
+    (page !== undefined && !isValidId(page)) ||
+    (pageSize !== undefined && (!isValidId(pageSize) || Number(pageSize) > 100))
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Sayfa pozitif tam sayı, sayfa boyutu 1 ile 100 arasında olmalıdır.'
+    });
+  }
+
   const where = {};
+  const paginated = page !== undefined || pageSize !== undefined;
 
   if (categoryId) {
     where.category_id = Number(categoryId);
@@ -101,53 +113,58 @@ router.get('/', async (req, res) => {
   if (startDate || endDate) {
     where.event_date = {};
 
-    if (startDate) {
-      where.event_date[Op.gte] = startDate;
-    }
-
-    if (endDate) {
-      where.event_date[Op.lte] = endDate;
-    }
+    if (startDate) where.event_date[Op.gte] = startDate;
+    if (endDate) where.event_date[Op.lte] = endDate;
   }
 
-  const locationInclude = {
-    model: Location,
-    as: 'location'
-  };
+  const locationInclude = { model: Location, as: 'location' };
 
   if (city) {
     locationInclude.where = { city: city.trim() };
     locationInclude.required = true;
   }
 
+  const options = {
+    where,
+    include: [
+      { model: Category, as: 'category' },
+      locationInclude,
+      { model: Ticket, as: 'tickets', separate: paginated }
+    ],
+    order: [
+      ['event_date', 'ASC'],
+      ['start_time', 'ASC'],
+      ['event_id', 'ASC']
+    ]
+  };
+
   try {
-    const events = await Event.findAll({
-      where,
-      include: [
-        {
-          model: Category,
-          as: 'category'
-        },
-        locationInclude,
-        {
-          model: Ticket,
-          as: 'tickets'
-        }
-      ],
-      order: [
-        ['event_date', 'ASC'],
-        ['start_time', 'ASC'],
-        ['event_id', 'ASC']
-      ]
+    if (!paginated) {
+      const events = await Event.findAll(options);
+      return res.json({ success: true, data: events.map(toEventResponse) });
+    }
+
+    const currentPage = Number(page ?? 1);
+    const limit = Number(pageSize ?? 20);
+    const { count, rows } = await Event.findAndCountAll({
+      ...options,
+      distinct: true,
+      limit,
+      offset: (currentPage - 1) * limit
     });
 
     return res.json({
       success: true,
-      data: events.map(toEventResponse)
+      data: rows.map(toEventResponse),
+      pagination: {
+        page: currentPage,
+        pageSize: limit,
+        totalItems: count,
+        totalPages: Math.ceil(count / limit)
+      }
     });
   } catch (error) {
     console.error('Etkinlik listeleme hatası:', error);
-
     return res.status(500).json({
       success: false,
       message: 'Etkinlikler listelenemedi.'
@@ -534,7 +551,14 @@ router.delete('/:eventId/tickets/:ticketId', check, has('ADMIN'), async (req, re
 });
 router.post('/:eventId/registrations', check, async (req, res) => {
   const { eventId } = req.params;
-  const { ticket_id: ticketId } = req.body ?? {};
+  const { ticket_id: ticketId, quantity = 1 } = req.body ?? {};
+
+if (!Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
+  return res.status(400).json({
+    success: false,
+    message: 'Bilet adedi pozitif bir tam sayı olmalıdır.'
+  });
+}
 
   if (
     !isValidId(eventId) ||
@@ -588,19 +612,22 @@ router.post('/:eventId/registrations', check, async (req, res) => {
         return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
       }
 
-      if (ticket.available_quantity < 1) {
-        return { status: 409, message: 'Bu bilet türü için kontenjan kalmadı.' };
-      }
+      if (ticket.available_quantity < quantity) {
+  return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
+}
 
       const registration = await Registration.create({
         user_id: req.user.user_id,
         event_id: event.event_id,
         ticket_id: ticket.ticket_id,
+        ticket_id: ticket.ticket_id,
+quantity,
+registration_date: new Date(),
         registration_date: new Date(),
         status: 'PENDING'
       }, { transaction });
 
-      await ticket.decrement('available_quantity', { by: 1, transaction });
+     await ticket.decrement('available_quantity', { by: quantity, transaction });
 
       return { registration };
     });
@@ -626,7 +653,7 @@ router.get('/registrations/me', check, async (req, res) => {
     const registrations = await Registration.findAll({
       where: { user_id: req.user.user_id },
       attributes: [
-        'registration_id', 'event_id', 'ticket_id', 'registration_date', 'status'
+        'registration_id', 'event_id', 'ticket_id','quantity', 'registration_date', 'status'
       ],
       include: [
         { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
@@ -687,7 +714,7 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
             let paymentToRefund = null;
 
       if (registration.status === 'CONFIRMED') {
-        if (event.status === 'COMPLETED') {
+               if (event.status === 'COMPLETED' || hasReachedEventTime(event, event.end_time)) {
           return { status: 409, message: 'Tamamlanmış etkinliğin katılımı iptal edilemez.' };
         }
 
@@ -719,9 +746,9 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
         lock: transaction.LOCK.UPDATE
       });
 
-      if (!ticket || ticket.available_quantity >= ticket.total_quantity) {
-        return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
-      }
+      if (!ticket || registration.quantity > ticket.total_quantity - ticket.available_quantity) {
+  return { status: 409, message: 'Bilet kontenjanı geri yüklenemedi.' };
+}
       if (paymentToRefund) {
         await paymentToRefund.update({ refunded_at: new Date() }, { transaction });
       } else {
@@ -735,7 +762,7 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
         });
       }
       await registration.update({ status: 'CANCELLED' }, { transaction });
-      await ticket.increment('available_quantity', { by: 1, transaction });
+      await ticket.increment('available_quantity', { by: registration.quantity, transaction });
 
       return { registration };
     });
@@ -757,149 +784,5 @@ router.patch('/:eventId/registrations/:registrationId/cancel', check, async (req
   }
 });
 router.use('/:eventId/registrations/:registrationId', require('./registration-payments'));
-router.get('/:eventId/weather', async (req, res) => {
-  const { eventId } = req.params;
-
-  if (!isValidId(eventId)) {
-    return res.status(400).json({
-      success: false,
-      message: 'Etkinlik numarası geçersiz.'
-    });
-  }
-
-  try {
-    const event = await Event.findByPk(Number(eventId), {
-      attributes: ['event_id', 'event_date', 'is_outdoor'],
-      include: [{
-        association: 'location',
-        attributes: ['city', 'latitude', 'longitude']
-      }]
-    });
-
-    if (!event) {
-      return res.status(404).json({
-        success: false,
-        message: 'Etkinlik bulunamadı.'
-      });
-    }
-
-    const data = {
-      event_id: event.event_id,
-      date: event.event_date,
-      city: event.location?.city ?? null
-    };
-
-    if (!event.is_outdoor) {
-      return res.json({
-        success: true,
-        data: { ...data, status: 'not_outdoor' }
-      });
-    }
-
-    const { latitude, longitude } = event.location ?? {};
-
-    if (latitude == null || longitude == null) {
-      return res.json({
-        success: true,
-        data: { ...data, status: 'missing_location' }
-      });
-    }
-
-    const today = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Europe/Istanbul',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(new Date());
-
-    const daysAhead =
-      (Date.parse(event.event_date) - Date.parse(today)) / 86400000;
-
-    if (daysAhead < 0 || daysAhead >= 16) {
-      return res.json({
-        success: true,
-        data: { ...data, status: 'outside_forecast_range' }
-      });
-    }
-
-    const url = new URL('https://api.open-meteo.com/v1/forecast');
-    url.search = new URLSearchParams({
-      latitude: String(latitude),
-      longitude: String(longitude),
-      timezone: 'Europe/Istanbul',
-      forecast_days: String(daysAhead + 1),
-      daily: [
-        'temperature_2m_max',
-        'temperature_2m_min',
-        'precipitation_probability_max',
-        'wind_gusts_10m_max',
-        'weather_code'
-      ].join(',')
-    }).toString();
-
-    let daily;
-
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-
-      if (!response.ok) {
-        throw new Error(`Open-Meteo HTTP ${response.status}`);
-      }
-
-      ({ daily } = await response.json());
-    } catch (error) {
-      console.error('Tahmin servisi hatası:', error.message);
-      return res.status(502).json({
-        success: false,
-        message: 'Hava durumu servisine şu anda ulaşılamıyor.'
-      });
-    }
-
-    const index = daily?.time?.indexOf(event.event_date) ?? -1;
-
-    if (index === -1) {
-      return res.json({
-        success: true,
-        data: { ...data, status: 'forecast_unavailable' }
-      });
-    }
-
-    const rainProbability = daily.precipitation_probability_max?.[index] ?? null;
-    const windGust = daily.wind_gusts_10m_max?.[index] ?? null;
-    const weatherCode = daily.weather_code?.[index] ?? null;
-    const warnings = [];
-
-    if (rainProbability !== null && rainProbability >= 70) {
-      warnings.push('Yağış olasılığı yüksek.');
-    }
-
-    if (windGust !== null && windGust >= 50) {
-      warnings.push('Kuvvetli rüzgâr bekleniyor.');
-    }
-
-    if ([95, 96, 99].includes(weatherCode)) {
-      warnings.push('Gök gürültülü fırtına tahmini var.');
-    }
-
-    return res.json({
-      success: true,
-      data: {
-        ...data,
-        status: 'available',
-        temperature_max_c: daily.temperature_2m_max?.[index] ?? null,
-        temperature_min_c: daily.temperature_2m_min?.[index] ?? null,
-        precipitation_probability: rainProbability,
-        wind_gust_kmh: windGust,
-        weather_code: weatherCode,
-        warnings
-      }
-    });
-  } catch (error) {
-    console.error('Etkinlik hava durumu hatası:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Etkinliğin hava durumu getirilemedi.'
-    });
-  }
-});
+router.use('/:eventId/weather', require('./weather'));
 module.exports = router;
