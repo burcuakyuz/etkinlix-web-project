@@ -12,12 +12,15 @@ export interface ApiResponse<T> {
 
 export interface AdminTicket {
   ticket_id: number;
-  event_id: number;
+  event_id?: number;
+
   ticket_type: string;
   price: number;
-  total_quantity: number;
-  remaining_quantity?: number;
+
+  total_quantity: number | null;
+  remaining_quantity: number;
 }
+
 
 export interface AdminEvent {
   event_id: number;
@@ -32,8 +35,17 @@ export interface AdminEvent {
   category_id: number | null;
   location_id: number | null;
   is_outdoor: boolean;
-  tickets?: AdminTicket[];
+  tickets?: PublicEventTicket[];
   Tickets?: AdminTicket[];
+}
+
+
+export interface PublicEventTicket {
+  ticket_id: number;
+  type: string;
+  price: number;
+  total_quantity: number;
+  remaining: number;
 }
 
 export interface EventPayload {

@@ -759,10 +759,12 @@
 
                       <div class="ticket-info">
                         <strong>{{ ticket.ticket_type }}</strong>
-                        <span>
-                          {{ ticket.price | number:'1.2-2' }} TL
-                          · {{ ticket.total_quantity }} adet
-                        </span>
+                       
+<span>
+  {{ ticket.price | number:'1.2-2' }} TL
+  · Toplam: {{ ticket.total_quantity }}
+  · Kalan: {{ ticket.remaining_quantity }}
+</span>
                       </div>
 
                       <div class="ticket-actions">

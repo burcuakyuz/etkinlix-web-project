@@ -524,28 +524,34 @@ export class Admin {
   }
 
   // Etkinliğin biletlerini getir
-  loadTickets(eventId: number): void {
-    this.loadingTickets.set(true);
+  
 
-    this.api.event(eventId).subscribe({
-      next: response => {
-        const event = response.data;
+loadTickets(eventId: number): void {
+  this.loadingTickets.set(true);
 
-        this.tickets.set(
-          event?.tickets ?? event?.Tickets ?? []
-        );
+  this.api.event(eventId).subscribe({
+    next: response => {
+      const publicTickets = response.data?.tickets ?? [];
 
-        this.loadingTickets.set(false);
-      },
-      error: err => {
-        this.error.set(
-          this.message(err, 'Biletler alınamadı.')
-        );
+      const mappedTickets: AdminTicket[] = publicTickets.map(ticket => ({
+        ticket_id: ticket.ticket_id,
+        ticket_type: ticket.type,
+        price: Number(ticket.price),
+        total_quantity: Number(ticket.total_quantity),
+        remaining_quantity: Number(ticket.remaining)
+      }));
 
-        this.loadingTickets.set(false);
-      }
-    });
-  }
+      this.tickets.set(mappedTickets);
+      this.loadingTickets.set(false);
+    },
+    error: err => {
+      this.error.set(
+        this.message(err, 'Biletler alınamadı.')
+      );
+      this.loadingTickets.set(false);
+    }
+  });
+}
 
   // Bilet düzenleme formu
   editTicket(ticket: AdminTicket): void {
