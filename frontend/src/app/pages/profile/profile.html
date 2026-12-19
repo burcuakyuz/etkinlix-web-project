@@ -1,0 +1,899 @@
+
+<section class="account-page">
+
+  @if (user(); as user) {
+
+    <div
+      class="account-layout"
+      [class.sidebar-collapsed]="sidebarCollapsed()"
+    >
+
+      <!-- SOL AÇILIR KAPANIR MENÜ -->
+      <aside class="account-sidebar">
+
+        <div class="sidebar-top">
+
+          <!-- MENÜ BAŞLIĞI -->
+          <div class="sidebar-heading">
+
+            @if (!sidebarCollapsed()) {
+              <span>HESABIM</span>
+            }
+
+            <button
+              type="button"
+              class="toggle-button"
+              (click)="toggleSidebar()"
+              [attr.aria-label]="sidebarCollapsed() ? 'Menüyü aç' : 'Menüyü daralt'"
+              [attr.aria-expanded]="!sidebarCollapsed()"
+              title="Menüyü aç / daralt"
+            >
+              ☰
+            </button>
+
+          </div>
+
+          <!-- KULLANICI BİLGİLERİ -->
+          <div class="sidebar-user">
+
+            <div class="sidebar-avatar">
+              {{ initials() }}
+            </div>
+
+            @if (!sidebarCollapsed()) {
+
+              <div class="sidebar-user-info">
+
+                <h2>{{ fullName() }}</h2>
+
+                <p>{{ user.email }}</p>
+
+                <span class="role-badge">
+                  {{ roleLabel() }}
+                </span>
+
+              </div>
+
+            }
+
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- SOL MENÜ SEÇENEKLERİ -->
+          <nav class="sidebar-nav" aria-label="Hesap menüsü">
+
+            <!-- GENEL BİLGİLER -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'general'"
+              [attr.aria-current]="activeSection() === 'general' ? 'page' : null"
+              title="Genel Bilgiler"
+              (click)="selectSection('general')"
+            >
+
+              <span class="menu-icon">👤</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Genel Bilgiler
+                </span>
+              }
+
+            </button>
+
+            <!-- ETKİNLİKLERİM -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'events'"
+              [attr.aria-current]="activeSection() === 'events' ? 'page' : null"
+              title="Etkinliklerim"
+              (click)="selectSection('events')"
+            >
+
+              <span class="menu-icon">🎟️</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Etkinliklerim
+                </span>
+              }
+
+            </button>
+
+            <!-- DEĞERLENDİRMELERİM -->
+            <button
+              type="button"
+              class="menu-item"
+              [class.active]="activeSection() === 'reviews'"
+              [attr.aria-current]="activeSection() === 'reviews' ? 'page' : null"
+              title="Değerlendirmelerim"
+              (click)="selectSection('reviews')"
+            >
+
+              <span class="menu-icon">⭐</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Değerlendirmelerim
+                </span>
+              }
+
+            </button>
+
+            <!-- ETKİNLİKLERİ KEŞFET -->
+            <a
+              routerLink="/events"
+              class="menu-item"
+              title="Etkinlikleri Keşfet"
+              aria-label="Etkinlikleri Keşfet"
+            >
+
+              <span class="menu-icon">🔎</span>
+
+              @if (!sidebarCollapsed()) {
+                <span class="menu-text">
+                  Etkinlikleri Keşfet
+                </span>
+              }
+
+            </a>
+
+          </nav>
+
+        </div>
+
+        <!-- SOL MENÜNÜN ALT KISMI -->
+        <div class="sidebar-bottom">
+
+          <button
+            type="button"
+            class="menu-item logout-item"
+            title="Çıkış Yap"
+            aria-label="Çıkış Yap"
+            (click)="logout()"
+          >
+
+            <span class="menu-icon">↪</span>
+
+            @if (!sidebarCollapsed()) {
+              <span class="menu-text">
+                Çıkış Yap
+              </span>
+            }
+
+          </button>
+
+        </div>
+
+      </aside>
+
+      <!-- Aktif bölüm değerlendirmeler olduğunda özel stil uygular -->
+<main
+  class="account-content"
+  [class.reviews-active]="activeSection() === 'reviews'"
+>
+
+        <!-- GENEL BİLGİLER SAYFASI -->
+        @if (activeSection() === 'general') {
+
+          <div class="content-header">
+
+            <div>
+
+              <span class="eyebrow">
+                HESAP BİLGİLERİ
+              </span>
+
+              <h1>Kişisel Bilgiler</h1>
+
+              <p>
+                Hesabına kayıtlı kişisel bilgilerini
+                bu alanda görüntüleyebilirsin.
+              </p>
+
+            </div>
+
+            <span class="account-status">
+              <span class="status-dot"></span>
+              Oturum açık
+            </span>
+
+          </div>
+
+          <!-- KİŞİSEL BİLGİLER -->
+          <div class="personal-grid">
+
+            <div class="personal-item">
+
+              <span class="field-icon">👤</span>
+
+              <div>
+                <span class="field-label">AD</span>
+                <strong>{{ user.name }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">👤</span>
+
+              <div>
+                <span class="field-label">SOYAD</span>
+                <strong>{{ user.surname }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">✉️</span>
+
+              <div>
+                <span class="field-label">
+                  E-POSTA ADRESİ
+                </span>
+                <strong>{{ user.email }}</strong>
+              </div>
+
+            </div>
+
+            <div class="personal-item">
+
+              <span class="field-icon">🛡️</span>
+
+              <div>
+                <span class="field-label">
+                  HESAP TÜRÜ
+                </span>
+                <strong>{{ roleLabel() }}</strong>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- BİLGİLENDİRME -->
+          <div class="account-info-note">
+
+            <span class="note-icon">ℹ️</span>
+
+            <p>
+              Hesap bilgilerini düzenleme özelliği
+              ilerleyen aşamada eklenecektir.
+            </p>
+
+          </div>
+
+          <!-- ETKİNLİK YÖNLENDİRMESİ -->
+          <div class="content-footer">
+
+            <div>
+
+              <h3>
+                Yeni etkinlikleri keşfetmeye hazır mısın?
+              </h3>
+
+              <p>
+                İlgi alanlarına uygun etkinlikleri incele.
+              </p>
+
+            </div>
+
+            <a routerLink="/events" class="discover-button">
+
+              Etkinlikleri Keşfet
+
+              <span>→</span>
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- ETKİNLİKLERİM SAYFASI -->
+
+@else if (activeSection() === 'events') {
+
+  <!-- ETKİNLİKLERİM BAŞLIĞI -->
+  <div class="content-header">
+    <div>
+      <span class="eyebrow">ETKİNLİK HESABIM</span>
+
+      <h1>Etkinliklerim</h1>
+
+      <p>
+        Katıldığın etkinlikleri ve bilet bilgilerini
+        tek bir yerden takip edebilirsin.
+      </p>
+    </div>
+  </div>
+
+  <!-- ETKİNLİK İSTATİSTİKLERİ -->
+  <div class="event-stats">
+
+    <div class="event-stat-card">
+      <span class="stat-icon">🎟️</span>
+
+      <div class="stat-details">
+        <strong>{{ totalRegistrations() }}</strong>
+        <span>Toplam Katılım</span>
+      </div>
+    </div>
+
+    <div class="event-stat-card">
+      <span class="stat-icon">📅</span>
+
+      <div class="stat-details">
+        <strong>{{ upcomingRegistrations() }}</strong>
+        <span>Yaklaşan Etkinlikler</span>
+      </div>
+    </div>
+
+    <div class="event-stat-card">
+      <span class="stat-icon">✅</span>
+
+      <div class="stat-details">
+       <strong>{{ completedRegistrations() }}</strong>
+        <span>Tamamlanan Etkinlikler</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FİLTRE ALANI -->
+  <div class="my-events-toolbar">
+
+    <h2>Katılım Kayıtlarım</h2>
+
+    <div class="my-events-filters">
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'all'"
+        [attr.aria-pressed]="eventFilter() === 'all'"
+        (click)="selectEventFilter('all')"
+      >
+        Tümü
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'upcoming'"
+        [attr.aria-pressed]="eventFilter() === 'upcoming'"
+        (click)="selectEventFilter('upcoming')"
+      >
+        Yaklaşan
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="eventFilter() === 'completed'"
+        [attr.aria-pressed]="eventFilter() === 'completed'"
+        (click)="selectEventFilter('completed')"
+      >
+        Tamamlanan
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ETKİNLİK LİSTESİ ALANI -->
+
+  @if (cancellationError()) {
+  <p class="registration-error">
+    {{ cancellationError() }}
+  </p>
+}
+
+@if (registrationsLoading()) {
+
+  <div class="my-events-empty">
+    <div class="my-events-empty-icon">⏳</div>
+    <h3>Etkinliklerin yükleniyor...</h3>
+    <p>Katılım kayıtların getiriliyor.</p>
+  </div>
+
+} @else if (registrationsError()) {
+
+  <div class="my-events-empty">
+    <div class="my-events-empty-icon">⚠️</div>
+    <h3>Bir sorun oluştu</h3>
+    <p>{{ registrationsError() }}</p>
+
+    <button
+      type="button"
+      class="filter-btn"
+      (click)="loadRegistrations()"
+    >
+      Tekrar Dene
+    </button>
+  </div>
+
+} @else if (filteredRegistrations().length > 0) {
+
+  <div class="registration-list">
+
+    @for (
+      registration of filteredRegistrations();
+      track registration.registration_id
+    ) {
+
+      <div class="registration-card">
+
+        <div class="registration-card-top">
+          <div>
+            <span class="eyebrow">
+              KATILIM KAYDI #{{ registration.registration_id }}
+            </span>
+
+            <h3>
+              {{ registration.event?.title || 'Etkinlik' }}
+            </h3>
+          </div>
+
+          <span
+            class="registration-status"
+            [class.status-pending]="registration.status === 'PENDING'"
+            [class.status-confirmed]="registration.status === 'CONFIRMED'"
+            [class.status-cancelled]="registration.status === 'CANCELLED'"
+          >
+            @switch (registration.status) {
+              @case ('PENDING') {
+                Ödeme Bekleniyor
+              }
+              @case ('CONFIRMED') {
+                Onaylandı
+              }
+              @case ('CANCELLED') {
+                İptal Edildi
+              }
+            }
+          </span>
+        </div>
+
+        <div class="registration-card-details">
+
+          <div>
+            <span>📅 Etkinlik Tarihi</span>
+            <strong>
+              {{ registration.event?.event_date || 'Belirtilmemiş' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>🎟️ Bilet Türü</span>
+            <strong>
+              {{ registration.ticket?.ticket_type || 'Belirtilmemiş' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>💳 Bilet Fiyatı</span>
+            <strong>
+              {{ registration.ticket?.price ?? '—' }} TL
+            </strong>
+          </div>
+
+        </div>
+
+
+<div class="registration-card-footer">
+
+  <!-- Ödemesi bekleyen katılımlar için ödeme bağlantısı -->
+  @if (registration.status === 'PENDING') {
+    <a
+      [routerLink]="[
+        '/payment',
+        registration.event_id,
+        registration.registration_id
+      ]"
+      class="payment-link-button"
+    >
+      💳 Ödemeye Git
+    </a>
+  }
+
+  @if (registration.status !== 'CANCELLED') {
+    <button
+      type="button"
+      class="cancel-registration-button"
+      [disabled]="cancellingRegistrationId() !== null"
+      (click)="openCancelModal(registration)"
+    >
+      @if (
+        cancellingRegistrationId() ===
+        registration.registration_id
+      ) {
+        İptal Ediliyor...
+      } @else {
+        Kaydı İptal Et
+      }
+    </button>
+  }
+
+  <a
+    [routerLink]="['/event-detail', registration.event_id]"
+    class="discover-button"
+  >
+    Etkinliği Gör
+    <span>→</span>
+  </a>
+
+</div>
+
+
+      </div>
+
+    }
+
+  </div>
+
+} @else {
+
+  <div class="my-events-empty">
+
+    <div class="my-events-empty-icon">🎟️</div>
+
+    <h3>Bu bölümde etkinlik bulunamadı</h3>
+
+    <p>
+      Seçtiğin filtreye uygun katılım kaydın bulunmuyor.
+      Yeni etkinlikleri keşfedebilirsin.
+    </p>
+
+    <a routerLink="/events" class="discover-button">
+      Etkinlikleri Keşfet
+      <span>→</span>
+    </a>
+
+  </div>
+
+}
+
+}
+        <!-- DEĞERLENDİRMELERİM SAYFASI -->
+
+@else if (activeSection() === 'reviews') {
+
+  <!-- DEĞERLENDİRMELERİM BAŞLIĞI -->
+  <div class="content-header">
+    <div>
+      <span class="eyebrow">KATILIMCI DENEYİMLERİ</span>
+
+      <h1>Değerlendirmelerim</h1>
+
+      <p>
+        Etkinliklere verdiğin puanları ve
+        yazdığın yorumları tek bir yerden takip edebilirsin.
+      </p>
+    </div>
+  </div>
+
+  <!-- DEĞERLENDİRME İSTATİSTİKLERİ -->
+  <div class="review-stats">
+
+    <div class="review-stat-card">
+      <span class="review-stat-icon">💬</span>
+
+      <div class="review-stat-details">
+        <!-- Kullanıcının toplam değerlendirme sayısı -->
+<strong>{{ totalReviews() }}</strong>
+        <span>Toplam Değerlendirme</span>
+      </div>
+    </div>
+
+    <div class="review-stat-card">
+      <span class="review-stat-icon">⭐</span>
+
+      <div class="review-stat-details">
+        <!-- Kullanıcının verdiği puanların ortalaması -->
+<strong>
+  @if (totalReviews() > 0) {
+    {{ averageRating().toFixed(1) }} / 5
+  } @else {
+    —
+  }
+</strong>
+        <span>Ortalama Puanım</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- YORUM FİLTRELERİ -->
+  <div class="my-reviews-toolbar">
+
+    <h2>Yorumlarım</h2>
+
+    <div class="my-reviews-filters">
+
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'all'"
+        [attr.aria-pressed]="reviewFilter() === 'all'"
+        (click)="selectReviewFilter('all')"
+      >
+        Tümü
+      </button>
+
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'five'"
+        [attr.aria-pressed]="reviewFilter() === 'five'"
+        (click)="selectReviewFilter('five')"
+      >
+        5 Yıldız
+      </button>
+
+      <button
+        type="button"
+        class="review-filter-btn"
+        [class.active]="reviewFilter() === 'other'"
+        [attr.aria-pressed]="reviewFilter() === 'other'"
+        (click)="selectReviewFilter('other')"
+      >
+        4 ve Altı
+      </button>
+
+    </div>
+  </div>
+
+  <!-- YORUM LİSTESİ -->
+
+
+<!-- YORUM LİSTESİ: Backend'den gelen değerlendirmeler -->
+
+@if (reviewsLoading()) {
+
+  <!-- Yorumlar API'den yüklenirken gösterilir -->
+  <div class="my-reviews-empty">
+    <div class="my-reviews-empty-icon">⏳</div>
+    <h3>Değerlendirmelerin yükleniyor...</h3>
+    <p>Lütfen verilerin getirilmesini bekle.</p>
+  </div>
+
+} @else if (reviewsError()) {
+
+  <!-- API isteği başarısız olursa hata mesajı gösterilir -->
+  <div class="my-reviews-empty">
+    <div class="my-reviews-empty-icon">⚠️</div>
+
+    <h3>Değerlendirmeler yüklenemedi</h3>
+    <p>{{ reviewsError() }}</p>
+
+    <button
+      type="button"
+      class="review-filter-btn"
+      (click)="loadReviews()"
+    >
+      Tekrar Dene
+    </button>
+  </div>
+
+} @else if (filteredReviews().length > 0) {
+
+  <!-- Filtreye uygun gerçek değerlendirmeler listelenir -->
+  <div class="review-list">
+
+    @for (review of filteredReviews(); track review.review_id) {
+
+      <article class="my-review-card">
+
+        <div class="my-review-card-header">
+
+          <div>
+            <span class="eyebrow">
+              DEĞERLENDİRME #{{ review.review_id }}
+            </span>
+
+            <h3>
+              {{ review.event?.title || 'Etkinlik' }}
+            </h3>
+          </div>
+
+          <!-- Kullanıcının verdiği yıldız puanı -->
+          <div
+            class="my-review-rating"
+            [attr.aria-label]="review.rating + ' üzerinden 5 yıldız'"
+          >
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <span [class.filled]="star <= review.rating">
+                ★
+              </span>
+            }
+          </div>
+
+        </div>
+
+        <!-- Kullanıcı yorum yazdıysa gösterilir -->
+        <div class="my-review-comment">
+          @if (review.comment) {
+            <p>{{ review.comment }}</p>
+          } @else {
+            <p class="no-comment">
+              Bu değerlendirmeye yazılı yorum eklenmemiş.
+            </p>
+          }
+        </div>
+
+        <div class="my-review-card-footer">
+
+          <span>
+            📅 {{ review.created_at.slice(0, 10) }}
+          </span>
+
+          <a
+           [routerLink]="['/event-detail', review.event_id]"
+            class="review-event-link"
+          >
+            Etkinliği Gör →
+          </a>
+
+        </div>
+
+      </article>
+
+    }
+
+  </div>
+
+} @else {
+
+  <!-- Hiç yorum yoksa veya seçilen filtre boşsa -->
+  <div class="my-reviews-empty">
+
+    <div class="my-reviews-empty-icon">💬</div>
+
+    @if (reviewFilter() === 'all') {
+
+      <h3>Henüz değerlendirme yapmadın</h3>
+
+      <p>
+        Katıldığın etkinliklere verdiğin puanlar ve
+        yorumların burada görüntülenecek.
+      </p>
+
+    } @else if (reviewFilter() === 'five') {
+
+      <h3>5 yıldızlı değerlendirmen bulunmuyor</h3>
+
+      <p>
+        Beş yıldız verdiğin etkinlikler burada listelenecek.
+      </p>
+
+    } @else {
+
+      <h3>Bu filtrede değerlendirme bulunamadı</h3>
+
+      <p>
+        Dört yıldız ve altında puan verdiğin
+        etkinlikler burada listelenecek.
+      </p>
+
+    }
+
+    <a routerLink="/events" class="discover-button">
+      Etkinlikleri Keşfet
+      <span>→</span>
+    </a>
+
+  </div>
+
+}
+
+}
+
+      </main>
+
+    </div>
+
+  } @else {
+
+    <!-- GİRİŞ YAPILMAMIŞSA -->
+    <div class="login-required">
+
+      <div class="empty-icon">🔒</div>
+
+      <h2>
+        Profilini görüntülemek için giriş yapmalısın
+      </h2>
+
+      <p>
+        Hesap bilgilerine erişmek için
+        oturum aç.
+      </p>
+
+      <a routerLink="/login" class="discover-button">
+
+        Giriş Yap
+
+        <span>→</span>
+
+      </a>
+
+    </div>
+
+  }
+
+<!-- ETKİNLİK İPTAL ONAY PENCERESİ -->
+
+@if (registrationToCancel(); as registration) {
+
+  <div
+    class="cancel-modal-overlay"
+    (click)="closeCancelModal()"
+  >
+
+    <div
+      class="cancel-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-modal-title"
+      aria-describedby="cancel-modal-description"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="cancel-modal-icon">
+        📅
+      </div>
+
+      <h2 id="cancel-modal-title">
+        Katılımını İptal Et
+      </h2>
+
+      <p id="cancel-modal-description">
+        <strong>
+          {{ registration.event?.title || 'Bu etkinlik' }}
+        </strong>
+        etkinliğine ait katılım kaydını
+        iptal etmek istediğine emin misin?
+      </p>
+
+      <div class="cancel-modal-note">
+        İptal edilen kayıt, geçmişinde görüntülenmeye
+        devam edecek.
+      </div>
+
+      <div class="cancel-modal-actions">
+
+        <button
+          type="button"
+          class="cancel-modal-back"
+          [disabled]="cancellingRegistrationId() !== null"
+          (click)="closeCancelModal()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="cancel-modal-confirm"
+          [disabled]="cancellingRegistrationId() !== null"
+          (click)="confirmCancellation()"
+        >
+          @if (cancellingRegistrationId() !== null) {
+            İptal Ediliyor...
+          } @else {
+            Evet, İptal Et
+          }
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+</section>

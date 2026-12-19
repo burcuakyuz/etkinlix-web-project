@@ -1,6 +1,8 @@
 
-import { Injectable } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
+// Etkinliklerde gösterilen bilet bilgileri
 export interface TicketOption {
   ticket_id: number;
   type: string;
@@ -21,113 +23,114 @@ export interface EventCard {
   tickets: TicketOption[];
 }
 
+// Backend'den gelen etkinlik verilerinin yapısı
+interface BackendEvent {
+  event_id: number;
+  title: string;
+  description: string;
+  event_date: string;
+  date?: string;
+  city?: string;
+  location?: string;
+  category?: string;
+  price?: number | string;
+  image?: string;
+  tickets?: {
+    ticket_id: number;
+    type: string;
+    price: number | string;
+    remaining: number;
+  }[];
+}
+
+interface EventsResponse {
+  success: boolean;
+  data: BackendEvent[];
+  message?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class EventDataService {
 
-  private readonly events: EventCard[] = [
-    {
-      event_id: 1,
-      title: 'Ankara Müzik Festivali',
-      description:
-        'Müzik ve eğlence dolu unutulmaz bir gece. ' +
-        'Sevilen sanatçılar ve festival atmosferiyle ' +
-        'müzik tutkunlarına keyifli bir deneyim sunuluyor.',
-      date: '2026-12-20',
-      city: 'Ankara',
-      location: 'Congresium',
-      category: 'Konser',
-      price: 450,
-      image: '/images/events/concert.jpg',
-      tickets: [
-        {
-          ticket_id: 1,
-          type: 'Standart',
-          price: 450,
-          remaining: 120
-        },
-        {
-          ticket_id: 2,
-          type: 'VIP',
-          price: 850,
-          remaining: 25
-        }
-      ]
-    },
-    {
-      event_id: 2,
-      title: 'İstanbul Teknoloji Zirvesi',
-      description:
-        'Teknoloji dünyasındaki yenilikleri keşfet. ' +
-        'Sektör profesyonelleriyle bir araya gelerek ' +
-        'geleceğin teknolojileri hakkında bilgi edin.',
-      date: '2026-12-24',
-      city: 'İstanbul',
-      location: 'İstanbul Kongre Merkezi',
-      category: 'Teknoloji',
-      price: 600,
-      image: '/images/events/concert.jpg',
-      tickets: [
-        {
-          ticket_id: 3,
-          type: 'Genel Katılım',
-          price: 600,
-          remaining: 80
-        }
-      ]
-    },
-    {
-      event_id: 3,
-      title: 'İzmir Tiyatro Günleri',
-      description:
-        'Sanatla dolu keyifli bir etkinlik. ' +
-        'Farklı tiyatro gösterileriyle sahne sanatlarının ' +
-        'büyüleyici dünyasını yakından keşfet.',
-      date: '2026-12-28',
-      city: 'İzmir',
-      location: 'Ahmed Adnan Saygun Sanat Merkezi',
-      category: 'Tiyatro',
-      price: 300,
-      image: '/images/events/concert.jpg',
-      tickets: [
-        {
-          ticket_id: 4,
-          type: 'Standart',
-          price: 300,
-          remaining: 65
-        }
-      ]
-    },
-    {
-      event_id: 4,
-      title: 'Ankara Kariyer Buluşmaları',
-      description:
-        'Sektör profesyonelleriyle bir araya gel. ' +
-        'Kariyer planlaması, iş dünyası ve yeni fırsatlar ' +
-        'hakkında ilham veren oturumlara katıl.',
-      date: '2027-01-09',
-      city: 'Ankara',
-      location: 'ATO Congresium',
-      category: 'Kariyer',
-      price: 200,
-      image: '/images/events/concert.jpg',
-      tickets: [
-        {
-          ticket_id: 5,
-          type: 'Genel Katılım',
-          price: 200,
-          remaining: 150
-        }
-      ]
-    }
-  ];
+  private readonly http = inject(HttpClient);
 
-  getAll(): EventCard[] {
-    return this.events;
+  private readonly apiUrl = 'http://localhost:3000/events';
+
+  // Etkinlikler artık sabit dizi yerine signal içerisinde tutulur.
+  private readonly eventsSignal = signal<EventCard[]>([]);
+
+  readonly loading = signal(false);
+  readonly error = signal('');
+
+  constructor() {
+    this.loadEvents();
   }
 
+  // Etkinlikleri gerçek backend API'sinden getirir.
+  loadEvents(): void {
+    this.loading.set(true);
+    this.error.set('');
+
+    this.http.get<EventsResponse>(this.apiUrl).subscribe({
+      next: response => {
+        if (!response.success || !Array.isArray(response.data)) {
+          this.error.set('Etkinlik verileri alınamadı.');
+          this.loading.set(false);
+          return;
+        }
+
+        const events = response.data.map(
+          event => this.mapEvent(event)
+        );
+
+        this.eventsSignal.set(events);
+        this.loading.set(false);
+      },
+
+      error: error => {
+        console.error('Etkinlikler yüklenemedi:', error);
+
+        this.error.set(
+          'Etkinlikler yüklenirken bir hata oluştu.'
+        );
+
+        this.loading.set(false);
+      }
+    });
+  }
+
+  // Backend verisini mevcut frontend modelimize dönüştürür.
+  private mapEvent(event: BackendEvent): EventCard {
+    return {
+      event_id: event.event_id,
+      title: event.title,
+      description: event.description,
+      date: event.date || event.event_date,
+      city: event.city || '',
+      location: event.location || '',
+      category: event.category || '',
+      price: Number(event.price ?? 0),
+      image: event.image || '/images/events/concert.jpg',
+      tickets: (event.tickets || []).map(ticket => ({
+        ticket_id: ticket.ticket_id,
+        type: ticket.type,
+        price: Number(ticket.price),
+        remaining: ticket.remaining
+      }))
+    };
+  }
+
+  // Tüm etkinlikleri döndürür.
+  getAll(): EventCard[] {
+    return this.eventsSignal();
+  }
+
+  // ID'ye göre etkinliği bulur.
   getById(id: number): EventCard | undefined {
-    return this.events.find(event => event.event_id === id);
+    return this.eventsSignal().find(
+      event => event.event_id === id
+    );
   }
 }

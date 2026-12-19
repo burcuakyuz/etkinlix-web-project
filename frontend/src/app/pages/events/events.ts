@@ -17,7 +17,6 @@ import { RouterLink } from '@angular/router';
 
 import { EventDataService } from '../../services/event-data';
 
-
 registerLocaleData(localeTr);
 
 @Component({
@@ -35,33 +34,47 @@ export class Events {
 
   private readonly eventService = inject(EventDataService);
 
-  readonly events = this.eventService.getAll();
+  // Etkinlikler backend'den geldikçe otomatik güncellenir.
+  readonly events = computed(() => this.eventService.getAll());
 
-  searchTerm = signal('');
-  selectedCity = signal('');
-  selectedCategory = signal('');
-  startDate = signal('');
-  endDate = signal('');
+  readonly loading = this.eventService.loading;
+  readonly error = this.eventService.error;
 
-  readonly cities = [
-    ...new Set(this.events.map(event => event.city))
-  ];
+  readonly searchTerm = signal('');
+  readonly selectedCity = signal('');
+  readonly selectedCategory = signal('');
+  readonly startDate = signal('');
+  readonly endDate = signal('');
 
-  readonly categories = [
-    ...new Set(this.events.map(event => event.category))
-  ];
+  // Şehir ve kategori seçenekleri gerçek etkinliklerden oluşturulur.
+  get cities(): string[] {
+    return [...new Set(
+      this.events()
+        .map(event => event.city)
+        .filter(Boolean)
+    )];
+  }
 
+  get categories(): string[] {
+    return [...new Set(
+      this.events()
+        .map(event => event.category)
+        .filter(Boolean)
+    )];
+  }
+
+  // Kullanıcının seçtiği filtrelere uygun etkinlikleri listeler.
   readonly filteredEvents = computed(() => {
+
     const search = this.searchTerm()
       .trim()
       .toLocaleLowerCase('tr-TR');
 
-    return this.events.filter(event => {
+    return this.events().filter(event => {
 
-      const matchesSearch =
-        event.title
-          .toLocaleLowerCase('tr-TR')
-          .includes(search);
+      const matchesSearch = event.title
+        .toLocaleLowerCase('tr-TR')
+        .includes(search);
 
       const matchesCity =
         !this.selectedCity() ||
@@ -95,5 +108,10 @@ export class Events {
     this.selectedCategory.set('');
     this.startDate.set('');
     this.endDate.set('');
+  }
+
+  // Etkinlikler API'den tekrar alınmak istendiğinde kullanılır.
+  refreshEvents(): void {
+    this.eventService.loadEvents();
   }
 }

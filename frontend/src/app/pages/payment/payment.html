@@ -1,0 +1,333 @@
+
+<section class="payment-page">
+
+  <div class="payment-container">
+
+    <a routerLink="/profile" class="back-link">
+      <span>←</span>
+      Etkinliklerime Dön
+    </a>
+
+
+<!-- Bilet tamamlama başlığı ve ödeme adımları -->
+<div class="payment-heading">
+
+  <div class="payment-heading-top">
+    <div>
+      <span class="eyebrow">BİLET İŞLEMLERİ</span>
+      <h1>Biletini Tamamla</h1>
+
+      <p>
+        Katılımını onaylamak için son adımı tamamla.
+      </p>
+    </div>
+
+    <span class="payment-heading-icon" aria-hidden="true">
+      🎟️
+    </span>
+  </div>
+
+  <div class="checkout-progress">
+
+    <div class="checkout-step completed">
+      <span class="checkout-step-circle">✓</span>
+      <div>
+        <strong>Bilet Seçimi</strong>
+        <small>Tamamlandı</small>
+      </div>
+    </div>
+
+    <span class="checkout-connector completed"></span>
+
+    <div
+      class="checkout-step"
+      [class.active]="payment()?.registration_status !== 'CONFIRMED'"
+      [class.completed]="payment()?.registration_status === 'CONFIRMED'"
+    >
+      <span class="checkout-step-circle">
+        @if (payment()?.registration_status === 'CONFIRMED') {
+          ✓
+        } @else {
+          2
+        }
+      </span>
+
+      <div>
+        <strong>Test Ödemesi</strong>
+        <small>
+          @if (payment()?.registration_status === 'CONFIRMED') {
+            Tamamlandı
+          } @else {
+            Şu an buradasın
+          }
+        </small>
+      </div>
+    </div>
+
+    <span
+      class="checkout-connector"
+      [class.completed]="payment()?.registration_status === 'CONFIRMED'"
+    ></span>
+
+    <div
+      class="checkout-step"
+      [class.completed]="payment()?.registration_status === 'CONFIRMED'"
+    >
+      <span class="checkout-step-circle">
+        @if (payment()?.registration_status === 'CONFIRMED') {
+          ✓
+        } @else {
+          3
+        }
+      </span>
+
+      <div>
+        <strong>Katılım Onayı</strong>
+        <small>
+          @if (payment()?.registration_status === 'CONFIRMED') {
+            Onaylandı
+          } @else {
+            Bekleniyor
+          }
+        </small>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+
+    @if (loading()) {
+
+      <div class="payment-card state-card">
+        <div class="loading-spinner"></div>
+        <p>Ödeme bilgilerin yükleniyor...</p>
+      </div>
+
+    } @else if (registration(); as registration) {
+
+      <!-- Sipariş özeti ve ödeme alanı -->
+      <div class="payment-cards-layout">
+
+        <div class="payment-card">
+
+          <div class="card-heading">
+            <div>
+              <span class="section-label">SİPARİŞ ÖZETİ</span>
+              <h2>Etkinlik Bilgileri</h2>
+            </div>
+
+            <span class="card-icon">🎟️</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Etkinlik</span>
+            <strong>
+              {{ registration.event?.title || 'Etkinlik' }}
+            </strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Bilet Türü</span>
+            <strong>
+              {{ registration.ticket?.ticket_type || 'Bilet' }}
+            </strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Katılım Numarası</span>
+            <strong>#{{ registration.registration_id }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Katılım Durumu</span>
+
+            <span
+              class="status-badge"
+              [class.confirmed]="registration.status === 'CONFIRMED'"
+              [class.cancelled]="registration.status === 'CANCELLED'"
+            >
+              @switch (registration.status) {
+                @case ('CONFIRMED') {
+                  Onaylandı
+                }
+                @case ('CANCELLED') {
+                  İptal Edildi
+                }
+                @default {
+                  Ödeme Bekleniyor
+                }
+              }
+            </span>
+          </div>
+
+          <div class="total-row">
+            <span>Toplam Tutar</span>
+
+            <strong>
+              {{ payment()?.amount ?? registration.ticket?.price ?? 0 }} TL
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- Test ödeme işlemleri -->
+        <div class="payment-card">
+
+          <div class="card-heading">
+            <div>
+              <span class="section-label">ÖDEME DURUMU</span>
+              <h2>Test Ödemesi</h2>
+            </div>
+
+            <span class="card-icon">💳</span>
+          </div>
+
+          <div class="test-info">
+            <span>ℹ️</span>
+            <p>
+              Bu sayfa geliştirme ortamında test amaçlı kullanılır.
+              Gerçek ödeme alınmaz ve kart bilgisi istenmez.
+            </p>
+          </div>
+
+          @if (registration.status === 'CANCELLED') {
+
+            <div class="result-box error">
+              <span class="result-icon">✕</span>
+              <h3>Katılım Kaydı İptal Edildi</h3>
+              <p>
+                İptal edilen katılım kayıtları için ödeme yapılamaz.
+              </p>
+            </div>
+
+          } @else if (
+            payment()?.registration_status === 'CONFIRMED' &&
+            payment()?.payment_status === 'SUCCESS'
+          ) {
+
+            <div class="result-box success">
+              <span class="result-icon">✓</span>
+              <h3>Ödeme Başarılı!</h3>
+              <p>
+                Test ödemen tamamlandı ve katılım kaydın onaylandı.
+              </p>
+
+              <a routerLink="/profile" class="profile-button">
+                Etkinliklerime Git
+              </a>
+            </div>
+
+          } @else if (payment()?.payment_status === 'PENDING') {
+
+            <div class="payment-action">
+
+              <div class="payment-step">
+                <span class="step-number">2</span>
+
+                <div>
+                  <h3>Ödemeyi Tamamla</h3>
+                  <p>
+                    Test ödemen oluşturuldu.
+                    İşlemi tamamlayarak katılımını onaylayabilirsin.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="payment-button"
+                [disabled]="processing()"
+                (click)="completePayment()"
+              >
+                @if (processing()) {
+                  İşlem Yapılıyor...
+                } @else {
+                  ✓ Test Ödemesini Tamamla
+                }
+              </button>
+
+            </div>
+
+          } @else if (
+            registration.status === 'PENDING' &&
+            (payment()?.payment_status == null ||
+             payment()?.payment_status === 'FAILED')
+          ) {
+
+            <div class="payment-action">
+
+              <div class="payment-step">
+                <span class="step-number">1</span>
+
+                <div>
+                  <h3>Ödemeyi Başlat</h3>
+                  <p>
+                    Katılım kaydın oluşturuldu.
+                    Test ödemesini başlatarak devam edebilirsin.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="payment-button"
+                [disabled]="processing()"
+                (click)="startPayment()"
+              >
+                @if (processing()) {
+                  İşlem Yapılıyor...
+                } @else {
+                  Test Ödemesini Başlat
+                }
+              </button>
+
+            </div>
+
+          } @else {
+
+            <div class="result-box">
+              <h3>Ödeme İşlemi Kullanılamıyor</h3>
+              <p>
+                Bu kayıt için yeni bir ödeme işlemi başlatılamıyor.
+              </p>
+            </div>
+
+          }
+
+          @if (errorMessage()) {
+            <div class="feedback-message error" role="alert">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          @if (successMessage()) {
+            <div class="feedback-message success" role="status">
+              {{ successMessage() }}
+            </div>
+          }
+
+        </div>
+
+      </div>
+
+    } @else {
+
+      <div class="payment-card state-card">
+        <h2>Katılım Kaydı Bulunamadı</h2>
+
+        <p>
+          {{ errorMessage() || 'Bu ödeme bağlantısına ait kayıt bulunamadı.' }}
+        </p>
+
+        <a routerLink="/profile" class="profile-button">
+          Etkinliklerime Dön
+        </a>
+      </div>
+
+    }
+
+  </div>
+
+</section>

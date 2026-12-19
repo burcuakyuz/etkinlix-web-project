@@ -9,10 +9,14 @@
       <a routerLink="/">Ana Sayfa</a>
       <a routerLink="/events">Etkinlikler</a>
 
-      @if (auth.currentUser(); as user) {
-        <span class="user-name">
-          Merhaba, {{ user.name }}!
-        </span>
+      
+@if (auth.currentUser(); as user) {
+
+
+  <a routerLink="/profile" class="profile-link">
+    Profilim
+  </a>
+
 
        <button
   type="button"

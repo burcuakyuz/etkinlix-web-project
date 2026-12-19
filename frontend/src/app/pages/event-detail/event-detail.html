@@ -3,17 +3,15 @@
 
   @if (event(); as event) {
 
-    <nav class="breadcrumb">
-      <a routerLink="/">Ana Sayfa</a>
-      <span>/</span>
-      <a routerLink="/events">Etkinlikler</a>
-      <span>/</span>
-      <span class="current">{{ event.title }}</span>
-    </nav>
+    <a routerLink="/events" class="back-link">
+      <span aria-hidden="true">←</span>
+      Tüm Etkinliklere Dön
+    </a>
 
     <div class="detail-layout">
 
-      <div class="main-column">
+      <!-- SOL SÜTUN: ETKİNLİK BİLGİLERİ -->
+      <main class="main-column">
 
         <div class="detail-image">
           <img [src]="event.image" [alt]="event.title">
@@ -68,18 +66,191 @@
 
         </div>
 
-        <div class="description-card">
-          <h2>Etkinlik Hakkında</h2>
-          <p>{{ event.description }}</p>
-        </div>
+        <!-- GERÇEK DEĞERLENDİRMELER VE YORUM FORMU -->
+        <section class="reviews-card">
 
-      </div>
+          <div class="reviews-header">
+            <div>
+              <span class="section-label">
+                KATILIMCI DENEYİMLERİ
+              </span>
+              <h2>Değerlendirmeler ve Yorumlar</h2>
+            </div>
 
+            <span class="reviews-icon" aria-hidden="true">
+              ⭐
+            </span>
+          </div>
+
+          <!-- Ortalama puan ve toplam yorum sayısı -->
+          @if (
+            !eventReviewsLoading() &&
+            !eventReviewsError() &&
+            reviewCount() > 0
+          ) {
+            <div class="review-summary">
+              <strong>
+                ⭐ {{ averageEventRating()?.toFixed(1) }} / 5
+              </strong>
+              <span>
+                {{ reviewCount() }} değerlendirme
+              </span>
+            </div>
+          }
+
+          @if (eventReviewsLoading()) {
+
+            <div class="review-demo">
+              <p>Değerlendirmeler yükleniyor...</p>
+            </div>
+
+          } @else if (eventReviewsError()) {
+
+            <div class="review-demo">
+              <p>{{ eventReviewsError() }}</p>
+
+              <button
+                type="button"
+                (click)="loadEventReviews(event.event_id)"
+              >
+                Tekrar Dene
+              </button>
+            </div>
+
+          } @else if (eventReviews().length > 0) {
+
+            <!-- Backend'den gelen gerçek yorumlar -->
+            @for (
+              review of eventReviews();
+              track review.review_id
+            ) {
+              <div class="review-demo">
+
+                <div class="review-person">
+                  <strong>
+                    {{ review.author?.name || 'Katılımcı' }}
+                  </strong>
+
+                  <span>
+                    {{ review.created_at | date:'dd.MM.yyyy' }}
+                  </span>
+                </div>
+
+                <div
+                  class="review-stars"
+                  [attr.aria-label]="review.rating + ' / 5 yıldız'"
+                >
+                  @for (star of ratingOptions; track star) {
+                    <span [class.active]="star <= review.rating">
+                      ★
+                    </span>
+                  }
+                </div>
+
+                @if (review.comment) {
+                  <p>{{ review.comment }}</p>
+                } @else {
+                  <p>
+                    Bu değerlendirmede yazılı yorum bulunmuyor.
+                  </p>
+                }
+
+              </div>
+            }
+
+          } @else {
+
+            <div class="review-demo">
+              <p>
+                Bu etkinlik için henüz değerlendirme yapılmamış.
+              </p>
+            </div>
+
+          }
+
+          <!-- YILDIZ VERME VE YORUM GÖNDERME -->
+          <div class="review-form">
+
+            <h3>Etkinliği Değerlendir</h3>
+
+            <p>
+              Deneyimini diğer katılımcılarla paylaş.
+            </p>
+
+            <div
+              class="rating-input"
+              aria-label="Etkinlik puanı"
+            >
+              @for (star of ratingOptions; track star) {
+                <button
+                  type="button"
+                  [class.active]="star <= selectedRating()"
+                  [attr.aria-label]="star + ' yıldız'"
+                  [attr.aria-pressed]="selectedRating() === star"
+                  (click)="selectRating(star)"
+                >
+                  ★
+                </button>
+              }
+            </div>
+
+            <textarea
+              rows="3"
+              maxlength="1000"
+              placeholder="Etkinlik hakkındaki düşüncelerini yaz..."
+              aria-label="Etkinlik yorumu"
+              [value]="reviewText()"
+              (input)="updateReview($any($event.target).value)"
+            ></textarea>
+
+            <p class="review-character-count">
+              {{ reviewText().length }} / 1000 karakter
+            </p>
+
+            <button
+              class="submit-review"
+              type="button"
+              [disabled]="reviewSubmitting() || selectedRating() === 0"
+              (click)="submitReview()"
+            >
+              @if (reviewSubmitting()) {
+                Değerlendirme Gönderiliyor...
+              } @else {
+                Değerlendirme Gönder
+              }
+            </button>
+
+            <!-- Gönderim sonucu: başarı veya hata mesajı -->
+            @if (reviewMessage()) {
+              <div
+                class="join-feedback"
+                [class.error]="reviewError()"
+                role="status"
+              >
+                {{ reviewMessage() }}
+              </div>
+            }
+
+            <p class="review-note">
+              Değerlendirme göndermek için etkinliğin tamamlanmış
+              ve katılım kaydının onaylanmış olması gerekir.
+            </p>
+
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- SAĞ SÜTUN: BİLET SEÇİMİ VE HAVA DURUMU -->
       <aside class="sidebar">
 
-        <div class="booking-card">
+        <section class="booking-card">
 
-          <span class="booking-label">BİLET SEÇİMİ</span>
+          <span class="section-label">
+            BİLET SEÇİMİ
+          </span>
+
           <h2>Etkinliğe Katıl</h2>
 
           <p class="booking-description">
@@ -89,7 +260,10 @@
 
           <div class="ticket-list">
 
-            @for (ticket of event.tickets; track ticket.ticket_id) {
+            @for (
+              ticket of event.tickets;
+              track ticket.ticket_id
+            ) {
 
               <button
                 type="button"
@@ -101,7 +275,9 @@
               >
                 <div class="ticket-main">
                   <strong>{{ ticket.type }}</strong>
-                  <span>{{ ticket.remaining }} yer kaldı</span>
+                  <span>
+                    {{ ticket.remaining }} yer kaldı
+                  </span>
                 </div>
 
                 <strong class="ticket-price">
@@ -133,20 +309,78 @@
 
           }
 
-          <button class="join-btn" type="button" disabled>
-            Katılım İşlemleri Yakında
+          <!-- Katılım kaydı oluşturma işlemi -->
+          <button
+            class="join-btn"
+            type="button"
+            [disabled]="joining() || !selectedTicket()"
+            (click)="joinEvent()"
+          >
+            @if (joining()) {
+              İşlem Yapılıyor...
+            } @else {
+              Katılım Kaydı Oluştur
+            }
           </button>
 
+          @if (joinMessage()) {
+            <div
+              class="join-feedback"
+              [class.error]="joinError()"
+              role="status"
+            >
+              {{ joinMessage() }}
+            </div>
+          }
+
           <p class="booking-note">
-            Bilet ve kontenjan bilgileri örnektir.
-            Gerçek katılım ve ödeme işlemleri henüz aktif değildir.
+            Katılım kaydı oluşturmak ödeme veya kesin
+            bilet onayı anlamına gelmez.
           </p>
 
-        </div>
+        </section>
 
-        <a routerLink="/events" class="back-link">
-          ← Tüm Etkinliklere Dön
-        </a>
+        <!-- HAVA DURUMU: ŞİMDİLİK ÖRNEK VERİ -->
+        <section class="weather-card">
+
+          <div class="weather-header">
+            <div>
+              <span class="section-label">
+                ETKİNLİK PLANI
+              </span>
+              <h2>Hava Durumu</h2>
+            </div>
+
+            <span class="weather-icon" aria-hidden="true">
+              🌤️
+            </span>
+          </div>
+
+          <div class="weather-content">
+            <strong class="weather-temperature">
+              {{ weather.temperature }}°C
+            </strong>
+
+            <div class="weather-details">
+              <strong>{{ weather.condition }}</strong>
+              <span>📍 {{ event.city }}</span>
+              <span>
+                📅 {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="weather-warning">
+            <span aria-hidden="true">ℹ️</span>
+            <p>{{ getWeatherWarning() }}</p>
+          </div>
+
+          <p class="weather-demo-note">
+            Örnek hava durumu verisidir.
+            Gerçek tahmin henüz aktif değildir.
+          </p>
+
+        </section>
 
       </aside>
 
@@ -154,6 +388,7 @@
 
   } @else {
 
+    <!-- Etkinlik bulunamazsa gösterilir -->
     <div class="not-found">
       <h1>Etkinlik bulunamadı</h1>
 
@@ -162,7 +397,9 @@
         veya bağlantı hatalı olabilir.
       </p>
 
-      <a routerLink="/events">Etkinlikleri Keşfet</a>
+      <a routerLink="/events">
+        Etkinlikleri Keşfet
+      </a>
     </div>
 
   }
