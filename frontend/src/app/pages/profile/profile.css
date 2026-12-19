@@ -1394,3 +1394,83 @@
     width: 100%;
   }
 }
+
+.profile-logout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 27, 42, 0.48);
+}
+
+.profile-logout-modal {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  background: #fff;
+  padding: 32px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.16);
+}
+
+.profile-logout-icon {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  width: 58px;
+  height: 58px;
+  background: #fff0f1;
+  color: #f2555c;
+  border-radius: 17px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.profile-logout-modal h2 {
+  margin: 0 0 12px;
+  color: #25263a;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.profile-logout-modal p {
+  margin: 0;
+  color: #777b8c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.profile-logout-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.profile-logout-actions button {
+  border-radius: 10px;
+  padding: 12px 19px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-logout-cancel {
+  background: white;
+  color: #575b6b;
+  border: 1px solid #e2e3e9;
+}
+
+.profile-logout-approve {
+  background: #f2555c;
+  color: white;
+  border: 1px solid #f2555c;
+}
+
+.profile-logout-approve:hover {
+  background: #e34851;
+}

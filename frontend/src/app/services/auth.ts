@@ -8,8 +8,8 @@ import {
 } from '@angular/core';
 
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, tap, throwError } from 'rxjs';
 
 export interface RegisterData {
   name: string;
@@ -115,13 +115,35 @@ export class Auth {
     this.currentUser.set(user);
   }
 
-  logout(): void {
-
+  
+  private clearSession(): void {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.removeItem('etkinlix_token');
       sessionStorage.removeItem('etkinlix_user');
     }
 
     this.currentUser.set(null);
+  }
+
+  logout(): Observable<{ success: boolean; message: string }> {
+    const token = isPlatformBrowser(this.platformId)
+      ? sessionStorage.getItem('etkinlix_token')
+      : null;
+
+    if (!token) {
+      return throwError(() => new Error('Oturum bilgisi bulunamadı.'));
+    }
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.apiUrl}/logout`,
+      {},
+      { headers }
+    ).pipe(
+      tap(() => this.clearSession())
+    );
   }
 }

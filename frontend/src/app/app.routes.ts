@@ -9,6 +9,8 @@ import { EventDetail } from './pages/event-detail/event-detail';
 import { Profile } from './pages/profile/profile';
 import { Payment } from './pages/payment/payment';
 import { Admin } from './pages/admin/admin';
+import { adminGuard } from './guards/admin.guard';
+
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -24,9 +26,12 @@ export const routes: Routes = [
     component: Payment
   },
   { path: 'profile', component: Profile },
-  {
-    path: 'admin',
-    component: Admin
-  },
+ 
+{
+  path: 'admin',
+  component: Admin,
+  canActivate: [adminGuard]
+},
+
   { path: '**', redirectTo: '' }
 ];

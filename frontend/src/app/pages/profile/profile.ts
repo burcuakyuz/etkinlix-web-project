@@ -29,6 +29,21 @@ type ReviewFilter = 'all' | 'five' | 'other';
   styleUrl: './profile.css'
 })
 export class Profile {
+
+showLogoutConfirm = false;
+
+openLogoutConfirm(): void {
+  this.showLogoutConfirm = true;
+}
+
+closeLogoutConfirm(): void {
+  this.showLogoutConfirm = false;
+}
+
+confirmLogout(): void {
+  this.showLogoutConfirm = false;
+  this.logout();
+}
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly registrationService = inject(RegistrationService);
@@ -313,8 +328,20 @@ confirmCancellation(): void {
   }
 
 
-  logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
-  }
+  
+logout(): void {
+  this.auth.logout().subscribe({
+    next: () => {
+      this.router.navigate(['/login']);
+    },
+    error: err => {
+      const message =
+        err.error?.message ??
+        err.message ??
+        'Çıkış işlemi gerçekleştirilemedi.';
+
+      alert(message);
+    }
+  });
+}
 }
