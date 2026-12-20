@@ -5,8 +5,12 @@ const {
   Location,
   Event,
   Ticket,
-  Registration
+  Registration,
+  Payment
 } = require('../common/models/associations');
+
+const { Op } = require('sequelize');
+const { hasReachedEventTime } = require('./event-time');
 
 const allowedStatuses = ['ACTIVE', 'CANCELLED', 'COMPLETED'];
 const editableFields = [
@@ -264,6 +268,12 @@ if (Object.hasOwn(body, 'is_outdoor') && typeof body.is_outdoor !== 'boolean') {
         message: 'Etkinlik durumu geçersiz.'
       });
     }
+    if (body.status === 'CANCELLED') {
+  return res.status(409).json({
+    success: false,
+    message: 'Etkinlik iptali için iptal endpointini kullanınız.'
+  });
+}
 
     for (const field of ['organizer_id', 'category_id', 'location_id']) {
       if (field in body && body[field] != null && !isValidId(body[field])) {
@@ -337,12 +347,32 @@ if (Object.hasOwn(body, 'is_outdoor') && typeof body.is_outdoor !== 'boolean') {
       }
     }
 
-    await event.update(updates);
+    const updatedEvent = await sequelize.transaction(async (transaction) => {
+  const lockedEvent = await Event.findByPk(Number(eventId), {
+    transaction,
+    lock: transaction.LOCK.UPDATE
+  });
+
+  if (!lockedEvent || lockedEvent.status === 'CANCELLED') {
+    return null;
+  }
+
+  await lockedEvent.update(updates, { transaction });
+
+  return lockedEvent;
+});
+
+if (!updatedEvent) {
+  return res.status(409).json({
+    success: false,
+    message: 'Silinmiş veya iptal edilmiş etkinlik güncellenemez.'
+  });
+}
 
     return res.json({
       success: true,
       message: 'Etkinlik güncellendi.',
-      data: event
+      data: updatedEvent
     });
   } catch (error) {
     console.error('Etkinlik güncelleme hatası:', error);
@@ -411,6 +441,160 @@ exports.deleteEvent = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Etkinlik silinemedi.'
+    });
+  }
+};
+exports.cancelEvent = async (req, res) => {
+  const { eventId } = req.params;
+
+  if (!isValidId(eventId)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Etkinlik numarası geçersiz.'
+    });
+  }
+
+  try {
+    const result = await sequelize.transaction(async (transaction) => {
+      const locked = {
+        transaction,
+        lock: transaction.LOCK.UPDATE
+      };
+
+      const fail = (status, message) => {
+        const error = new Error(message);
+        error.httpStatus = status;
+        throw error;
+      };
+
+      const event = await Event.findByPk(Number(eventId), locked);
+
+      if (!event) {
+        fail(404, 'Etkinlik bulunamadı.');
+      }
+
+      if (event.status === 'CANCELLED') {
+        return {
+          event_id: event.event_id,
+          status: 'CANCELLED',
+          cancelled_registrations: 0,
+          refunded_payments: 0,
+          already_cancelled: true
+        };
+      }
+
+      if (
+        event.status === 'COMPLETED' ||
+        hasReachedEventTime(event, event.end_time)
+      ) {
+        fail(409, 'Tamamlanmış etkinlik iptal edilemez.');
+      }
+
+      const registrations = await Registration.findAll({
+        where: {
+          event_id: event.event_id,
+          status: {
+            [Op.in]: ['PENDING', 'CONFIRMED']
+          }
+        },
+        order: [['registration_id', 'ASC']],
+        ...locked
+      });
+
+      let refundedPayments = 0;
+
+      for (const registration of registrations) {
+        const paymentWhere = {
+          registration_id: registration.registration_id,
+          provider_reference: `TEST-${registration.registration_id}`
+        };
+
+        const payment = await Payment.findOne({
+          where: paymentWhere,
+          ...locked
+        });
+
+        const ticket = await Ticket.findOne({
+          where: {
+            ticket_id: registration.ticket_id,
+            event_id: event.event_id
+          },
+          ...locked
+        });
+
+        if (
+          !ticket ||
+          registration.quantity >
+            ticket.total_quantity - ticket.available_quantity
+        ) {
+          fail(409, 'Bilet kontenjanı geri yüklenemedi.');
+        }
+
+        if (registration.status === 'CONFIRMED') {
+          if (process.env.ENABLE_TEST_PAYMENTS !== 'true') {
+            fail(409, 'Test iadesi etkin değil.');
+          }
+
+          if (
+            !payment ||
+            payment.status !== 'SUCCESS' ||
+            payment.refunded_at
+          ) {
+            fail(409, 'İade edilebilir test ödemesi bulunamadı.');
+          }
+
+          await payment.update({
+            refunded_at: new Date()
+          }, { transaction });
+
+          refundedPayments++;
+        } else if (payment?.status === 'PENDING') {
+          await payment.update({
+            status: 'FAILED'
+          }, { transaction });
+        }
+
+        await registration.update({
+          status: 'CANCELLED'
+        }, { transaction });
+
+        await ticket.increment('available_quantity', {
+          by: registration.quantity,
+          transaction
+        });
+      }
+
+      await event.update({
+        status: 'CANCELLED'
+      }, { transaction });
+
+      return {
+        event_id: event.event_id,
+        status: event.status,
+        cancelled_registrations: registrations.length,
+        refunded_payments: refundedPayments,
+        already_cancelled: false
+      };
+    });
+
+    return res.json({
+      success: true,
+      message: 'Etkinlik iptal edildi.',
+      data: result
+    });
+  } catch (error) {
+    if (error.httpStatus) {
+      return res.status(error.httpStatus).json({
+        success: false,
+        message: error.message
+      });
+    }
+
+    console.error('Etkinlik iptal hatası:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Etkinlik iptal edilemedi.'
     });
   }
 };
