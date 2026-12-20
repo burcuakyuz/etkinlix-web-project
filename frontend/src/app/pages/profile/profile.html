@@ -153,7 +153,7 @@
             class="menu-item logout-item"
             title="Çıkış Yap"
             aria-label="Çıkış Yap"
-            (click)="logout()"
+            (click)="openLogoutConfirm()"
           >
 
             <span class="menu-icon">↪</span>
@@ -895,5 +895,46 @@
   </div>
 
 }
+
+@if (showLogoutConfirm) {
+  <div class="profile-logout-overlay">
+    <div
+      class="profile-logout-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profile-logout-title"
+    >
+      <div class="profile-logout-icon">↪</div>
+
+      <h2 id="profile-logout-title">
+        Çıkış yapmak istiyor musunuz?
+      </h2>
+
+      <p>
+        Oturumunuz güvenli bir şekilde sonlandırılacak.
+        Devam etmek istiyor musunuz?
+      </p>
+
+      <div class="profile-logout-actions">
+        <button
+          type="button"
+          class="profile-logout-cancel"
+          (click)="closeLogoutConfirm()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="profile-logout-approve"
+          (click)="confirmLogout()"
+        >
+          Evet, Çıkış Yap
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
 
 </section>

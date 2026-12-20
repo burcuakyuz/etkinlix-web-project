@@ -23,9 +23,21 @@ export class App {
     this.showLogoutModal.set(false);
   }
 
-  confirmLogout() {
-    this.auth.logout();
-    this.closeLogoutModal();
-    this.router.navigate(['/']);
-  }
+ 
+confirmLogout(): void {
+  this.auth.logout().subscribe({
+    next: () => {
+      this.closeLogoutModal();
+      this.router.navigate(['/']);
+    },
+    error: err => {
+      const message =
+        err.error?.message ??
+        err.message ??
+        'Çıkış işlemi gerçekleştirilemedi.';
+
+      alert(message);
+    }
+  });
+}
 }

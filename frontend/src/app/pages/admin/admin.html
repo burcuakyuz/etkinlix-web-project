@@ -1,0 +1,881 @@
+
+<div class="admin-page">
+
+  @if (isAdmin()) {
+
+    <header class="admin-header">
+      <div>
+        <span class="admin-eyebrow">ETKİNLİX YÖNETİM</span>
+        <h1>Yönetim Paneli</h1>
+        <p>Etkinliklerini, kategorilerini, mekânlarını ve biletlerini yönet.</p>
+      </div>
+
+      <button
+        type="button"
+        class="admin-refresh"
+        [disabled]="loading() || busy()"
+        (click)="refreshAll()"
+      >
+        ↻ Verileri Yenile
+      </button>
+    </header>
+
+    <section class="admin-stats">
+      <div class="stat-card">
+        <span>Toplam Etkinlik</span>
+        <strong>{{ events().length }}</strong>
+        <small>Kayıtlı etkinlik sayısı</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Aktif Etkinlik</span>
+        <strong>{{ activeCount() }}</strong>
+        <small>Yayındaki etkinlikler</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Tamamlanan</span>
+        <strong>{{ completedCount() }}</strong>
+        <small>Sonuçlanan etkinlikler</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Kategoriler</span>
+        <strong>{{ categories().length }}</strong>
+        <small>Tanımlı kategoriler</small>
+      </div>
+    </section>
+
+    <nav class="admin-tabs" aria-label="Yönetim bölümleri">
+      <button
+        type="button"
+        [class.active]="section() === 'events'"
+        (click)="showSection('events')"
+      >
+        📅 Etkinlikler
+      </button>
+
+      <button
+        type="button"
+        [class.active]="section() === 'categories'"
+        (click)="showSection('categories')"
+      >
+        🗂️ Kategoriler
+      </button>
+
+      <button
+        type="button"
+        [class.active]="section() === 'locations'"
+        (click)="showSection('locations')"
+      >
+        📍 Mekânlar
+      </button>
+
+      <button
+        type="button"
+        [class.active]="section() === 'tickets'"
+        (click)="showSection('tickets')"
+      >
+        🎟️ Biletler
+      </button>
+    </nav>
+
+    @if (error()) {
+      <div class="admin-alert error" role="alert">
+        <span>{{ error() }}</span>
+        <button type="button" (click)="notice()" aria-label="Mesajı kapat">
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (success()) {
+      <div class="admin-alert success" role="status">
+        <span>{{ success() }}</span>
+        <button type="button" (click)="notice()" aria-label="Mesajı kapat">
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (section() === 'events') {
+
+      <section class="admin-section">
+        <div class="section-heading">
+          <div>
+            <h2>Etkinlik Yönetimi</h2>
+            <p>Etkinliklerini oluştur, düzenle ve yönet.</p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="openCreate()"
+          >
+            + Yeni Etkinlik
+          </button>
+        </div>
+
+        @if (formOpen()) {
+          <div class="admin-form-panel" id="admin-event-form">
+
+            <div class="form-heading">
+              <div>
+                <h3>
+                  {{ editingId() === null
+                    ? 'Yeni Etkinlik Oluştur'
+                    : 'Etkinliği Düzenle' }}
+                </h3>
+                <p>Etkinlik bilgilerini aşağıdaki alanlara gir.</p>
+              </div>
+
+              <button
+                type="button"
+                class="icon-close"
+                (click)="closeEventForm()"
+                aria-label="Formu kapat"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form (ngSubmit)="saveEvent()" #eventFormRef="ngForm">
+
+              <div class="form-grid">
+
+                <label class="form-field full">
+                  <span>Etkinlik Başlığı *</span>
+                  <input
+                    type="text"
+                    name="eventTitle"
+                    [(ngModel)]="eventForm.title"
+                    required
+                    maxlength="200"
+                    placeholder="Etkinlik adını giriniz"
+                  />
+                </label>
+
+                <label class="form-field full">
+                  <span>Açıklama</span>
+                  <textarea
+                    name="eventDescription"
+                    [(ngModel)]="eventForm.description"
+                    rows="3"
+                    placeholder="Etkinlik hakkında bilgi veriniz"
+                  ></textarea>
+                </label>
+
+                <label class="form-field">
+                  <span>Etkinlik Tarihi *</span>
+                  <input
+                    type="date"
+                    name="eventDate"
+                    [(ngModel)]="eventForm.event_date"
+                    required
+                  />
+                </label>
+
+                <label class="form-field">
+                  <span>Kapasite</span>
+                  <input
+                    type="number"
+                    name="eventCapacity"
+                    [(ngModel)]="eventForm.capacity"
+                    min="1"
+                    step="1"
+                    placeholder="Örn. 150"
+                  />
+                </label>
+
+                <label class="form-field">
+                  <span>Başlangıç Saati</span>
+                  <input
+                    type="time"
+                    name="startTime"
+                    [(ngModel)]="eventForm.start_time"
+                  />
+                </label>
+
+                <label class="form-field">
+                  <span>Bitiş Saati</span>
+                  <input
+                    type="time"
+                    name="endTime"
+                    [(ngModel)]="eventForm.end_time"
+                  />
+                </label>
+
+                <label class="form-field">
+                  <span>Kategori</span>
+                  <select
+                    name="categoryId"
+                    [(ngModel)]="eventForm.category_id"
+                  >
+                    <option [ngValue]="null">Kategori seçiniz</option>
+
+                    @for (category of categories(); track category.category_id) {
+                      <option [ngValue]="category.category_id">
+                        {{ category.name }}
+                      </option>
+                    }
+                  </select>
+                </label>
+
+                <label class="form-field">
+                  <span>Mekân</span>
+                  <select
+                    name="locationId"
+                    [(ngModel)]="eventForm.location_id"
+                  >
+                    <option [ngValue]="null">Mekân seçiniz</option>
+
+                    @for (location of locations(); track location.location_id) {
+                      <option [ngValue]="location.location_id">
+                        {{ location.name }} - {{ location.city }}
+                      </option>
+                    }
+                  </select>
+                </label>
+
+                <label class="form-field">
+                  <span>Etkinlik Durumu</span>
+                  <select
+                    name="eventStatus"
+                    [(ngModel)]="eventForm.status"
+                  >
+                    <option value="ACTIVE">Aktif</option>
+                    <option value="CANCELLED">İptal Edildi</option>
+                    <option value="COMPLETED">Tamamlandı</option>
+                  </select>
+                </label>
+
+                <label class="form-checkbox">
+                  <input
+                    type="checkbox"
+                    name="outdoor"
+                    [(ngModel)]="eventForm.is_outdoor"
+                  />
+                  <span>Açık hava etkinliği</span>
+                </label>
+
+              </div>
+
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  (click)="closeEventForm()"
+                >
+                  Vazgeç
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn-primary"
+                  [disabled]="busy() || eventFormRef.invalid"
+                >
+                  @if (busy()) {
+                    Kaydediliyor...
+                  } @else {
+                    {{ editingId() === null
+                      ? 'Etkinliği Oluştur'
+                      : 'Değişiklikleri Kaydet' }}
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        <div class="admin-content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Mevcut Etkinlikler</h3>
+              <p>Veritabanına kayıtlı etkinlikler</p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-outline"
+              [disabled]="loading()"
+              (click)="loadEvents()"
+            >
+              Yenile
+            </button>
+          </div>
+
+          @if (loading()) {
+            <div class="empty-state">Etkinlikler yükleniyor...</div>
+          } @else if (events().length === 0) {
+            <div class="empty-state">
+              Henüz kayıtlı etkinlik bulunmuyor.
+            </div>
+          } @else {
+            <div class="admin-event-list">
+
+              @for (event of events(); track event.event_id) {
+                <div class="event-row">
+
+                  <div class="event-info">
+                    <h4>{{ event.title }}</h4>
+
+                    <div class="event-meta">
+                      <span>📅 {{ event.event_date | slice:0:10 }}</span>
+
+                      @if (event.capacity != null) {
+                        <span>👥 {{ event.capacity }} kişi</span>
+                      }
+
+                      <span>#{{ event.event_id }}</span>
+                    </div>
+                  </div>
+
+                  <div class="event-controls">
+                    <span
+                      class="status-pill"
+                      [class.status-active]="event.status === 'ACTIVE'"
+                      [class.status-cancelled]="event.status === 'CANCELLED'"
+                      [class.status-completed]="event.status === 'COMPLETED'"
+                    >
+                      {{ event.status === 'ACTIVE'
+                        ? 'Aktif'
+                        : event.status === 'COMPLETED'
+                          ? 'Tamamlandı'
+                          : 'İptal Edildi' }}
+                    </span>
+
+                    <button
+                      type="button"
+                      class="btn-outline"
+                      (click)="openEdit(event)"
+                    >
+                      Düzenle
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-outline"
+                      (click)="chooseTicketEvent(event.event_id); showSection('tickets')"
+                    >
+                      Biletler
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn-danger-outline"
+                      (click)="askDeleteEvent(event)"
+                    >
+                      Sil
+                    </button>
+                  </div>
+
+                </div>
+              }
+
+            </div>
+          }
+        </div>
+      </section>
+
+    }
+
+    @if (section() === 'categories') {
+
+      <section class="admin-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Kategori Yönetimi</h2>
+            <p>Etkinlikler için yeni kategoriler oluştur.</p>
+          </div>
+        </div>
+
+        <div class="management-layout">
+
+          <div class="admin-content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Yeni Kategori</h3>
+                <p>Kategori adı girerek kaydet.</p>
+              </div>
+            </div>
+
+            <form (ngSubmit)="createCategory()" #categoryForm="ngForm">
+              <label class="form-field">
+                <span>Kategori Adı *</span>
+                <input
+                  type="text"
+                  name="categoryName"
+                  [(ngModel)]="categoryName"
+                  required
+                  maxlength="100"
+                  placeholder="Örn. Teknoloji"
+                />
+              </label>
+
+              <div class="form-actions">
+                <button
+                  type="submit"
+                  class="btn-primary"
+                  [disabled]="busy() || categoryForm.invalid"
+                >
+                  {{ busy() ? 'Kaydediliyor...' : '+ Kategori Ekle' }}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-content-card">
+            <div class="card-heading">
+              <div>
+                <h3>Mevcut Kategoriler</h3>
+                <p>{{ categories().length }} kategori</p>
+              </div>
+            </div>
+
+            @if (categories().length === 0) {
+              <div class="empty-state">Kategori bulunmuyor.</div>
+            } @else {
+              <div class="simple-list">
+                @for (category of categories(); track category.category_id) {
+                  <div class="simple-list-row">
+                    <span class="list-icon">🗂️</span>
+                    <span class="list-main">{{ category.name }}</span>
+                    <small>#{{ category.category_id }}</small>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </section>
+
+    }
+
+    @if (section() === 'locations') {
+
+      <section class="admin-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Mekân Yönetimi</h2>
+            <p>Etkinliklerin düzenleneceği mekânları tanımla.</p>
+          </div>
+        </div>
+
+        <div class="admin-content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Yeni Mekân Ekle</h3>
+              <p>Mekânın bilgilerini doldur.</p>
+            </div>
+          </div>
+
+          <form (ngSubmit)="createLocation()" #locationFormRef="ngForm">
+
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Mekân Adı *</span>
+                <input
+                  type="text"
+                  name="locationName"
+                  [(ngModel)]="locationForm.name"
+                  required
+                  placeholder="Örn. Teknoloji Konferans Salonu"
+                />
+              </label>
+
+              <label class="form-field">
+                <span>Şehir *</span>
+                <input
+                  type="text"
+                  name="locationCity"
+                  [(ngModel)]="locationForm.city"
+                  required
+                  placeholder="Örn. Ankara"
+                />
+              </label>
+
+              <label class="form-field full">
+                <span>Adres</span>
+                <textarea
+                  name="locationAddress"
+                  [(ngModel)]="locationForm.address"
+                  rows="2"
+                  placeholder="Mekân adresi"
+                ></textarea>
+              </label>
+
+              <label class="form-field">
+                <span>Kapasite</span>
+                <input
+                  type="number"
+                  name="locationCapacity"
+                  [(ngModel)]="locationForm.capacity"
+                  min="1"
+                  step="1"
+                  placeholder="Örn. 200"
+                />
+              </label>
+
+              <div class="form-field">
+                <span>Konum Bilgileri</span>
+                <small class="field-hint">
+                  Harita entegrasyonu için isteğe bağlıdır.
+                </small>
+              </div>
+
+              <label class="form-field">
+                <span>Enlem (Latitude)</span>
+                <input
+                  type="number"
+                  name="latitude"
+                  [(ngModel)]="locationForm.latitude"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  placeholder="Örn. 39.9334"
+                />
+              </label>
+
+              <label class="form-field">
+                <span>Boylam (Longitude)</span>
+                <input
+                  type="number"
+                  name="longitude"
+                  [(ngModel)]="locationForm.longitude"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  placeholder="Örn. 32.8597"
+                />
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="busy() || locationFormRef.invalid"
+              >
+                {{ busy() ? 'Kaydediliyor...' : '+ Mekân Ekle' }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Mevcut Mekânlar</h3>
+              <p>{{ locations().length }} kayıtlı mekân</p>
+            </div>
+          </div>
+
+          @if (locations().length === 0) {
+            <div class="empty-state">Henüz mekân bulunmuyor.</div>
+          } @else {
+            <div class="simple-list">
+              @for (location of locations(); track location.location_id) {
+                <div class="simple-list-row">
+                  <span class="list-icon">📍</span>
+
+                  <div class="list-main">
+                    <strong>{{ location.name }}</strong>
+                    <small>
+                      {{ location.city }}
+                      @if (location.capacity != null) {
+                        · {{ location.capacity }} kişi
+                      }
+                    </small>
+                  </div>
+
+                  <small>#{{ location.location_id }}</small>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+      </section>
+
+    }
+
+    @if (section() === 'tickets') {
+
+      <section class="admin-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Bilet Yönetimi</h2>
+            <p>Etkinliklerin bilet türlerini, fiyatlarını ve kontenjanlarını yönet.</p>
+          </div>
+        </div>
+
+        <div class="admin-content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Etkinlik Seçimi</h3>
+              <p>Biletlerini yönetmek istediğin etkinliği seç.</p>
+            </div>
+          </div>
+
+          <label class="form-field">
+            <span>Etkinlik</span>
+            <select
+              name="ticketEvent"
+              [ngModel]="selectedEventId()"
+              (ngModelChange)="chooseTicketEvent($event)"
+            >
+              <option [ngValue]="null">Etkinlik seçiniz</option>
+
+              @for (event of events(); track event.event_id) {
+                <option [ngValue]="event.event_id">
+                  {{ event.title }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+
+        @if (selectedEventId() !== null) {
+
+          <div class="management-layout ticket-layout">
+
+            <div class="admin-content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>
+                    {{ ticketEditingId() === null
+                      ? 'Yeni Bilet Türü'
+                      : 'Bilet Düzenle' }}
+                  </h3>
+                  <p>{{ selectedEvent()?.title }}</p>
+                </div>
+              </div>
+
+              <form (ngSubmit)="saveTicket()" #ticketFormRef="ngForm">
+
+                <div class="form-grid single">
+
+                  <label class="form-field">
+                    <span>Bilet Türü *</span>
+                    <input
+                      type="text"
+                      name="ticketType"
+                      [(ngModel)]="ticketForm.ticket_type"
+                      required
+                      [disabled]="ticketEditingId() !== null"
+                      placeholder="Örn. Standart veya VIP"
+                    />
+                    @if (ticketEditingId() !== null) {
+                      <small class="field-hint">
+                        Bilet türü değiştirilemez; fiyat ve kontenjan güncellenebilir.
+                      </small>
+                    }
+                  </label>
+
+                  <label class="form-field">
+                    <span>Fiyat (TL) *</span>
+                    <input
+                      type="number"
+                      name="ticketPrice"
+                      [(ngModel)]="ticketForm.price"
+                      required
+                      min="0"
+                      step="0.01"
+                    />
+                  </label>
+
+                  <label class="form-field">
+                    <span>Toplam Kontenjan *</span>
+                    <input
+                      type="number"
+                      name="ticketQuantity"
+                      [(ngModel)]="ticketForm.total_quantity"
+                      required
+                      min="1"
+                      step="1"
+                    />
+                  </label>
+
+                </div>
+
+                <div class="form-actions">
+                  @if (ticketEditingId() !== null) {
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      (click)="resetTicket()"
+                    >
+                      Vazgeç
+                    </button>
+                  }
+
+                  <button
+                    type="submit"
+                    class="btn-primary"
+                    [disabled]="busy() || ticketFormRef.invalid"
+                  >
+                    {{ busy()
+                      ? 'Kaydediliyor...'
+                      : ticketEditingId() === null
+                        ? '+ Bilet Oluştur'
+                        : 'Bileti Güncelle' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-content-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Mevcut Biletler</h3>
+                  <p>{{ tickets().length }} bilet türü</p>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-outline"
+                  [disabled]="loadingTickets()"
+                  (click)="loadTickets(selectedEventId()!)"
+                >
+                  Yenile
+                </button>
+              </div>
+
+              @if (loadingTickets()) {
+                <div class="empty-state">Biletler yükleniyor...</div>
+              } @else if (tickets().length === 0) {
+                <div class="empty-state">
+                  Bu etkinlik için henüz bilet türü bulunmuyor.
+                </div>
+              } @else {
+                <div class="ticket-list">
+
+                  @for (ticket of tickets(); track ticket.ticket_id) {
+                    <div class="ticket-row">
+
+                      <div class="ticket-info">
+                        <strong>{{ ticket.ticket_type }}</strong>
+                       
+<span>
+  {{ ticket.price | number:'1.2-2' }} TL
+  · Toplam: {{ ticket.total_quantity }}
+  · Kalan: {{ ticket.remaining_quantity }}
+</span>
+                      </div>
+
+                      <div class="ticket-actions">
+                        <button
+                          type="button"
+                          class="btn-outline"
+                          (click)="editTicket(ticket)"
+                        >
+                          Düzenle
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-danger-outline"
+                          (click)="askDeleteTicket(ticket)"
+                        >
+                          Sil
+                        </button>
+                      </div>
+
+                    </div>
+                  }
+
+                </div>
+              }
+            </div>
+
+          </div>
+
+        } @else {
+          <div class="empty-state standalone">
+            Bilet işlemlerine başlamak için bir etkinlik seç.
+          </div>
+        }
+
+      </section>
+
+    }
+
+  } @else {
+
+    <div class="admin-access-denied">
+      <div class="denied-icon">🔒</div>
+
+      <h2>Bu sayfaya erişim yetkin yok</h2>
+
+      <p>
+        Yönetim panelini yalnızca yönetici hesabıyla
+        giriş yapan kullanıcılar görüntüleyebilir.
+      </p>
+
+      <a routerLink="/" class="btn-primary">
+        Ana Sayfaya Dön
+      </a>
+    </div>
+
+  }
+
+</div>
+
+@if (confirm(); as target) {
+  <div class="admin-modal-overlay">
+    <div
+      class="admin-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+    >
+
+      <div class="modal-icon">🗑️</div>
+
+      <h2 id="delete-title">
+        {{ target.kind === 'event'
+          ? 'Etkinliği Sil'
+          : 'Bilet Türünü Sil' }}
+      </h2>
+
+      <p>
+        @if (target.kind === 'event') {
+          <strong>{{ target.event.title }}</strong>
+          adlı etkinliği silmek istediğine emin misin?
+        } @else {
+          <strong>{{ target.ticket.ticket_type }}</strong>
+          bilet türünü silmek istediğine emin misin?
+        }
+      </p>
+
+      <div class="modal-warning">
+        Bu işlem geri alınamaz.
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="busy()"
+          (click)="cancelConfirm()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="btn-danger"
+          [disabled]="busy()"
+          (click)="executeDelete()"
+        >
+          {{ busy() ? 'Siliniyor...' : 'Evet, Sil' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

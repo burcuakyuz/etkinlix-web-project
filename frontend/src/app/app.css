@@ -262,5 +262,16 @@
   color: #f65858;
 }
 
+.admin-nav-link {
+  color: #f2555c;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.admin-nav-link:hover {
+  color: #d93e48;
+}
+
 
 
