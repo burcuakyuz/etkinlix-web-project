@@ -1474,3 +1474,36 @@
 .profile-logout-approve:hover {
   background: #e34851;
 }
+
+.registration-card.registration-card-cancelled {
+  background: #fff7f7;
+  border: 1px solid #f4d9dc;
+}
+
+.registration-card.registration-card-cancelled:hover {
+  background: #fff4f4;
+  border-color: #ecc4ca;
+}
+
+.registration-card-cancelled .registration-card-details {
+  border-color: #f3dfe1;
+}
+
+.registration-refund-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  background: #eff9f2;
+  color: #267a4d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.registration-refund-info.pending {
+  background: #fff0f1;
+  color: #bd4a56;
+}
+

@@ -382,6 +382,16 @@
         Tamamlanan
       </button>
 
+<button
+  type="button"
+  class="filter-btn"
+  [class.active]="eventFilter() === 'cancelled'"
+  [attr.aria-pressed]="eventFilter() === 'cancelled'"
+  (click)="selectEventFilter('cancelled')"
+>
+  İptal Edilenler
+</button>
+
     </div>
   </div>
 
@@ -426,7 +436,11 @@
       track registration.registration_id
     ) {
 
-      <div class="registration-card">
+      
+<div
+  class="registration-card"
+  [class.registration-card-cancelled]="registration.status === 'CANCELLED'"
+>
 
         <div class="registration-card-top">
           <div>
@@ -501,7 +515,11 @@
     </a>
   }
 
-  @if (registration.status !== 'CANCELLED') {
+  
+@if (
+  registration.status !== 'CANCELLED' &&
+  !isCompleted(registration)
+) {
     <button
       type="button"
       class="cancel-registration-button"
