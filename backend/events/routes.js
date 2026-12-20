@@ -318,6 +318,7 @@ router.get('/:eventId', async (req, res) => {
 });
 router.post('/', check, has('ADMIN'), EventController.createEvent);
 router.put('/:eventId', check, has('ADMIN'), EventController.updateEvent);
+router.patch('/:eventId/cancel', check, has('ADMIN'), EventController.cancelEvent);
 router.delete('/:eventId', check, has('ADMIN'), EventController.deleteEvent);
 router.post('/:eventId/tickets', check, has('ADMIN'), async (req, res) => {
   const { eventId } = req.params;
