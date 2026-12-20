@@ -15,7 +15,12 @@ import localeTr from '@angular/common/locales/tr';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { EventDataService } from '../../services/event-data';
+
+import {
+  EventDataService,
+  EventCard
+} from '../../services/event-data';
+
 
 registerLocaleData(localeTr);
 
@@ -99,9 +104,41 @@ export class Events {
         matchesStartDate &&
         matchesEndDate
       );
+
+    }).sort((a, b) => {
+      const aFinished = this.isFinished(a);
+      const bFinished = this.isFinished(b);
+
+      if (aFinished !== bFinished) {
+        return Number(aFinished) - Number(bFinished);
+      }
+
+      return a.date.localeCompare(b.date);
     });
   });
 
+// Etkinliğin bitiş zamanını Türkiye saatine göre hesaplar.
+private eventEndDate(event: EventCard): Date {
+  const time = event.end_time || '23:59:59';
+
+  return new Date(`${event.date}T${time}+03:00`);
+}
+
+// Etkinliğin sona erip ermediğini belirler.
+isFinished(event: EventCard): boolean {
+  if (event.status === 'COMPLETED') {
+    return true;
+  }
+
+  if (event.status === 'CANCELLED') {
+    return false;
+  }
+
+  const endDate = this.eventEndDate(event);
+
+  return !Number.isNaN(endDate.getTime()) &&
+    Date.now() >= endDate.getTime();
+}
   clearFilters(): void {
     this.searchTerm.set('');
     this.selectedCity.set('');

@@ -677,3 +677,86 @@
   font-size: 12px;
   color: #888888;
 }
+
+.participation-success,
+.participation-pending {
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+
+.participation-success {
+  background: #eaf8f0;
+  border: 1px solid #d3eddf;
+  color: #218353;
+}
+
+.participation-pending {
+  background: #fff8e7;
+  border: 1px solid #f5e7bf;
+  color: #956b15;
+}
+
+.participation-success strong,
+.participation-pending strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.participation-success p,
+.participation-pending p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.participation-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  text-align: center;
+}
+
+.finished-booking {
+  border: 1px solid #e5e7eb;
+}
+
+.finished-booking-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  margin-top: 18px;
+  border-radius: 13px;
+  background: #f5f6f8;
+}
+
+.finished-booking-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e8eaee;
+  color: #626875;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.finished-booking-message strong {
+  display: block;
+  color: #292d3a;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+
+.finished-booking-message p {
+  margin: 0;
+  color: #777b88;
+  font-size: 13px;
+  line-height: 1.7;
+}
