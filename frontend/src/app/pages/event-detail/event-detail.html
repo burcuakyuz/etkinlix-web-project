@@ -244,7 +244,48 @@
 
       <!-- SAĞ SÜTUN: BİLET SEÇİMİ VE HAVA DURUMU -->
       <aside class="sidebar">
+@if (isFinished(event)) {
 
+  <section class="booking-card finished-booking">
+
+    <span class="section-label">
+      ETKİNLİK DURUMU
+    </span>
+
+    <h2>Etkinlik Tamamlandı</h2>
+
+    <div class="finished-booking-message">
+      <span class="finished-booking-icon">✓</span>
+
+      <div>
+        <strong>Bu etkinlik sona erdi.</strong>
+        <p>
+          Yeni katılım kaydı oluşturulamaz.
+          Katılımcıların yorumlarını ve puanlarını
+          aşağıdan inceleyebilirsin.
+        </p>
+      </div>
+    </div>
+
+    @if (myRegistration()?.status === 'CONFIRMED') {
+
+      <div class="participation-success">
+        <strong>✓ Katılımın Onaylandı</strong>
+        <p>
+          Bu etkinliğe katıldın.
+          Deneyimini değerlendirmeler bölümünde paylaşabilirsin.
+        </p>
+      </div>
+
+      <a routerLink="/profile" class="join-btn participation-link">
+        Etkinliklerime Git
+      </a>
+
+    }
+
+  </section>
+
+} @else {
         <section class="booking-card">
 
           <span class="section-label">
@@ -309,19 +350,64 @@
 
           }
 
-          <!-- Katılım kaydı oluşturma işlemi -->
-          <button
-            class="join-btn"
-            type="button"
-            [disabled]="joining() || !selectedTicket()"
-            (click)="joinEvent()"
-          >
-            @if (joining()) {
-              İşlem Yapılıyor...
-            } @else {
-              Katılım Kaydı Oluştur
-            }
-          </button>
+
+@if (registrationLoading()) {
+
+  <p class="selection-hint">
+    Katılım durumun kontrol ediliyor...
+  </p>
+
+} @else if (myRegistration()?.status === 'CONFIRMED') {
+
+  <div class="participation-success">
+    <strong>✓ Katılımın Onaylandı!</strong>
+    <p>
+      Bu etkinliğe katılımın onaylanmış.
+      Bilet bilgilerini profilinden inceleyebilirsin.
+    </p>
+  </div>
+
+  <a routerLink="/profile" class="join-btn participation-link">
+    Etkinliklerime Git
+  </a>
+
+} @else if (myRegistration()?.status === 'PENDING') {
+
+  <div class="participation-pending">
+    <strong>Ödemen Bekleniyor</strong>
+    <p>
+      Bu etkinlik için katılım kaydın mevcut.
+      Ödemeni tamamlayarak katılımını onaylayabilirsin.
+    </p>
+  </div>
+
+  <a
+    class="join-btn participation-link"
+    [routerLink]="[
+      '/payment',
+      event.event_id,
+      myRegistration()!.registration_id
+    ]"
+  >
+    Ödemeye Devam Et
+  </a>
+
+} @else {
+
+  <button
+    class="join-btn"
+    type="button"
+    [disabled]="joining() || !selectedTicket()"
+    (click)="joinEvent()"
+  >
+    @if (joining()) {
+      İşlem Yapılıyor...
+    } @else {
+      Katılım Kaydı Oluştur
+    }
+  </button>
+
+}
 
           @if (joinMessage()) {
             <div
@@ -338,9 +424,13 @@
             bilet onayı anlamına gelmez.
           </p>
 
+
         </section>
 
+        }
+
         <!-- HAVA DURUMU: ŞİMDİLİK ÖRNEK VERİ -->
+
         <section class="weather-card">
 
           <div class="weather-header">

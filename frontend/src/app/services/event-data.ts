@@ -2,6 +2,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
+
 // Etkinliklerde gösterilen bilet bilgileri
 export interface TicketOption {
   ticket_id: number;
@@ -21,6 +24,9 @@ export interface EventCard {
   price: number;
   image: string;
   tickets: TicketOption[];
+  end_time: string | null;
+  status: string;
+
 }
 
 // Backend'den gelen etkinlik verilerinin yapısı
@@ -29,6 +35,8 @@ interface BackendEvent {
   title: string;
   description: string;
   event_date: string;
+  end_time?: string | null;
+  status?: string;
   date?: string;
   city?: string;
   location?: string;
@@ -40,6 +48,9 @@ interface BackendEvent {
     type: string;
     price: number | string;
     remaining: number;
+   end_time?: string | null;
+   status?: string;
+
   }[];
 }
 
@@ -55,6 +66,7 @@ interface EventsResponse {
 export class EventDataService {
 
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
   private readonly apiUrl = 'http://localhost:3000/events';
 
@@ -64,9 +76,23 @@ export class EventDataService {
   readonly loading = signal(false);
   readonly error = signal('');
 
-  constructor() {
-    this.loadEvents();
-  }
+
+constructor() {
+  this.loadEvents();
+
+  this.router.events
+    .pipe(filter(event => event instanceof NavigationEnd))
+    .subscribe(event => {
+      const url = event.urlAfterRedirects.split('?')[0];
+
+      if (
+        url === '/events' ||
+        url.startsWith('/event-detail/')
+      ) {
+        this.loadEvents();
+      }
+    });
+}
 
   // Etkinlikleri gerçek backend API'sinden getirir.
   loadEvents(): void {
@@ -108,6 +134,8 @@ export class EventDataService {
       title: event.title,
       description: event.description,
       date: event.date || event.event_date,
+      end_time: event.end_time ?? null,
+      status: event.status ?? 'ACTIVE',
       city: event.city || '',
       location: event.location || '',
       category: event.category || '',

@@ -103,10 +103,12 @@
 
   <div class="events-grid">
 
-    <article
-      class="event-card"
-      *ngFor="let event of filteredEvents()"
-    >
+
+<article
+  class="event-card"
+  *ngFor="let event of filteredEvents()"
+  [class.event-card-finished]="isFinished(event)"
+>
 
       <div class="event-image">
         <img
@@ -117,6 +119,16 @@
         <span class="category-badge">
           {{ event.category }}
         </span>
+
+@if (isFinished(event)) {
+  <span class="event-finished-badge">
+    ✓ Tamamlandı
+  </span>
+} @else if (event.status === 'CANCELLED') {
+  <span class="event-finished-badge">
+    İptal Edildi
+  </span>
+}
       </div>
 
       <div class="event-content">
@@ -126,6 +138,12 @@
         </span>
 
         <h3>{{ event.title }}</h3>
+
+@if (isFinished(event)) {
+  <p class="event-finished-text">
+    Bu etkinlik sona erdi. Değerlendirmeleri inceleyebilirsin.
+  </p>
+}
 
         <p class="description">
           {{ event.description }}

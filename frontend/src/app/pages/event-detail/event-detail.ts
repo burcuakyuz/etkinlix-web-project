@@ -4,11 +4,13 @@ import {
   computed,
   effect,
   inject,
-  signal
+  signal,
+  PLATFORM_ID
 } from '@angular/core';
 
 import {
   CommonModule,
+  isPlatformBrowser,
   registerLocaleData
 } from '@angular/common';
 
@@ -23,7 +25,10 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import { EventDataService } from '../../services/event-data';
+import {
+  EventDataService,
+  EventCard
+} from '../../services/event-data';
 import { RegistrationService } from '../../services/registration';
 import { Auth } from '../../services/auth';
 
@@ -32,8 +37,13 @@ import {
   ReviewService
 } from '../../services/review';
 
-// Tarihlerin Türkçe gösterilmesini sağlar.
 registerLocaleData(localeTr);
+
+interface MyEventRegistration {
+  registration_id: number;
+  event_id: number;
+  status: string;
+}
 
 @Component({
   selector: 'app-event-detail',
@@ -44,42 +54,18 @@ registerLocaleData(localeTr);
 })
 export class EventDetail {
 
-  // ==========================================
-  // 1. SERVİSLER
-  // ==========================================
+  // SERVİSLER
 
-  // Sayfadaki etkinlik ID'sini URL'den almak için
   private readonly route = inject(ActivatedRoute);
-
-  // Giriş sayfasına yönlendirme işlemleri için
   private readonly router = inject(Router);
-
-  // Kullanıcının oturum bilgilerini kontrol eder
   private readonly auth = inject(Auth);
-
-  // Etkinlik bilgilerini getirir
   private readonly eventService = inject(EventDataService);
-
-  // Etkinliğe katılım kayıtlarını yönetir
   private readonly registrationService = inject(RegistrationService);
-
-  // Yorumları listelemek ve yeni yorum göndermek için
   private readonly reviewService = inject(ReviewService);
+  private readonly platformId = inject(PLATFORM_ID);
 
+  // ETKİNLİK BİLGİLERİ
 
-  // ==========================================
-  // 2. ETKİNLİK BİLGİLERİ
-  // ==========================================
-
-  /*
-   * URL'deki etkinlik ID'sini takip ediyoruz.
-   *
-   * Örneğin:
-   * /events/1
-   * /events/2
-   *
-   * URL değiştiğinde ilgili etkinlik seçilir.
-   */
   private readonly routeParams = toSignal(
     this.route.paramMap,
     {
@@ -87,15 +73,10 @@ export class EventDetail {
     }
   );
 
-  // URL'deki etkinlik ID'si
   readonly eventId = computed(() =>
     Number(this.routeParams().get('id'))
   );
 
-  /*
-   * Etkinlik bilgilerini EventDataService üzerinden alır.
-   * Mevcut etkinlik listeleme sistemimizi kullanmaya devam ediyoruz.
-   */
   readonly event = computed(() => {
     const id = this.eventId();
 
@@ -106,15 +87,31 @@ export class EventDetail {
     return this.eventService.getById(id);
   });
 
+isFinished(event: EventCard): boolean {
+  if (event.status === 'COMPLETED') {
+    return true;
+  }
 
-  // ==========================================
-  // 3. BİLET SEÇİMİ
-  // ==========================================
+  if (event.status === 'CANCELLED') {
+    return false;
+  }
 
-  // Kullanıcının seçtiği biletin ID'si
+  if (!event.date || !event.end_time) {
+    return false;
+  }
+
+  const endDate = new Date(
+    `${event.date}T${event.end_time}+03:00`
+  );
+
+  return !Number.isNaN(endDate.getTime()) &&
+    Date.now() >= endDate.getTime();
+}
+
+  // BİLET SEÇİMİ
+
   readonly selectedTicketId = signal<number | null>(null);
 
-  // Seçilen biletin tüm bilgilerini bulur
   readonly selectedTicket = computed(() => {
     const currentEvent = this.event();
 
@@ -123,57 +120,133 @@ export class EventDetail {
     );
   });
 
-  // Kullanıcı bir bilete tıkladığında seçimi günceller
   selectTicket(ticketId: number): void {
     this.selectedTicketId.set(ticketId);
   }
 
+  // KULLANICININ KATILIM DURUMU
 
-  // ==========================================
-  // 4. ETKİNLİĞE KATILIM KAYDI
-  // ==========================================
+  readonly myRegistration = signal<MyEventRegistration | null>(null);
+  readonly registrationLoading = signal(false);
+  readonly registrationError = signal(false);
 
-  // Katılım isteğinin devam edip etmediği
+  loadMyRegistration(eventId: number): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    this.registrationLoading.set(true);
+    this.registrationError.set(false);
+    this.myRegistration.set(null);
+
+    this.registrationService.getMyRegistrations().subscribe({
+      next: response => {
+        if (this.eventId() !== eventId) {
+          return;
+        }
+
+        const data: unknown = response.data;
+
+        const records: MyEventRegistration[] = Array.isArray(data)
+          ? data
+          : (
+              data &&
+              typeof data === 'object' &&
+              'registrations' in data &&
+              Array.isArray(data.registrations)
+            )
+              ? data.registrations
+              : [];
+
+        const matchingRecords = records.filter(
+          item =>
+            Number(item.event_id) === eventId &&
+            (
+              item.status === 'CONFIRMED' ||
+              item.status === 'PENDING'
+            )
+        );
+
+        const confirmed = matchingRecords.find(
+          item => item.status === 'CONFIRMED'
+        );
+
+        const pending = matchingRecords.find(
+          item => item.status === 'PENDING'
+        );
+
+        this.myRegistration.set(confirmed ?? pending ?? null);
+        this.registrationLoading.set(false);
+      },
+
+      error: error => {
+        if (this.eventId() !== eventId) {
+          return;
+        }
+
+        console.error('Katılım bilgileri alınamadı:', error);
+
+        this.registrationLoading.set(false);
+        this.registrationError.set(true);
+      }
+    });
+  }
+
+  // KATILIM KAYDI OLUŞTURMA
+
   readonly joining = signal(false);
-
-  // Katılım işleminin sonuç mesajı
   readonly joinMessage = signal('');
-
-  // Sonuç mesajının hata olup olmadığını belirtir
   readonly joinError = signal(false);
 
-  /*
-   * Kullanıcı seçtiği biletle etkinliğe kayıt oluşturur.
-   * İşlem POST /events/:eventId/registrations API'sine gider.
-   *
-   * Kayıt oluşturulması ödeme tamamlandığı anlamına gelmez.
-   */
   joinEvent(): void {
-    if (this.joining()) {
+    if (this.joining() || this.registrationLoading()) {
       return;
     }
 
     const currentEvent = this.event();
     const ticket = this.selectedTicket();
 
-    // Önceki işlem mesajlarını temizliyoruz.
     this.joinMessage.set('');
     this.joinError.set(false);
 
-    // Etkinlik ve bilet kontrolü
     if (!currentEvent || !ticket) {
       this.joinError.set(true);
       this.joinMessage.set('Lütfen bir bilet türü seçin.');
       return;
     }
 
-    // Kullanıcı giriş yapmamışsa giriş sayfasına yönlendiriyoruz.
     if (!this.auth.currentUser()) {
       this.router.navigate(['/login']);
       return;
     }
 
-    // Kontenjan kontrolü
+    if (this.registrationError()) {
+      this.joinError.set(true);
+      this.joinMessage.set(
+        'Katılım durumun doğrulanamadı. Lütfen tekrar dene.'
+      );
+      return;
+    }
+
+    const existingRegistration = this.myRegistration();
+
+    if (existingRegistration?.status === 'CONFIRMED') {
+      this.joinError.set(true);
+      this.joinMessage.set(
+        'Bu etkinliğe katılımın zaten onaylanmış.'
+      );
+      return;
+    }
+
+    if (existingRegistration?.status === 'PENDING') {
+      this.router.navigate([
+        '/payment',
+        currentEvent.event_id,
+        existingRegistration.registration_id
+      ]);
+      return;
+    }
+
     if (ticket.remaining <= 0) {
       this.joinError.set(true);
       this.joinMessage.set(
@@ -184,32 +257,26 @@ export class EventDetail {
 
     this.joining.set(true);
 
-    // Seçilen etkinlik ve bilet bilgilerini backend'e gönderiyoruz.
     this.registrationService.register(
       currentEvent.event_id,
       ticket.ticket_id
     ).subscribe({
+      next: response => {
+        this.joining.set(false);
 
-next: response => {
-  this.joining.set(false);
-
-  if (response.success && response.data?.registration_id) {
-
-    // Oluşturulan gerçek katılım kaydıyla ödeme sayfasına gider.
-    this.router.navigate([
-      '/payment',
-      currentEvent.event_id,
-      response.data.registration_id
-    ]);
-
-  } else {
-    this.joinError.set(true);
-    this.joinMessage.set(
-      response.message || 'Katılım kaydı oluşturulamadı.'
-    );
-  }
-},
-
+        if (response.success && response.data?.registration_id) {
+          this.router.navigate([
+            '/payment',
+            currentEvent.event_id,
+            response.data.registration_id
+          ]);
+        } else {
+          this.joinError.set(true);
+          this.joinMessage.set(
+            response.message || 'Katılım kaydı oluşturulamadı.'
+          );
+        }
+      },
 
       error: (error: HttpErrorResponse) => {
         this.joining.set(false);
@@ -229,15 +296,8 @@ next: response => {
     });
   }
 
+  // HAVA DURUMU (ŞİMDİLİK DEMO)
 
-  // ==========================================
-  // 5. HAVA DURUMU
-  // ==========================================
-
-  /*
-   * Şimdilik örnek hava durumu gösteriyoruz.
-   * Gerçek hava durumu entegrasyonu henüz yapılmadı.
-   */
   readonly weather = {
     status: 'demo',
     temperature: 12,
@@ -246,92 +306,61 @@ next: response => {
     warning: 'Etkinlik günü için hava koşullarını kontrol edin.'
   };
 
-  // Hava durumuyla ilgili bilgilendirme metnini döndürür
   getWeatherWarning(): string {
     return this.weather.warning;
   }
 
+  // YORUM VE PUANLAMA
 
-  // ==========================================
-  // 6. DEĞERLENDİRME FORMU
-  // ==========================================
-
-  // Kullanıcının seçtiği yıldız puanı
   readonly selectedRating = signal(0);
-
-  // Kullanıcının yazdığı yorum
   readonly reviewText = signal('');
 
-  // Yıldızları HTML'de oluşturmak için kullanılır
   readonly ratingOptions = [1, 2, 3, 4, 5];
 
-  // Yorum gönderme işleminin devam edip etmediği
   readonly reviewSubmitting = signal(false);
-
-  // Yorum gönderme sonucunda gösterilecek mesaj
   readonly reviewMessage = signal('');
-
-  // Sonuç mesajının hata olup olmadığını belirtir
   readonly reviewError = signal(false);
 
-  // Kullanıcı bir yıldız seçtiğinde puanı günceller
   selectRating(rating: number): void {
-    if (Number.isInteger(rating) && rating >= 1 && rating <= 5) {
+    if (
+      Number.isInteger(rating) &&
+      rating >= 1 &&
+      rating <= 5
+    ) {
       this.selectedRating.set(rating);
     }
   }
 
-  // Kullanıcının yazdığı yorum metnini saklar
   updateReview(text: string): void {
     this.reviewText.set(text);
   }
 
+  // GERÇEK ETKİNLİK DEĞERLENDİRMELERİ
 
-  // ==========================================
-  // 7. GERÇEK ETKİNLİK YORUMLARI
-  // ==========================================
-
-  // Etkinliğe ait gerçek kullanıcı yorumları
   readonly eventReviews = signal<EventReview[]>([]);
-
-  // Toplam değerlendirme sayısı
   readonly reviewCount = signal(0);
-
-  // Backend tarafından hesaplanan ortalama yıldız puanı
   readonly averageEventRating = signal<number | null>(null);
 
-  // Yorumların yüklenme durumu
   readonly eventReviewsLoading = signal(false);
-
-  // Yorumlar getirilemezse gösterilecek hata mesajı
   readonly eventReviewsError = signal('');
 
-  /*
-   * Bir etkinliğin herkese açık değerlendirmelerini getirir.
-   *
-   * GET /events/:eventId/reviews
-   *
-   * Backend yorumları ve ortalama puanı birlikte döndürür.
-   */
   loadEventReviews(eventId: number): void {
     this.eventReviewsLoading.set(true);
     this.eventReviewsError.set('');
 
-    // Yeni bir etkinliğe geçildiğinde eski yorumları temizliyoruz.
     this.eventReviews.set([]);
     this.reviewCount.set(0);
     this.averageEventRating.set(null);
 
     this.reviewService.getEventReviews(eventId).subscribe({
       next: response => {
-        // Kullanıcı bu sırada başka etkinliğe geçtiyse
-        // eski etkinliğin yanıtını göstermiyoruz.
         if (this.eventId() !== eventId) {
           return;
         }
 
         this.eventReviews.set(response.data.reviews ?? []);
         this.reviewCount.set(response.data.count ?? 0);
+
         this.averageEventRating.set(
           response.data.average_rating ?? null
         );
@@ -344,7 +373,10 @@ next: response => {
           return;
         }
 
-        console.error('Etkinlik değerlendirmeleri alınamadı:', error);
+        console.error(
+          'Etkinlik değerlendirmeleri alınamadı:',
+          error
+        );
 
         this.eventReviewsError.set(
           'Etkinlik değerlendirmeleri yüklenemedi.'
@@ -355,23 +387,8 @@ next: response => {
     });
   }
 
+  // DEĞERLENDİRME GÖNDERME
 
-  // ==========================================
-  // 8. DEĞERLENDİRME GÖNDERME
-  // ==========================================
-
-  /*
-   * Kullanıcının seçtiği yıldız puanını ve yorumunu
-   * backend'e kaydeder.
-   *
-   * POST /events/:eventId/reviews
-   *
-   * Backend şu kontrolleri yapar:
-   * - Etkinlik COMPLETED durumunda olmalı.
-   * - Etkinliğin bitiş zamanı geçmiş olmalı.
-   * - Kullanıcının CONFIRMED katılım kaydı bulunmalı.
-   * - Aynı kullanıcı etkinliği daha önce değerlendirmemiş olmalı.
-   */
   submitReview(): void {
     if (this.reviewSubmitting()) {
       return;
@@ -381,7 +398,6 @@ next: response => {
     const rating = this.selectedRating();
     const comment = this.reviewText().trim();
 
-    // Önceki mesajları temizliyoruz.
     this.reviewMessage.set('');
     this.reviewError.set(false);
 
@@ -391,14 +407,16 @@ next: response => {
       return;
     }
 
-    // Oturum kontrolü
     if (!this.auth.currentUser()) {
       this.router.navigate(['/login']);
       return;
     }
 
-    // Puan kontrolü
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    if (
+      !Number.isInteger(rating) ||
+      rating < 1 ||
+      rating > 5
+    ) {
       this.reviewError.set(true);
       this.reviewMessage.set(
         'Lütfen 1 ile 5 arasında yıldız seç.'
@@ -406,7 +424,6 @@ next: response => {
       return;
     }
 
-    // Maksimum yorum uzunluğu
     if ([...comment].length > 1000) {
       this.reviewError.set(true);
       this.reviewMessage.set(
@@ -417,7 +434,6 @@ next: response => {
 
     this.reviewSubmitting.set(true);
 
-    // Değerlendirmeyi backend'e gönderiyoruz.
     this.reviewService.createReview(
       currentEvent.event_id,
       rating,
@@ -427,21 +443,21 @@ next: response => {
         this.reviewSubmitting.set(false);
 
         if (response.success) {
-          // Başarılı gönderimden sonra formu temizliyoruz.
           this.selectedRating.set(0);
           this.reviewText.set('');
 
           this.reviewMessage.set(
             'Değerlendirmen başarıyla kaydedildi!'
           );
+
           this.reviewError.set(false);
 
-          // Yeni yorumu listede göstermek için verileri yeniliyoruz.
           this.loadEventReviews(currentEvent.event_id);
         } else {
           this.reviewError.set(true);
           this.reviewMessage.set(
-            response.message || 'Değerlendirme kaydedilemedi.'
+            response.message ||
+            'Değerlendirme kaydedilemedi.'
           );
         }
       },
@@ -450,7 +466,6 @@ next: response => {
         this.reviewSubmitting.set(false);
         this.reviewError.set(true);
 
-        // Backend'in döndürdüğü hata mesajlarını gösteriyoruz.
         if (error.status === 401) {
           this.reviewMessage.set(
             'Oturumun geçersiz veya süresi dolmuş. Lütfen yeniden giriş yap.'
@@ -465,24 +480,31 @@ next: response => {
     });
   }
 
-
-  // ==========================================
-  // 9. SAYFA AÇILDIĞINDA YORUMLARI YÜKLEME
-  // ==========================================
+  // SAYFA AÇILDIĞINDA VERİLERİ YÜKLEME
 
   constructor() {
-    /*
-     * URL'deki etkinlik değiştiğinde ilgili değerlendirmeleri
-     * otomatik olarak yeniden getiriyoruz.
-     *
-     * Örneğin /events/1 sayfasından /events/2 sayfasına
-     * geçildiğinde doğru yorumlar yüklenir.
-     */
     effect(() => {
       const id = this.eventId();
 
       if (Number.isInteger(id) && id > 0) {
         this.loadEventReviews(id);
+      }
+    });
+
+    effect(() => {
+      const user = this.auth.currentUser();
+      const id = this.eventId();
+
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+
+      if (user && Number.isInteger(id) && id > 0) {
+        this.loadMyRegistration(id);
+      } else {
+        this.myRegistration.set(null);
+        this.registrationLoading.set(false);
+        this.registrationError.set(false);
       }
     });
   }

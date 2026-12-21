@@ -1,5 +1,5 @@
 
-
+import { EventDataService } from '../../services/event-data';
 import {
   Component,
   afterNextRender,
@@ -8,7 +8,7 @@ import {
   signal
 } from '@angular/core';
 
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Review, ReviewService } from '../../services/review';
 import { Auth } from '../../services/auth';
 import {
@@ -18,7 +18,9 @@ import {
 
 
 type ProfileSection = 'general' | 'events' | 'reviews';
-type EventFilter = 'all' | 'upcoming' | 'completed';
+
+type EventFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
+
 type ReviewFilter = 'all' | 'five' | 'other';
 
 @Component({
@@ -46,6 +48,8 @@ confirmLogout(): void {
 }
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly eventService = inject(EventDataService);
+  private readonly route = inject(ActivatedRoute);
   private readonly registrationService = inject(RegistrationService);
 // Değerlendirme verilerini backend'den almak için kullandığımız servis
 private readonly reviewService = inject(ReviewService);
@@ -132,27 +136,45 @@ readonly registrationToCancel = signal<Registration | null>(null);
   );
 
   // Tarihi geçmiş etkinlikleri ayırmak için
-  private isCompleted(registration: Registration): boolean {
-    if (registration.status === 'CANCELLED') {
-      return false;
-    }
+isCompleted(registration: Registration): boolean {
+  const event = this.eventService.getById(registration.event_id);
 
-    const eventDate = registration.event?.event_date;
+  if (!event) {
+    const date = registration.event?.event_date;
 
-    if (!eventDate) return false;
+    if (!date) return false;
 
-    const today = new Date();
-    const localToday = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0')
-    ].join('-');
-
-    return eventDate < localToday;
+    return date < new Date().toLocaleDateString('en-CA');
   }
 
+  if (event.status === 'COMPLETED') {
+    return true;
+  }
+
+  if (event.status === 'CANCELLED') {
+    return false;
+  }
+
+  if (!event.date || !event.end_time) {
+    return false;
+  }
+
+  const endDate = new Date(
+    `${event.date}T${event.end_time}+03:00`
+  );
+
+  return !Number.isNaN(endDate.getTime()) &&
+    Date.now() >= endDate.getTime();
+}
   readonly filteredRegistrations = computed(() => {
     const registrations = this.registrations();
+
+if (this.eventFilter() === 'cancelled') {
+  return this.registrations().filter(
+    registration => registration.status === 'CANCELLED'
+  );
+}
+
     const filter = this.eventFilter();
 
     if (filter === 'upcoming') {
@@ -163,11 +185,15 @@ readonly registrationToCancel = signal<Registration | null>(null);
       );
     }
 
-    if (filter === 'completed') {
-      return registrations.filter(
-        registration => this.isCompleted(registration)
-      );
-    }
+    
+if (filter === 'completed') {
+  return registrations.filter(
+    registration =>
+      registration.status !== 'CANCELLED' &&
+      this.isCompleted(registration)
+  );
+}
+
 
     return registrations;
   });
@@ -184,22 +210,30 @@ readonly registrationToCancel = signal<Registration | null>(null);
     ).length
   );
 
-  readonly completedRegistrations = computed(
-    () => this.registrations().filter(
-      registration => this.isCompleted(registration)
-    ).length
-  );
+ 
+readonly completedRegistrations = computed(() =>
+  this.registrations().filter(
+    registration =>
+      registration.status !== 'CANCELLED' &&
+      this.isCompleted(registration)
+  ).length
+);
+
 
 
 // Kullanıcıya özel verileri yalnızca tarayıcı açıldıktan sonra yükler.
+
 constructor() {
   afterNextRender(() => {
+    const section = this.route.snapshot.queryParamMap.get('section');
+
+    if (section === 'events') {
+      this.selectSection('events');
+    }
+
     this.loadRegistrations();
   });
 }
-
-
-
   loadRegistrations(): void {
     this.registrationsLoading.set(true);
     this.registrationsError.set('');

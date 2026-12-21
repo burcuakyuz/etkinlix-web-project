@@ -214,7 +214,10 @@
                 Test ödemen tamamlandı ve katılım kaydın onaylandı.
               </p>
 
-              <a routerLink="/profile" class="profile-button">
+              <a 
+routerLink="/profile"
+[queryParams]="{ section: 'events' }"
+ class="profile-button">
                 Etkinliklerime Git
               </a>
             </div>
