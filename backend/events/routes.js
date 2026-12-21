@@ -613,22 +613,20 @@ if (!Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
         return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
       }
 
-      if (ticket.available_quantity < quantity) {
-  return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
-}
+                  if (ticket.available_quantity < quantity) {
+        return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
+      }
 
       const registration = await Registration.create({
         user_id: req.user.user_id,
         event_id: event.event_id,
         ticket_id: ticket.ticket_id,
-        ticket_id: ticket.ticket_id,
-quantity,
-registration_date: new Date(),
+        quantity,
         registration_date: new Date(),
         status: 'PENDING'
       }, { transaction });
 
-     await ticket.decrement('available_quantity', { by: quantity, transaction });
+      await ticket.decrement('available_quantity', { by: quantity, transaction });
 
       return { registration };
     });

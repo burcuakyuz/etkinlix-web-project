@@ -124,14 +124,14 @@ async function writePayment(req, res, target, { legacy = false } = {}) {
         if (!ticket || Number(ticket.price) <= 0) {
           return { status: 409, message: 'Geçerli bilet fiyatı bulunamadı.' };
         }
-const unitPriceKurus = Math.round(Number(ticket.price) * 100);
-const totalKurus = unitPriceKurus * registration.quantity;
+        const unitPriceKurus = Math.round(Number(ticket.price) * 100);
+        const totalKurus = unitPriceKurus * registration.quantity;
 
-if (!Number.isSafeInteger(totalKurus) || totalKurus < 1 || totalKurus > 9999999999) {
-  return { status: 409, message: 'Toplam tutar ödeme sınırını aşıyor.' };
-}
+        if (!Number.isSafeInteger(totalKurus) || totalKurus < 1 || totalKurus > 9999999999) {
+          return { status: 409, message: 'Toplam tutar ödeme sınırını aşıyor.' };
+        }
 
-const totalAmount = (totalKurus / 100).toFixed(2);
+        const totalAmount = (totalKurus / 100).toFixed(2);
         if (newPayment) {
           payment = await Payment.create({
             ...paymentKey,
