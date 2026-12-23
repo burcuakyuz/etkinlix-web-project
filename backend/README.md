@@ -234,7 +234,45 @@ Boş bir `category_ids` dizisi gönderilerek kullanıcının ilgi alanları temi
 | 403 | İşlem için yeterli yetki bulunmuyor |
 | 404 | İstenen kaynak bulunamadı |
 | 409 | İşlem mevcut kaynak durumuyla çakışıyor |
+| 413 | İstek gövdesi izin verilen boyutu aşıyor |
+| 429 | İzin verilen istek sayısı aşıldı |
 | 500 | Sunucu içi hata |
 | 502 | Harici servis iletişim hatası |
 
 Backend tarafında veri doğrulama, rol kontrolü ve kaynak sahipliği kontrolleri uygulanır. Hatalı işlemlerde uygun HTTP durum kodları ve açıklayıcı hata mesajları döndürülür.
+## 6. Güvenlik Önlemleri
+
+Etkinlix API'de temel web uygulaması güvenlik risklerine karşı aşağıdaki önlemler uygulanmaktadır:
+
+- **Kimlik doğrulama:** JWT ve Bearer token kullanılır. Token imzası, algoritması ve geçerlilik süresi doğrulanır.
+- **Şifre güvenliği:** Kullanıcı şifreleri bcrypt ile hashlenerek saklanır.
+- **Yetkilendirme:** ADMIN ve PARTICIPANT rolleri ile kaynak sahipliği kontrolleri uygulanır.
+- **Oturum güvenliği:** Çıkış yapılan oturumların token özetleri veritabanında saklanarak yeniden kullanımları engellenir.
+- **SQL Injection:** Sequelize ORM, parametreli SQL sorguları ve veri türü doğrulamaları kullanılır.
+- **HTTP güvenlik başlıkları:** Helmet ile güvenlik başlıkları yapılandırılır.
+- **CORS:** Varsayılan olarak `http://localhost:4200` ve `http://127.0.0.1:4200` adreslerine izin verilir. İzin verilen adresler `FRONTEND_ORIGINS` ortam değişkeniyle düzenlenebilir.
+- **Rate limiting:** Giriş ve kayıt endpoint'leri için IP başına 15 dakikada toplam 30 istek sınırı uygulanır.
+- **İstek boyutu:** JSON istek gövdesi 100 KB ile sınırlandırılır.
+- **XSS:** Angular'ın yerleşik güvenlik mekanizmalarından yararlanılır. Temel kaynak kod taramasında riskli DOM işlemleri ve sanitizasyonu devre dışı bırakan kullanımlar tespit edilmemiştir.
+- **Hassas bilgiler:** Veritabanı bağlantı bilgileri ve JWT anahtarı `.env` dosyasında saklanır. Bu dosya Git tarafından yok sayılır.
+
+### 6.1. Güvenlik Testleri
+
+| Test | Gerçekleşen sonuç | Durum |
+| --- | --- | --- |
+| Helmet güvenlik başlıkları | HTTP yanıtında güvenlik başlıkları görüntülendi | Başarılı |
+| İzin verilen CORS origin'i | Access-Control-Allow-Origin başlığı döndürüldü | Başarılı |
+| İzin verilmeyen CORS origin'i | CORS izin başlığı döndürülmedi | Başarılı |
+| Rate limiting | 31. giriş isteğinde HTTP 429 döndürüldü | Başarılı |
+| SQL Injection kod incelemesi | İncelenen ham sorgularda güvenli parametre kullanımı ve doğrulamalar görüldü | Başarılı |
+| Hassas dosya kontrolü | `.env` dosyasının Git tarafından yok sayıldığı doğrulandı | Başarılı |
+| Giriş entegrasyonu | Güvenlik güncellemeleri sonrasında kullanıcı girişi gerçekleştirildi | Başarılı |
+| Temel XSS kaynak kod taraması | Aranan riskli kod kalıpları bulunmadı | Başarılı |
+
+### 6.2. Bağımlılık Güvenliği
+
+`npm audit` ile bağımlılık güvenlik kontrolü gerçekleştirilmiştir. İlk taramada üç orta seviyeli güvenlik uyarısı tespit edilmiştir. `npm audit fix` sonrasında semver güvenlik açığı giderilmiş ve uyarı sayısı ikiye düşürülmüştür.
+
+Kalan uyarılar Sequelize'in uuid bağımlılığıyla ilişkilidir. Önerilen zorunlu sürüm değişikliğinin uygulama uyumluluğunu bozma riski nedeniyle `npm audit fix --force` uygulanmamıştır.
+
+Son taramada yüksek veya kritik seviyeli güvenlik açığı raporlanmamıştır. Kalan orta seviyeli uyarılar takip edilmelidir.
