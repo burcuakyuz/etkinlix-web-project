@@ -15,6 +15,7 @@ import {
   Registration,
   RegistrationService
 } from '../../services/registration';
+import { DatePipe } from '@angular/common';
 
 
 type ProfileSection = 'general' | 'events' | 'reviews';
@@ -26,7 +27,7 @@ type ReviewFilter = 'all' | 'five' | 'other';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink,DatePipe],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })

@@ -496,8 +496,36 @@
             </strong>
           </div>
 
-        </div>
+@for (payment of registration.payments ?? []; track payment.payment_id) {
 
+  <div class="registration-payment-info">
+    <span>💳 Ödeme Durumu</span>
+
+    @if (payment.refunded_at) {
+      <strong class="payment-refunded">✅ İade Edildi</strong>
+    } @else if (payment.status === 'SUCCESS') {
+      <strong class="payment-success">✅ Ödeme Başarılı</strong>
+    } @else if (payment.status === 'FAILED') {
+      <strong class="payment-failed">❌ Ödeme Başarısız / Tamamlanmadı</strong>
+    } @else {
+      <strong>⏳ Ödeme Bekleniyor</strong>
+    }
+  </div>
+
+  @if (payment.refunded_at) {
+    <div class="registration-payment-info">
+      <span>💰 İade Edilen Tutar</span>
+      <strong>{{ payment.amount }} TL</strong>
+    </div>
+
+    <div class="registration-payment-info">
+      <span>📅 İade Tarihi</span>
+      <strong>{{ payment.refunded_at | date:'dd MMMM yyyy':'':'tr' }}</strong>
+    </div>
+  }
+
+}
+</div>
 
 <div class="registration-card-footer">
 

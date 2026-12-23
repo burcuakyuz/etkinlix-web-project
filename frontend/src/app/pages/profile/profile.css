@@ -1001,10 +1001,11 @@
   color: #c33e3e;
 }
 
+
 .registration-card-details {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 28px 24px;
   margin: 24px 0;
 }
 
@@ -1012,6 +1013,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .registration-card-details span {
@@ -1024,16 +1026,10 @@
   color: #292929;
 }
 
-.registration-card-footer {
-  display: flex;
-  justify-content: flex-end;
-  border-top: 1px solid #eeeeee;
-  padding-top: 18px;
-}
-
 @media (max-width: 700px) {
   .registration-card-details {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 }
 
@@ -1507,3 +1503,33 @@
   color: #bd4a56;
 }
 
+
+.registration-payment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.registration-payment-info span {
+  font-size: 13px;
+  color: #858b96;
+}
+
+.registration-payment-info strong {
+  font-size: 15px;
+  color: #242936;
+  font-weight: 600;
+}
+
+.registration-payment-info .payment-refunded {
+  color: #16845b;
+}
+
+.registration-payment-info .payment-success {
+  color: #16845b;
+}
+
+.registration-payment-info .payment-failed {
+  color: #c74646;
+}
