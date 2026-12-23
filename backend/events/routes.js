@@ -655,9 +655,14 @@ router.get('/registrations/me', check, async (req, res) => {
         'registration_id', 'event_id', 'ticket_id','quantity', 'registration_date', 'status'
       ],
       include: [
-        { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
-        { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] }
-      ],
+  { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
+  { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] },
+  {
+    association: 'payments',
+    attributes: ['payment_id', 'status', 'amount', 'refunded_at'],
+    required: false
+  }
+],
       order: [['registration_date', 'DESC'], ['registration_id', 'DESC']]
     });
 
