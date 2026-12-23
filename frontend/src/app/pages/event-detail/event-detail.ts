@@ -36,6 +36,7 @@ import {
   EventReview,
   ReviewService
 } from '../../services/review';
+import { HttpClient } from '@angular/common/http';
 
 registerLocaleData(localeTr);
 
@@ -297,18 +298,47 @@ isFinished(event: EventCard): boolean {
   }
 
   // HAVA DURUMU (ŞİMDİLİK DEMO)
+readonly weather = signal<{
+  status: string;
+  temperature_max_c?: number;
+  temperature_min_c?: number;
+  precipitation_probability?: number;
+  wind_gust_kmh?: number;
+  weather_code?: number;
+  warnings?: string[];
+} | null>(null);
 
-  readonly weather = {
-    status: 'demo',
-    temperature: 12,
-    condition: 'Parçalı bulutlu',
-    city: 'Ankara',
-    warning: 'Etkinlik günü için hava koşullarını kontrol edin.'
-  };
+readonly weatherLoading = signal(false);
 
-  getWeatherWarning(): string {
-    return this.weather.warning;
-  }
+private readonly weatherHttp = inject(HttpClient);
+
+private loadWeather(eventId: number): void {
+  this.weatherLoading.set(true);
+  this.weather.set(null);
+
+  this.weatherHttp.get<{
+    success: boolean;
+    data: {
+      status: string;
+      temperature_max_c?: number;
+      temperature_min_c?: number;
+      precipitation_probability?: number;
+      wind_gust_kmh?: number;
+      weather_code?: number;
+      warnings?: string[];
+    };
+  }>(`http://localhost:3000/events/${eventId}/weather`)
+    .subscribe({
+      next: (response) => {
+        this.weather.set(response.data);
+        this.weatherLoading.set(false);
+      },
+      error: () => {
+        this.weather.set({ status: 'error' });
+        this.weatherLoading.set(false);
+      }
+    });
+}
 
   // YORUM VE PUANLAMA
 
@@ -507,5 +537,18 @@ isFinished(event: EventCard): boolean {
         this.registrationError.set(false);
       }
     });
+
+effect(() => {
+  const id = this.eventId();
+
+  if (!isPlatformBrowser(this.platformId)) {
+    return;
+  }
+
+  if (Number.isInteger(id) && id > 0) {
+    this.loadWeather(id);
+  }
+});
+
   }
 }
