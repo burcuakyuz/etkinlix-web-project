@@ -3,22 +3,32 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+
 export interface Registration {
   registration_id: number;
   event_id: number;
   ticket_id: number;
   registration_date: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+
   event?: {
     event_id: number;
     title: string;
     event_date: string;
   };
+
   ticket?: {
     ticket_id: number;
     ticket_type: string;
     price: number | string;
   };
+
+  payments?: {
+    payment_id: number;
+    status: string;
+    amount: number | string;
+    refunded_at: string | null;
+  }[];
 }
 
 export interface ApiResponse<T> {
