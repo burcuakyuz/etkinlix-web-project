@@ -318,6 +318,7 @@ router.get('/:eventId', async (req, res) => {
 });
 router.post('/', check, has('ADMIN'), EventController.createEvent);
 router.put('/:eventId', check, has('ADMIN'), EventController.updateEvent);
+router.patch('/:eventId/cancel', check, has('ADMIN'), EventController.cancelEvent);
 router.delete('/:eventId', check, has('ADMIN'), EventController.deleteEvent);
 router.post('/:eventId/tickets', check, has('ADMIN'), async (req, res) => {
   const { eventId } = req.params;
@@ -612,22 +613,20 @@ if (!Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
         return { status: 409, message: 'Bu etkinlik için zaten katılım kaydın var.' };
       }
 
-      if (ticket.available_quantity < quantity) {
-  return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
-}
+                  if (ticket.available_quantity < quantity) {
+        return { status: 409, message: 'İstenen adet için yeterli bilet kalmadı.' };
+      }
 
       const registration = await Registration.create({
         user_id: req.user.user_id,
         event_id: event.event_id,
         ticket_id: ticket.ticket_id,
-        ticket_id: ticket.ticket_id,
-quantity,
-registration_date: new Date(),
+        quantity,
         registration_date: new Date(),
         status: 'PENDING'
       }, { transaction });
 
-     await ticket.decrement('available_quantity', { by: quantity, transaction });
+      await ticket.decrement('available_quantity', { by: quantity, transaction });
 
       return { registration };
     });
@@ -656,9 +655,14 @@ router.get('/registrations/me', check, async (req, res) => {
         'registration_id', 'event_id', 'ticket_id','quantity', 'registration_date', 'status'
       ],
       include: [
-        { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
-        { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] }
-      ],
+  { association: 'event', attributes: ['event_id', 'title', 'event_date', 'status'] },
+  { association: 'ticket', attributes: ['ticket_id', 'ticket_type', 'price'] },
+  {
+    association: 'payments',
+    attributes: ['payment_id', 'status', 'amount', 'refunded_at'],
+    required: false
+  }
+],
       order: [['registration_date', 'DESC'], ['registration_id', 'DESC']]
     });
 
