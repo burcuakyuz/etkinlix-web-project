@@ -1533,3 +1533,118 @@
 .registration-payment-info .payment-failed {
   color: #c74646;
 }
+
+/* DEĞERLENDİRME DÜZENLEME */
+
+.review-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  margin-top: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.review-edit-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.review-edit-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.review-edit-star {
+  border: none;
+  background: transparent;
+  color: #d1d5db;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.review-edit-star.selected {
+  color: #f59e0b;
+}
+
+.review-edit-star:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.review-edit-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.review-edit-textarea:focus {
+  outline: 2px solid #a78bfa;
+  border-color: #8b5cf6;
+}
+
+.review-edit-count {
+  align-self: flex-end;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.review-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-edit-cancel,
+.review-edit-save,
+.review-edit-open {
+  padding: 9px 15px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-edit-cancel,
+.review-edit-open {
+  background: white;
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.review-edit-save {
+  background: #7c3aed;
+  border: 1px solid #7c3aed;
+  color: white;
+}
+
+.review-edit-save:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+.review-edit-cancel:disabled,
+.review-edit-open:disabled,
+.review-edit-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.review-edit-error {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.review-edit-success {
+  color: #15803d;
+  font-weight: 600;
+  margin: 12px 0;
+}

@@ -69,6 +69,19 @@ private readonly reviewService = inject(ReviewService);
   // API isteği başarısız olursa hata mesajını tutar
   readonly reviewsError = signal('');
 
+  // Düzenlenen değerlendirmenin ID'si
+  readonly editingReviewId = signal<number | null>(null);
+
+  // Düzenleme formundaki bilgiler
+  readonly editReviewRating = signal(5);
+  readonly editReviewComment = signal('');
+
+  // Kaydetme durumu ve mesajlar
+  readonly reviewSaving = signal(false);
+  readonly reviewEditError = signal('');
+  readonly reviewEditSuccess = signal('');
+
+
   // Kullanıcının yaptığı toplam değerlendirme sayısı
   readonly totalReviews = computed(() => this.reviews().length);
 
@@ -342,6 +355,81 @@ confirmCancellation(): void {
     this.reviewFilter.set(filter);
   }
 
+  // Kullanıcı Düzenle butonuna bastığında
+  startEditReview(review: Review): void {
+    this.editingReviewId.set(review.review_id);
+    this.editReviewRating.set(review.rating);
+    this.editReviewComment.set(review.comment ?? '');
+
+    this.reviewEditError.set('');
+    this.reviewEditSuccess.set('');
+  }
+
+  // Düzenleme işleminden vazgeçildiğinde
+  cancelEditReview(): void {
+    if (this.reviewSaving()) return;
+
+    this.editingReviewId.set(null);
+    this.reviewEditError.set('');
+  }
+
+  // Düzenlenen değerlendirmeyi backend'e kaydeder
+  saveEditedReview(review: Review): void {
+    if (this.reviewSaving()) return;
+
+    const rating = this.editReviewRating();
+    const comment = this.editReviewComment().trim();
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      this.reviewEditError.set('Lütfen 1 ile 5 arasında puan seç.');
+      return;
+    }
+
+    if ([...comment].length > 1000) {
+      this.reviewEditError.set('Yorum en fazla 1000 karakter olabilir.');
+      return;
+    }
+
+    this.reviewSaving.set(true);
+    this.reviewEditError.set('');
+    this.reviewEditSuccess.set('');
+
+    this.reviewService.updateReview(
+      review.event_id,
+      review.review_id,
+      rating,
+      comment
+    ).subscribe({
+      next: response => {
+        // Güncellenen yorumu mevcut listeye yansıt
+        this.reviews.update(reviews =>
+          reviews.map(item =>
+            item.review_id === review.review_id
+              ? {
+                  ...item,
+                  rating: response.data.rating,
+                  comment: response.data.comment
+                }
+              : item
+          )
+        );
+
+        this.editingReviewId.set(null);
+        this.reviewSaving.set(false);
+        this.reviewEditSuccess.set('Değerlendirmen başarıyla güncellendi.');
+      },
+      error: error => {
+        console.error('Değerlendirme güncelleme hatası:', error);
+
+        this.reviewEditError.set(
+          error.error?.message ??
+          'Değerlendirme güncellenemedi.'
+        );
+
+        this.reviewSaving.set(false);
+      }
+    });
+  }
   selectEventFilter(filter: EventFilter): void {
     this.eventFilter.set(filter);
   }

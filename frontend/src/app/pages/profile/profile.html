@@ -745,6 +745,12 @@
 
 } @else if (filteredReviews().length > 0) {
 
+@if (reviewEditSuccess()) {
+  <p class="review-edit-success" role="status">
+    ✅ {{ reviewEditSuccess() }}
+  </p>
+}
+
   <!-- Filtreye uygun gerçek değerlendirmeler listelenir -->
   <div class="review-list">
 
@@ -778,23 +784,106 @@
 
         </div>
 
-        <!-- Kullanıcı yorum yazdıysa gösterilir -->
-        <div class="my-review-comment">
-          @if (review.comment) {
-            <p>{{ review.comment }}</p>
-          } @else {
-            <p class="no-comment">
-              Bu değerlendirmeye yazılı yorum eklenmemiş.
-            </p>
-          }
-        </div>
+        
+@if (editingReviewId() === review.review_id) {
 
+  <!-- DEĞERLENDİRME DÜZENLEME FORMU -->
+  <div class="review-edit-form">
+
+    <label class="review-edit-label">Yıldız Puanın</label>
+
+    <div class="review-edit-stars">
+      @for (star of [1, 2, 3, 4, 5]; track star) {
+        <button
+          type="button"
+          class="review-edit-star"
+          [class.selected]="star <= editReviewRating()"
+          [disabled]="reviewSaving()"
+          [attr.aria-label]="star + ' yıldız'"
+          (click)="editReviewRating.set(star)"
+        >
+          ★
+        </button>
+      }
+    </div>
+
+    <label class="review-edit-label" for="reviewEditComment">
+      Yorumun
+    </label>
+
+    <textarea
+      id="reviewEditComment"
+      class="review-edit-textarea"
+      rows="4"
+      maxlength="1000"
+      [disabled]="reviewSaving()"
+      [value]="editReviewComment()"
+      (input)="editReviewComment.set($any($event.target).value)"
+      placeholder="Etkinlik deneyimini paylaş..."
+    ></textarea>
+
+    <span class="review-edit-count">
+      {{ editReviewComment().length }} / 1000
+    </span>
+
+    @if (reviewEditError()) {
+      <p class="review-edit-error">
+        {{ reviewEditError() }}
+      </p>
+    }
+
+    <div class="review-edit-actions">
+      <button
+        type="button"
+        class="review-edit-cancel"
+        [disabled]="reviewSaving()"
+        (click)="cancelEditReview()"
+      >
+        Vazgeç
+      </button>
+
+      <button
+        type="button"
+        class="review-edit-save"
+        [disabled]="reviewSaving()"
+        (click)="saveEditedReview(review)"
+      >
+        {{ reviewSaving() ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet' }}
+      </button>
+    </div>
+
+  </div>
+
+} @else {
+
+  <!-- MEVCUT DEĞERLENDİRME -->
+  <div class="my-review-comment">
+    @if (review.comment) {
+      <p>{{ review.comment }}</p>
+    } @else {
+      <p class="no-comment">
+        Bu değerlendirmeye yazılı yorum eklenmemiş.
+      </p>
+    }
+  </div>
+
+}
         <div class="my-review-card-footer">
 
           <span>
             📅 {{ review.created_at.slice(0, 10) }}
           </span>
 
+@if (editingReviewId() !== review.review_id) {
+  <button
+    type="button"
+    class="review-edit-open"
+    [disabled]="reviewSaving()"
+    (click)="startEditReview(review)"
+  >
+    ✏️ Düzenle
+  </button>
+}
           <a
            [routerLink]="['/event-detail', review.event_id]"
             class="review-event-link"

@@ -80,6 +80,13 @@ export interface CreateReviewResponse {
   message?: string;
 }
 
+export interface UpdateReviewResponse {
+  success: boolean;
+  data: Review;
+  average_rating?: number | null;
+  message?: string;
+}
+
 /*
  * REVIEW SERVICE
  *
@@ -188,4 +195,23 @@ export class ReviewService {
       `${this.apiUrl}/events/${eventId}/reviews`
     );
   }
+
+updateReview(
+  eventId: number,
+  reviewId: number,
+  rating: number,
+  comment: string
+): Observable<UpdateReviewResponse> {
+
+  return this.http.patch<UpdateReviewResponse>(
+    `${this.apiUrl}/events/${eventId}/reviews/${reviewId}`,
+    {
+      rating,
+      comment: comment.trim()
+    },
+    {
+      headers: this.getAuthHeaders()
+    }
+  );
+}
 }
