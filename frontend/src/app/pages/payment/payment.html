@@ -162,13 +162,25 @@
             </span>
           </div>
 
-          <div class="total-row">
-            <span>Toplam Tutar</span>
+          
+<div class="summary-row">
+  <span>Birim Bilet Fiyatı</span>
+  <strong>
+    {{ unitTicketPrice() | number:'1.2-2':'tr' }} TL
+  </strong>
+</div>
 
-            <strong>
-              {{ payment()?.amount ?? registration.ticket?.price ?? 0 }} TL
-            </strong>
-          </div>
+<div class="summary-row">
+  <span>Bilet Adedi</span>
+  <strong>{{ ticketQuantity() }} adet</strong>
+</div>
+
+<div class="total-row">
+  <span>Toplam Tutar</span>
+  <strong>
+    {{ (payment()?.amount ?? totalTicketPrice()) | number:'1.2-2':'tr' }} TL
+  </strong>
+</div>
 
         </div>
 

@@ -760,3 +760,58 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+.ticket-quantity-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 16px 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.ticket-quantity-row > span {
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ticket-quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.quantity-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #f0c5c5;
+  border-radius: 9px;
+  background: #fff;
+  color: #f2555c;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quantity-button:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #f2555c;
+}
+
+.quantity-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-value {
+  min-width: 22px;
+  text-align: center;
+  font-size: 17px;
+  color: #242936;
+}

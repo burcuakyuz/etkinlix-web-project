@@ -8,6 +8,7 @@ export interface Registration {
   registration_id: number;
   event_id: number;
   ticket_id: number;
+  quantity: number;
   registration_date: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
 
@@ -58,16 +59,21 @@ private authHeaders(): HttpHeaders {
 
 
   // Etkinliğe kayıt oluşturma
-  register(
-    eventId: number,
-    ticketId: number
-  ): Observable<ApiResponse<Registration>> {
-    return this.http.post<ApiResponse<Registration>>(
-      `${this.apiUrl}/${eventId}/registrations`,
-      { ticket_id: ticketId },
-      { headers: this.authHeaders() }
-    );
-  }
+  
+register(
+  eventId: number,
+  ticketId: number,
+  quantity: number = 1
+): Observable<ApiResponse<Registration>> {
+  return this.http.post<ApiResponse<Registration>>(
+    `${this.apiUrl}/${eventId}/registrations`,
+    {
+      ticket_id: ticketId,
+      quantity: quantity
+    },
+    { headers: this.authHeaders() }
+  );
+}
 
   // Kullanıcının kendi etkinlik kayıtlarını listeleme
   getMyRegistrations(): Observable<ApiResponse<Registration[]>> {
