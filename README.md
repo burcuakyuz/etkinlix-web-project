@@ -108,15 +108,26 @@ cd etkinlix-web-project
 
 ### 2. Backend kurulumu
 
-Backend bağımlılıklarının kurulması, PostgreSQL bağlantısının yapılandırılması, tabloların oluşturulması ve migration işlemleri için [Backend Kurulum ve API Dokümantasyonu](backend/README.md) dosyasındaki adımları uygulayın.
-
-Backend klasöründe API'yi başlatın:
+PostgreSQL üzerinde `etkinlix_db` adında bir veritabanı oluşturun.
 
 ```bash
-node app.js
+cd backend
+npm ci
+```
+
+`backend/.env.example` dosyasını `.env` adıyla kopyalayın ve kendi veritabanı bağlantı bilgilerinizi yapılandırın.
+
+```bash
+npm run db:test
+npm run db:setup
+npm start
 ```
 
 API adresi: http://localhost:3000
+
+Ayrıntılı kurulum bilgileri için [Backend Kurulum ve API Dokümantasyonu](backend/README.md) dosyasını inceleyebilirsiniz.
+
+
 
 ### 3. Frontend kurulumu
 
