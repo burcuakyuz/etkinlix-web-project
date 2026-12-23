@@ -113,6 +113,31 @@ isFinished(event: EventCard): boolean {
 
   readonly selectedTicketId = signal<number | null>(null);
 
+readonly ticketQuantity = signal(1);
+
+readonly totalTicketPrice = computed(() => {
+  const ticket = this.selectedTicket();
+
+  if (!ticket) return 0;
+
+  return Number(ticket.price) * this.ticketQuantity();
+});
+
+decreaseTicketQuantity(): void {
+  this.ticketQuantity.update(quantity =>
+    Math.max(1, quantity - 1)
+  );
+}
+
+increaseTicketQuantity(): void {
+  const ticket = this.selectedTicket();
+
+  if (!ticket) return;
+
+  this.ticketQuantity.update(quantity =>
+    Math.min(ticket.remaining, 10, quantity + 1)
+  );
+}
   readonly selectedTicket = computed(() => {
     const currentEvent = this.event();
 
@@ -121,10 +146,11 @@ isFinished(event: EventCard): boolean {
     );
   });
 
-  selectTicket(ticketId: number): void {
-    this.selectedTicketId.set(ticketId);
-  }
-
+  
+selectTicket(ticketId: number): void {
+  this.selectedTicketId.set(ticketId);
+  this.ticketQuantity.set(1);
+}
   // KULLANICININ KATILIM DURUMU
 
   readonly myRegistration = signal<MyEventRegistration | null>(null);
@@ -248,20 +274,23 @@ isFinished(event: EventCard): boolean {
       return;
     }
 
-    if (ticket.remaining <= 0) {
-      this.joinError.set(true);
-      this.joinMessage.set(
-        'Bu bilet türünün kontenjanı dolmuş.'
-      );
-      return;
-    }
-
+    
+if (ticket.remaining < this.ticketQuantity()) {
+  this.joinError.set(true);
+  this.joinMessage.set(
+    'Seçtiğin adet için yeterli bilet bulunmuyor.'
+  );
+  return;
+}
     this.joining.set(true);
 
-    this.registrationService.register(
-      currentEvent.event_id,
-      ticket.ticket_id
-    ).subscribe({
+   
+this.registrationService.register(
+  currentEvent.event_id,
+  ticket.ticket_id,
+  this.ticketQuantity()
+)
+.subscribe({
       next: response => {
         this.joining.set(false);
 

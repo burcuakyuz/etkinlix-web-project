@@ -330,20 +330,59 @@
 
           </div>
 
-          @if (selectedTicket(); as ticket) {
+          
+@if (selectedTicket(); as ticket) {
 
-            <div class="selection-summary">
-              <span>Seçilen bilet</span>
-              <strong>{{ ticket.type }}</strong>
+  <div class="selection-summary">
 
-              <div class="summary-price">
-                <span>Toplam</span>
-                <strong>{{ ticket.price }} TL</strong>
-              </div>
-            </div>
+    <span>Seçilen bilet</span>
+    <strong>{{ ticket.type }}</strong>
 
-          } @else {
+    @if (
+      myRegistration()?.status !== 'CONFIRMED' &&
+      myRegistration()?.status !== 'PENDING'
+    ) {
+      <div class="ticket-quantity-row">
+        <span>Bilet adedi</span>
 
+        <div class="ticket-quantity-controls">
+          <button
+            type="button"
+            class="quantity-button"
+            [disabled]="ticketQuantity() <= 1"
+            (click)="decreaseTicketQuantity()"
+            aria-label="Bilet adedini azalt"
+          >
+            −
+          </button>
+
+          <strong class="quantity-value">
+            {{ ticketQuantity() }}
+          </strong>
+
+          <button
+            type="button"
+            class="quantity-button"
+            [disabled]="ticketQuantity() >= 10 || ticketQuantity() >= ticket.remaining"
+            (click)="increaseTicketQuantity()"
+            aria-label="Bilet adedini artır"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-price">
+        <span>Toplam ({{ ticketQuantity() }} bilet)</span>
+        <strong>
+          {{ totalTicketPrice() | number:'1.2-2':'tr' }} TL
+        </strong>
+      </div>
+    }
+
+  </div>
+
+} @else {
             <p class="selection-hint">
               Devam etmek için bir bilet türü seç.
             </p>

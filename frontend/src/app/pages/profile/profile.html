@@ -489,12 +489,29 @@
             </strong>
           </div>
 
-          <div>
-            <span>💳 Bilet Fiyatı</span>
-            <strong>
-              {{ registration.ticket?.price ?? '—' }} TL
-            </strong>
-          </div>
+     
+
+<div>
+  <span>💳 Birim Bilet Fiyatı</span>
+  <strong>
+    {{ +((registration.ticket?.price ?? 0)) | number:'1.2-2':'tr' }} TL
+  </strong>
+</div>
+
+<div>
+  <span>🎟️ Bilet Adedi</span>
+  <strong>{{ registration.quantity ?? 1 }} adet</strong>
+</div>
+
+<div>
+  <span>💰 Toplam Tutar</span>
+  <strong>
+    {{
+      (+((registration.ticket?.price ?? 0)) * (registration.quantity ?? 1))
+        | number:'1.2-2':'tr'
+    }} TL
+  </strong>
+</div>
 
 @for (payment of registration.payments ?? []; track payment.payment_id) {
 

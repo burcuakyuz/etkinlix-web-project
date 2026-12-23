@@ -5,6 +5,7 @@ import {
   Component,
   inject,
   signal,
+  computed,
   PLATFORM_ID
 } from '@angular/core';
 
@@ -44,6 +45,23 @@ registrationId = 0;
 
 
   readonly registration = signal<Registration | null>(null);
+
+readonly ticketQuantity = computed(() => {
+  const quantity = this.registration()?.quantity;
+
+  return Number.isInteger(quantity) && quantity! > 0
+    ? quantity!
+    : 1;
+});
+
+readonly unitTicketPrice = computed(() => {
+  return Number(this.registration()?.ticket?.price ?? 0);
+});
+
+readonly totalTicketPrice = computed(() => {
+  return this.unitTicketPrice() * this.ticketQuantity();
+});
+
   readonly payment = signal<PaymentInfo | null>(null);
 
   readonly loading = signal(true);
