@@ -429,49 +429,54 @@
 
         }
 
-        <!-- HAVA DURUMU: ŞİMDİLİK ÖRNEK VERİ -->
+       
+<!-- HAVA DURUMU -->
 
-        <section class="weather-card">
+@if (weatherLoading()) {
+  <section class="weather-card">
+    <h2>Hava Durumu</h2>
+    <p>Hava durumu bilgileri yükleniyor...</p>
+  </section>
+} @else if (weather(); as forecast) {
 
-          <div class="weather-header">
-            <div>
-              <span class="section-label">
-                ETKİNLİK PLANI
-              </span>
-              <h2>Hava Durumu</h2>
-            </div>
+  @if (forecast.status === 'available') {
+    <section class="weather-card">
 
-            <span class="weather-icon" aria-hidden="true">
-              🌤️
-            </span>
-          </div>
+      <div class="weather-header">
+        <div>
+          <span class="section-label">ETKİNLİK PLANI</span>
+          <h2>Hava Durumu</h2>
+        </div>
 
-          <div class="weather-content">
-            <strong class="weather-temperature">
-              {{ weather.temperature }}°C
-            </strong>
+        <span class="weather-icon" aria-hidden="true">🌤️</span>
+      </div>
 
-            <div class="weather-details">
-              <strong>{{ weather.condition }}</strong>
-              <span>📍 {{ event.city }}</span>
-              <span>
-                📅 {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
-              </span>
-            </div>
-          </div>
+      <div class="weather-content">
+        <strong class="weather-temperature">
+          {{ forecast.temperature_max_c }}°C
+        </strong>
 
-          <div class="weather-warning">
-            <span aria-hidden="true">ℹ️</span>
-            <p>{{ getWeatherWarning() }}</p>
-          </div>
+        <div class="weather-details">
+          <strong>Beklenen en yüksek sıcaklık</strong>
+          <span>🌡️ En düşük: {{ forecast.temperature_min_c }}°C</span>
+          <span>🌧️ Yağış olasılığı: %{{ forecast.precipitation_probability }}</span>
+          <span>💨 Rüzgâr hamlesi: {{ forecast.wind_gust_kmh }} km/sa</span>
+          <span>📍 {{ event.city }}</span>
+          <span>📅 {{ event.date | date:'dd MMMM yyyy':'':'tr' }}</span>
+        </div>
+      </div>
 
-          <p class="weather-demo-note">
-            Örnek hava durumu verisidir.
-            Gerçek tahmin henüz aktif değildir.
-          </p>
+      @if (forecast.warnings?.length) {
+        <div class="weather-warning">
+          <span aria-hidden="true">ℹ️</span>
+          <p>{{ forecast.warnings?.join(', ') }}</p>
+        </div>
+      }
 
-        </section>
+    </section>
+  }
 
+}
       </aside>
 
     </div>
