@@ -258,11 +258,12 @@ readonly completedRegistrations = computed(() =>
 
 constructor() {
   afterNextRender(() => {
-    const section = this.route.snapshot.queryParamMap.get('section');
+   
+const section = this.route.snapshot.queryParamMap.get('section');
 
-    if (section === 'events') {
-      this.selectSection('events');
-    }
+if (section === 'events' || section === 'reviews') {
+  this.selectSection(section);
+}
 
     this.loadRegistrations();
     this.loadInterests();
