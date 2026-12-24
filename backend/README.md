@@ -10,6 +10,7 @@ npm ci
 ```
 
 pgAdmin'de `etkinlix_db` adında bir veritabanı oluşturun. `backend/.env` dosyasında kendi PostgreSQL bağlantı bilgilerinizi ve yerel JWT anahtarınızı tanımlayın.
+`backend/.env.example` dosyası örnek yapılandırma şablonu olarak kullanılabilir.
 
 ```dotenv
 PORT=3000
@@ -25,35 +26,39 @@ ENABLE_TEST_PAYMENTS=false
 Rastgele bir JWT anahtarı üretmek için `node -p "require('node:crypto').randomBytes(32).toString('hex')"` komutunu kullanabilirsiniz. `.env` yerel kalır ve Git tarafından yok sayılır.
 
 ```powershell
-node test-db.js
+npm run db:test
 ```
 
 ## 2. Tablolar ve migration dosyaları
 
-Yeni ve boş bir veritabanında önce temel tabloları oluşturun.
+PostgreSQL üzerinde veritabanı oluşturulduktan ve `.env` dosyası yapılandırıldıktan sonra backend klasöründe aşağıdaki komutu çalıştırın:
 
 ```powershell
-node sync-db.js
+npm run db:setup
 ```
 
-pgAdmin Query Tool'u `etkinlix_db` üzerinde açın. `backend/migrations` altındaki dosyaları aşağıdaki sırayla, her birini ayrı ayrı çalıştırın.
+Bu komut Sequelize ile temel tabloları oluşturur ve migrations klasöründeki yedi SQL dosyasını sırasıyla çalıştırır.
 
-1. `001_create_event_reviews.sql`
-2. `002_add_event_weather_fields.sql`
-3. `003_add_payment_refunded_at.sql`
-4. `004_add_location_coordinate_checks.sql`
-5. `005_create_user_interests.sql`
-6. `006_create_revoked_tokens.sql`
-7. `007_add_registration_quantity.sql`
+### Veritabanı komutları
 
-Mevcut bir veritabanında yalnızca eksik migration dosyalarını uygulayın. `002` ile eklenen `locations_coordinates_pair` kısıtı varsa bu dosya zaten uygulanmıştır. `sync-db.js` mevcut tabloların eksik sütunlarını tamamlamak için kullanılmaz.
+| Komut | Açıklama |
+| --- | --- |
+| `npm run db:test` | PostgreSQL bağlantısını test eder. |
+| `npm run db:sync` | Temel tabloları oluşturur. |
+| `npm run db:migrate` | Migration dosyalarını çalıştırır. |
+| `npm run db:setup` | Tablo oluşturma ve migration işlemlerini birlikte gerçekleştirir. |
+
+Kurulum işlemi ayrı ve boş bir test veritabanında doğrulanmıştır. Toplam 10 tablonun başarıyla oluşturulduğu ve kurulum komutunun ikinci kez hatasız çalıştığı görülmüştür.
+
+Yeni kurulumda başlangıç verileri otomatik olarak eklenmez. Mevcut veritabanlarında işlem öncesinde yedek alınması önerilir.
+
 
 ## 3. API'yi başlatma ve kontrol
 
 `backend` klasöründe API'yi başlatın.
 
 ```powershell
-node app.js
+npm start
 ```
 
 İkinci bir PowerShell penceresinde servis ve etkinlik listesi yanıtlarını kontrol edin. `.env` içinde farklı bir port seçtiyseniz `$api` değerini güncelleyin. Yeni veritabanında etkinlik listesinin boş dönmesi normaldir.
