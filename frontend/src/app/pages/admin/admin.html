@@ -383,18 +383,20 @@
                   </div>
 
                   <div class="event-controls">
-                    <span
-                      class="status-pill"
-                      [class.status-active]="event.status === 'ACTIVE'"
-                      [class.status-cancelled]="event.status === 'CANCELLED'"
-                      [class.status-completed]="event.status === 'COMPLETED'"
-                    >
-                      {{ event.status === 'ACTIVE'
-                        ? 'Aktif'
-                        : event.status === 'COMPLETED'
-                          ? 'Tamamlandı'
-                          : 'İptal Edildi' }}
-                    </span>
+                    
+<span
+  class="status-pill"
+  [class.status-active]="getDisplayStatus(event) === 'ACTIVE'"
+  [class.status-cancelled]="getDisplayStatus(event) === 'CANCELLED'"
+  [class.status-completed]="getDisplayStatus(event) === 'COMPLETED'"
+>
+  {{ getDisplayStatus(event) === 'ACTIVE'
+      ? 'Aktif'
+      : getDisplayStatus(event) === 'COMPLETED'
+        ? 'Tamamlandı'
+        : 'İptal Edildi' }}
+</span>
+
 
                     <button
                       type="button"

@@ -69,13 +69,65 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
   readonly selectedEventId = signal<number | null>(null);
   readonly ticketEditingId = signal<number | null>(null);
 
-  readonly activeCount = computed(() =>
-    this.events().filter(event => event.status === 'ACTIVE').length
+  
+readonly activeCount = computed(() =>
+  this.events().filter(
+    event => this.getDisplayStatus(event) === 'ACTIVE'
+  ).length
+);
+
+readonly completedCount = computed(() =>
+  this.events().filter(
+    event => this.getDisplayStatus(event) === 'COMPLETED'
+  ).length
+);
+
+// Etkinliğin ekranda gösterilecek durumunu belirler.
+getDisplayStatus(
+  event: AdminEvent
+): 'ACTIVE' | 'COMPLETED' | 'CANCELLED' {
+
+  if (event.status === 'CANCELLED') {
+    return 'CANCELLED';
+  }
+
+  if (event.status === 'COMPLETED') {
+    return 'COMPLETED';
+  }
+
+  const dateText = event.event_date?.slice(0, 10);
+
+  if (!dateText) {
+    return 'ACTIVE';
+  }
+
+  const [year, month, day] = dateText
+    .split('-')
+    .map(Number);
+
+  if (!year || !month || !day) {
+    return 'ACTIVE';
+  }
+
+  // Bitiş saati varsa onu, yoksa gün sonunu esas al.
+  const timeParts = event.end_time?.slice(0, 5).split(':');
+
+  const hour = timeParts ? Number(timeParts[0]) : 23;
+  const minute = timeParts ? Number(timeParts[1]) : 59;
+
+  const endDate = new Date(
+    year,
+    month - 1,
+    day,
+    hour,
+    minute,
+    timeParts ? 0 : 59
   );
 
-  readonly completedCount = computed(() =>
-    this.events().filter(event => event.status === 'COMPLETED').length
-  );
+  return endDate.getTime() < Date.now()
+    ? 'COMPLETED'
+    : 'ACTIVE';
+}
 
   readonly selectedEvent = computed(() =>
     this.events().find(
