@@ -95,6 +95,24 @@ Etkinlix uygulamasının işlevsel gereksinimlerini, frontend ve backend entegra
 | Katılımcı kontrolü | Onaylı katılım durumunun belirlenmesi | Başarılı |
 | Normal hava koşulları | Gereksiz uyarı oluşturulmaması | Başarılı |
 
+### 3.7. İlk Bilet, Transaction ve CRUD Testleri
+
+24.12.2026 tarihinde etkinlik ve ilk bilet oluşturma işlemleri ile CRUD senaryoları test edilmiştir.
+
+| Test | Gerçekleşen sonuç | Durum |
+| --- | --- | --- |
+| Etkinlik ve ilk bilet oluşturma | İki kayıt birlikte oluşturuldu | Başarılı |
+| Zorunlu alan kontrolleri | Eksik kategori, mekân, kapasite ve ilk bilet bilgileri reddedildi | Başarılı |
+| Geçersiz bilet bilgileri | Geçersiz tür, fiyat, adet ve kapasite aşımı reddedildi | Başarılı |
+| Transaction rollback | Kontrollü bilet oluşturma hatasında etkinlik kaydı geri alındı | Başarılı |
+| Etkinlik okuma | Etkinlik ve bilet bilgileri getirildi | Başarılı |
+| Etkinlik güncelleme | Etkinlik açıklaması güncellendi | Başarılı |
+| Etkinlik silme | Geçici test etkinliği ve ilişkili bileti silindi | Başarılı |
+| Silinen etkinliği sorgulama | HTTP 404 yanıtı döndürüldü | Başarılı |
+| Veritabanı doğrulaması | Etkinlik ve ilişkili bilet kayıt sayıları 0 olarak doğrulandı | Başarılı |
+
+CRUD testinde 50 numaralı geçici etkinlik ve 47 numaralı bilet kullanılmıştır. Silme sonrasında PostgreSQL üzerinden her iki kaydın da kaldırıldığı doğrulanmıştır.
+
 ## 4. Veritabanı ve Veri Bütünlüğü Testleri
 
 Veritabanı kayıtları pgAdmin üzerinden kontrol edilmiştir.
