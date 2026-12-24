@@ -39,6 +39,16 @@
             </div>
           </div>
 
+@if (event.start_time) {
+  <div class="info-item">
+    <span class="info-icon">🕒</span>
+    <div>
+      <small>Başlangıç Saati</small>
+      <strong>{{ event.start_time.slice(0, 5) }}</strong>
+    </div>
+  </div>
+}
+
           <div class="info-item">
             <span class="info-icon">📍</span>
             <div>
@@ -59,8 +69,16 @@
           <div class="info-item">
             <span class="info-icon">🎟️</span>
             <div>
-              <small>Başlangıç Fiyatı</small>
-              <strong>{{ event.price }} TL</strong>
+             
+<small>Başlangıç Fiyatı</small>
+
+<strong>
+  @if (event.tickets.length === 0) {
+    Henüz bilet tanımlanmadı
+  } @else {
+    {{ event.price }} TL
+  }
+</strong>
             </div>
           </div>
 
@@ -168,8 +186,38 @@
 
           }
 
-          <!-- YILDIZ VERME VE YORUM GÖNDERME -->
-          <div class="review-form">
+        
+<!-- YILDIZ VERME VE YORUM GÖNDERME -->
+
+
+@if (isFinished(event) && !myReviewsLoading() && hasReviewed(event.event_id)) {
+  <div class="review-completed-card">
+
+    <div class="review-completed-content">
+      <div class="review-completed-icon">✓</div>
+
+      <div>
+        <h3>Bu etkinliği zaten değerlendirdin!</h3>
+        <p>
+          Değerlendirmen başarıyla kaydedildi.
+          Puanını ve yorumunu profilinden düzenleyebilirsin.
+        </p>
+      </div>
+    </div>
+
+    <a
+      routerLink="/profile"
+      [queryParams]="{ section: 'reviews' }"
+      class="review-completed-button"
+    >
+      ✏️ Değerlendirmelerime Git
+      <span aria-hidden="true">→</span>
+    </a>
+
+  </div>
+}
+ @else if (isFinished(event) && !myReviewsLoading() && auth.currentUser()) {
+  <div class="review-form">
 
             <h3>Etkinliği Değerlendir</h3>
 
@@ -237,6 +285,7 @@
             </p>
 
           </div>
+        }
 
         </section>
 

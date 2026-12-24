@@ -1,5 +1,7 @@
 
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpHeaders } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 
 import { Router, NavigationEnd } from '@angular/router';
@@ -24,8 +26,10 @@ export interface EventCard {
   price: number;
   image: string;
   tickets: TicketOption[];
+  start_time: string | null;
   end_time: string | null;
   status: string;
+
 
 }
 
@@ -35,6 +39,7 @@ interface BackendEvent {
   title: string;
   description: string;
   event_date: string;
+  start_time?: string | null;
   end_time?: string | null;
   status?: string;
   date?: string;
@@ -67,6 +72,7 @@ export class EventDataService {
 
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
 
   private readonly apiUrl = 'http://localhost:3000/events';
 
@@ -133,9 +139,10 @@ constructor() {
       event_id: event.event_id,
       title: event.title,
       description: event.description,
-      date: event.date || event.event_date,
-      end_time: event.end_time ?? null,
-      status: event.status ?? 'ACTIVE',
+  date: event.date || event.event_date,
+  start_time: event.start_time ?? null,
+  end_time: event.end_time ?? null,
+  status: event.status ?? 'ACTIVE',
       city: event.city || '',
       location: event.location || '',
       category: event.category || '',
@@ -161,4 +168,28 @@ constructor() {
       event => event.event_id === id
     );
   }
+
+  // Kullanıcının ilgi alanlarına göre etkinlik önerilerini getirir.
+  getRecommendations() {
+    let token = '';
+
+    if (isPlatformBrowser(this.platformId)) {
+      token = sessionStorage.getItem('etkinlix_token') ?? '';
+    }
+
+    return this.http.get<EventsResponse>(
+      `${this.apiUrl}/recommendations`,
+      {
+        headers: new HttpHeaders({
+          Authorization: `Bearer ${token}`
+        })
+      }
+    );
+  }
+
+  // Öneri etkinliklerini mevcut kart modeline dönüştürür.
+  mapRecommendations(events: BackendEvent[]): EventCard[] {
+    return events.map(event => this.mapEvent(event));
+  }
+
 }

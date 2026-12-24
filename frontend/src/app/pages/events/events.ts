@@ -3,7 +3,8 @@ import {
   Component,
   computed,
   inject,
-  signal
+  signal,
+  afterNextRender
 } from '@angular/core';
 
 import {
@@ -13,8 +14,7 @@ import {
 
 import localeTr from '@angular/common/locales/tr';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-
+import { RouterLink, ActivatedRoute } from '@angular/router';
 
 import {
   EventDataService,
@@ -38,6 +38,60 @@ registerLocaleData(localeTr);
 export class Events {
 
   private readonly eventService = inject(EventDataService);
+
+private readonly route = inject(ActivatedRoute);
+
+  // Kullanıcıya özel önerilen etkinlikler
+  readonly recommendedEvents = signal<EventCard[]>([]);
+
+  readonly recommendationsLoading = signal(false);
+  readonly recommendationsError = signal('');
+
+ 
+constructor() {
+  // Ana sayfadan gelen şehir ve kategori filtrelerini uygula.
+  this.route.queryParamMap.subscribe(params => {
+    this.selectedCity.set(params.get('city') ?? '');
+    this.selectedCategory.set(params.get('category') ?? '');
+  });
+
+  afterNextRender(() => {
+    this.loadRecommendations();
+  });
+}
+
+  loadRecommendations(): void {
+    const token = sessionStorage.getItem('etkinlix_token');
+
+    // Giriş yapılmamışsa öneri isteği gönderme
+    if (!token) {
+      this.recommendedEvents.set([]);
+      return;
+    }
+
+    this.recommendationsLoading.set(true);
+    this.recommendationsError.set('');
+
+    this.eventService.getRecommendations().subscribe({
+      next: response => {
+        this.recommendedEvents.set(
+          this.eventService.mapRecommendations(response.data ?? [])
+        );
+
+        this.recommendationsLoading.set(false);
+      },
+      error: err => {
+        console.error('Öneriler yüklenemedi:', err);
+
+        this.recommendationsError.set(
+          err.error?.message ?? 'Öneriler yüklenemedi.'
+        );
+
+        this.recommendationsLoading.set(false);
+      }
+    });
+  }
+
 
   // Etkinlikler backend'den geldikçe otomatik güncellenir.
   readonly events = computed(() => this.eventService.getAll());

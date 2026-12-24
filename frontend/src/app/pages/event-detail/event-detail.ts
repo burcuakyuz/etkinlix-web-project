@@ -32,10 +32,12 @@ import {
 import { RegistrationService } from '../../services/registration';
 import { Auth } from '../../services/auth';
 
+
 import {
   EventReview,
   ReviewService
 } from '../../services/review';
+
 import { HttpClient } from '@angular/common/http';
 
 registerLocaleData(localeTr);
@@ -59,10 +61,14 @@ export class EventDetail {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly auth = inject(Auth);
+  readonly auth = inject(Auth);
   private readonly eventService = inject(EventDataService);
   private readonly registrationService = inject(RegistrationService);
   private readonly reviewService = inject(ReviewService);
+
+readonly myReviewedEventIds = signal<number[]>([]);
+readonly myReviewsLoading = signal(true);
+
   private readonly platformId = inject(PLATFORM_ID);
 
   // ETKİNLİK BİLGİLERİ
@@ -403,6 +409,39 @@ private loadWeather(eventId: number): void {
   readonly eventReviewsLoading = signal(false);
   readonly eventReviewsError = signal('');
 
+loadMyReviews(): void {
+  if (!isPlatformBrowser(this.platformId)) {
+    return;
+  }
+
+  const token = sessionStorage.getItem('etkinlix_token');
+
+  if (!token) {
+    this.myReviewsLoading.set(false);
+    this.myReviewedEventIds.set([]);
+    return;
+  }
+
+  this.myReviewsLoading.set(true);
+
+  this.reviewService.getMyReviews().subscribe({
+    next: response => {
+      this.myReviewedEventIds.set(
+        (response.data ?? []).map(review => review.event_id)
+      );
+      this.myReviewsLoading.set(false);
+    },
+    error: err => {
+      console.error('Kullanıcı değerlendirmeleri alınamadı:', err);
+      this.myReviewsLoading.set(false);
+    }
+  });
+}
+
+hasReviewed(eventId: number): boolean {
+  return this.myReviewedEventIds().includes(eventId);
+}
+
   loadEventReviews(eventId: number): void {
     this.eventReviewsLoading.set(true);
     this.eventReviewsError.set('');
@@ -511,6 +550,11 @@ private loadWeather(eventId: number): void {
 
           this.reviewError.set(false);
 
+this.myReviewedEventIds.update(ids =>
+  ids.includes(currentEvent.event_id)
+    ? ids
+    : [...ids, currentEvent.event_id]
+);
           this.loadEventReviews(currentEvent.event_id);
         } else {
           this.reviewError.set(true);
@@ -558,13 +602,17 @@ private loadWeather(eventId: number): void {
         return;
       }
 
-      if (user && Number.isInteger(id) && id > 0) {
-        this.loadMyRegistration(id);
-      } else {
-        this.myRegistration.set(null);
-        this.registrationLoading.set(false);
-        this.registrationError.set(false);
-      }
+if (user && Number.isInteger(id) && id > 0) {
+  this.loadMyRegistration(id);
+  this.loadMyReviews();
+} else {
+  this.registrationLoading.set(false);
+  this.registrationError.set(false);
+
+  this.myReviewedEventIds.set([]);
+  this.myReviewsLoading.set(false);
+}
+
     });
 
 effect(() => {
