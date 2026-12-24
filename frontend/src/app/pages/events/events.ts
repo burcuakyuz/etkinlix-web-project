@@ -14,8 +14,7 @@ import {
 
 import localeTr from '@angular/common/locales/tr';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-
+import { RouterLink, ActivatedRoute } from '@angular/router';
 
 import {
   EventDataService,
@@ -40,17 +39,26 @@ export class Events {
 
   private readonly eventService = inject(EventDataService);
 
+private readonly route = inject(ActivatedRoute);
+
   // Kullanıcıya özel önerilen etkinlikler
   readonly recommendedEvents = signal<EventCard[]>([]);
 
   readonly recommendationsLoading = signal(false);
   readonly recommendationsError = signal('');
 
-  constructor() {
-    afterNextRender(() => {
-      this.loadRecommendations();
-    });
-  }
+ 
+constructor() {
+  // Ana sayfadan gelen şehir ve kategori filtrelerini uygula.
+  this.route.queryParamMap.subscribe(params => {
+    this.selectedCity.set(params.get('city') ?? '');
+    this.selectedCategory.set(params.get('category') ?? '');
+  });
+
+  afterNextRender(() => {
+    this.loadRecommendations();
+  });
+}
 
   loadRecommendations(): void {
     const token = sessionStorage.getItem('etkinlix_token');
