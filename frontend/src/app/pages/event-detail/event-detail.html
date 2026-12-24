@@ -325,197 +325,144 @@
 
       <!-- SAĞ SÜTUN: BİLET SEÇİMİ VE HAVA DURUMU -->
       <aside class="sidebar">
+        @if (!isFinished(event)) {
+          <section class="booking-card">
+            <span class="section-label">BİLET VE KATILIM</span>
 
-  @if (!isFinished(event)) {
-    <section class="booking-card">
-
-          <span class="section-label">
-            BİLET SEÇİMİ
-          </span>
-
-          <h2>Etkinliğe Katıl</h2>
-
-          <p class="booking-description">
-            Sana uygun bilet türünü seçerek
-            etkinlik detaylarını inceleyebilirsin.
-          </p>
-
-          <div class="ticket-list">
-
-            @for (
-              ticket of event.tickets;
-              track ticket.ticket_id
-            ) {
-
-              <button
-                type="button"
-                class="ticket-option"
-                [class.selected]="selectedTicketId() === ticket.ticket_id"
-                [disabled]="ticket.remaining === 0"
-                [attr.aria-pressed]="selectedTicketId() === ticket.ticket_id"
-                (click)="selectTicket(ticket.ticket_id)"
+            @if (registrationLoading()) {
+              <h2>Katılım Bilgileri</h2>
+              <p class="selection-hint">Katılım durumun kontrol ediliyor...</p>
+            } @else if (myRegistration()?.status === 'CONFIRMED') {
+              <h2>Katılımın Onaylandı</h2>
+              <div class="participation-success">
+                <strong>✓ Katılımın Onaylandı!</strong>
+                <p>
+                  Bu etkinliğe katılımın onaylanmış.
+                  Bilet bilgilerini profilinden inceleyebilirsin.
+                </p>
+              </div>
+              <a
+                routerLink="/profile"
+                [queryParams]="{ section: 'events' }"
+                class="join-btn participation-link"
               >
-                <div class="ticket-main">
-                  <strong>{{ ticket.type }}</strong>
-                  <span>
-                    {{ ticket.remaining }} yer kaldı
-                  </span>
+                Biletlerimi Görüntüle
+              </a>
+            } @else if (myRegistration()?.status === 'PENDING') {
+              <h2>Ödemen Bekleniyor</h2>
+              <div class="participation-pending">
+                <strong>Ödemen Bekleniyor</strong>
+                <p>
+                  Bu etkinlik için katılım kaydın mevcut.
+                  Ödemeni tamamlayarak katılımını onaylayabilirsin.
+                </p>
+              </div>
+              <a
+                class="join-btn participation-link"
+                [routerLink]="[
+                  '/payment',
+                  event.event_id,
+                  myRegistration()!.registration_id
+                ]"
+              >
+                Ödemeye Devam Et
+              </a>
+            } @else {
+              <h2>Etkinliğe Katıl</h2>
+
+              @if (event.tickets.length === 0) {
+                <p class="booking-description">
+                  Bu etkinlik için henüz bilet tanımlanmadı.
+                </p>
+              } @else {
+                <p class="booking-description">
+                  Sana uygun bilet türünü seçerek katılım kaydı oluşturabilirsin.
+                </p>
+
+                <div class="ticket-list">
+                  @for (ticket of event.tickets; track ticket.ticket_id) {
+                    <button
+                      type="button"
+                      class="ticket-option"
+                      [class.selected]="selectedTicketId() === ticket.ticket_id"
+                      [disabled]="ticket.remaining === 0"
+                      [attr.aria-pressed]="selectedTicketId() === ticket.ticket_id"
+                      (click)="selectTicket(ticket.ticket_id)"
+                    >
+                      <div class="ticket-main">
+                        <strong>{{ ticket.type }}</strong>
+                        <span>{{ ticket.remaining }} yer kaldı</span>
+                      </div>
+                      <strong class="ticket-price">{{ ticket.price }} TL</strong>
+                    </button>
+                  }
                 </div>
 
-                <strong class="ticket-price">
-                  {{ ticket.price }} TL
-                </strong>
-              </button>
+                @if (selectedTicket(); as ticket) {
+                  <div class="selection-summary">
+                    <span>Seçilen bilet</span>
+                    <strong>{{ ticket.type }}</strong>
 
+                    <div class="ticket-quantity-row">
+                      <span>Bilet adedi</span>
+                      <div class="ticket-quantity-controls">
+                        <button
+                          type="button"
+                          class="quantity-button"
+                          [disabled]="ticketQuantity() <= 1"
+                          (click)="decreaseTicketQuantity()"
+                          aria-label="Bilet adedini azalt"
+                        >−</button>
+                        <strong class="quantity-value">{{ ticketQuantity() }}</strong>
+                        <button
+                          type="button"
+                          class="quantity-button"
+                          [disabled]="ticketQuantity() >= 10 || ticketQuantity() >= ticket.remaining"
+                          (click)="increaseTicketQuantity()"
+                          aria-label="Bilet adedini artır"
+                        >+</button>
+                      </div>
+                    </div>
+
+                    <div class="summary-price">
+                      <span>Toplam ({{ ticketQuantity() }} bilet)</span>
+                      <strong>{{ totalTicketPrice() | number:'1.2-2':'tr' }} TL</strong>
+                    </div>
+                  </div>
+                }
+
+                <button
+                  class="join-btn"
+                  type="button"
+                  [disabled]="joining() || !selectedTicket()"
+                  (click)="joinEvent()"
+                >
+                  @if (joining()) {
+                    İşlem Yapılıyor...
+                  } @else {
+                    Katılım Kaydı Oluştur
+                  }
+                </button>
+
+                <p class="booking-note">
+                  Katılım kaydı oluşturmak ödeme veya kesin bilet onayı anlamına gelmez.
+                </p>
+              }
             }
 
-          </div>
-
-          
-@if (selectedTicket(); as ticket) {
-
-  <div class="selection-summary">
-
-    <span>Seçilen bilet</span>
-    <strong>{{ ticket.type }}</strong>
-
-    @if (
-      myRegistration()?.status !== 'CONFIRMED' &&
-      myRegistration()?.status !== 'PENDING'
-    ) {
-      <div class="ticket-quantity-row">
-        <span>Bilet adedi</span>
-
-        <div class="ticket-quantity-controls">
-          <button
-            type="button"
-            class="quantity-button"
-            [disabled]="ticketQuantity() <= 1"
-            (click)="decreaseTicketQuantity()"
-            aria-label="Bilet adedini azalt"
-          >
-            −
-          </button>
-
-          <strong class="quantity-value">
-            {{ ticketQuantity() }}
-          </strong>
-
-          <button
-            type="button"
-            class="quantity-button"
-            [disabled]="ticketQuantity() >= 10 || ticketQuantity() >= ticket.remaining"
-            (click)="increaseTicketQuantity()"
-            aria-label="Bilet adedini artır"
-          >
-            +
-          </button>
-        </div>
-      </div>
-
-      <div class="summary-price">
-        <span>Toplam ({{ ticketQuantity() }} bilet)</span>
-        <strong>
-          {{ totalTicketPrice() | number:'1.2-2':'tr' }} TL
-        </strong>
-      </div>
-    }
-
-  </div>
-
-} @else {
-            <p class="selection-hint">
-              Devam etmek için bir bilet türü seç.
-            </p>
-
-          }
-
-
-@if (registrationLoading()) {
-
-  <p class="selection-hint">
-    Katılım durumun kontrol ediliyor...
-  </p>
-
-} @else if (myRegistration()?.status === 'CONFIRMED') {
-
-  <div class="participation-success">
-    <strong>✓ Katılımın Onaylandı!</strong>
-    <p>
-      Bu etkinliğe katılımın onaylanmış.
-      Bilet bilgilerini profilinden inceleyebilirsin.
-    </p>
-  </div>
-
-  
-<a
-  routerLink="/profile"
-  [queryParams]="{ section: 'events' }"
-  class="join-btn participation-link"
->
-    Etkinliklerime Git
-  </a>
-
-} @else if (myRegistration()?.status === 'PENDING') {
-
-  <div class="participation-pending">
-    <strong>Ödemen Bekleniyor</strong>
-    <p>
-      Bu etkinlik için katılım kaydın mevcut.
-      Ödemeni tamamlayarak katılımını onaylayabilirsin.
-    </p>
-  </div>
-
-  <a
-    class="join-btn participation-link"
-    [routerLink]="[
-      '/payment',
-      event.event_id,
-      myRegistration()!.registration_id
-    ]"
-  >
-    Ödemeye Devam Et
-  </a>
-
-} @else {
-
-  <button
-    class="join-btn"
-    type="button"
-    [disabled]="joining() || !selectedTicket()"
-    (click)="joinEvent()"
-  >
-    @if (joining()) {
-      İşlem Yapılıyor...
-    } @else {
-      Katılım Kaydı Oluştur
-    }
-  </button>
-
-}
-
-          @if (joinMessage()) {
-            <div
-              class="join-feedback"
-              [class.error]="joinError()"
-              role="status"
-            >
-              {{ joinMessage() }}
-            </div>
-          }
-
-          <p class="booking-note">
-            Katılım kaydı oluşturmak ödeme veya kesin
-            bilet onayı anlamına gelmez.
-          </p>
-
-
-        </section>
-
+            @if (joinMessage()) {
+              <div
+                class="join-feedback"
+                [class.error]="joinError()"
+                role="status"
+              >
+                {{ joinMessage() }}
+              </div>
+            }
+          </section>
         }
 
-       
-<!-- HAVA DURUMU -->
+        <!-- HAVA DURUMU -->
 
 @if (weatherLoading()) {
   <section class="weather-card">
