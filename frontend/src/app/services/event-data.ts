@@ -132,6 +132,10 @@ export class EventDataService {
       .toLocaleLowerCase('tr-TR')
       .trim();
 
+if (name.includes('sergi')) {
+  return '/images/events/exhibition.jpg';
+}
+
     if (
       name.includes('teknoloji') ||
       name.includes('yazılım')
@@ -149,6 +153,15 @@ export class EventDataService {
     ) {
       return '/images/events/workshop.jpg';
     }
+
+if (
+  name.includes('sağlık') ||
+  name.includes('yaşam') ||
+  name.includes('wellness')
+) {
+  return '/images/events/wellness.jpg';
+}
+
 
     if (
       name.includes('sanat') ||

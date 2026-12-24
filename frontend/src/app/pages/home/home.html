@@ -156,58 +156,62 @@
 </div>
 
 <div class="categories-grid">
-  @for (category of categories(); track category.category_id; let i = $index) {
-        
-<a
-  routerLink="/events"
-  [queryParams]="{ category: category.name }"
-  class="category-card"
->
-  <span class="category-number">
-    {{ (i + 1).toString().padStart(2, '0') }}
-  </span>
+  @for (
+    category of categories().slice(0, 6);
+    track category.category_id;
+    let i = $index
+  ) {
+    <a
+      routerLink="/events"
+      [queryParams]="{ category: category.name }"
+      class="category-card"
+    >
+      <span class="category-number">
+        {{ (i + 1).toString().padStart(2, '0') }}
+      </span>
 
-  <div class="category-icon">
-    {{ getCategoryIcon(category.name) }}
-  </div>
+      <div class="category-icon">
+        {{ getCategoryIcon(category.name) }}
+      </div>
 
-  <h3>{{ category.name }}</h3>
+      <h3>{{ category.name }}</h3>
 
-  <p class="category-description">
-    @switch (category.name) {
-      @case ('Teknoloji') {
-        Yazılım, yapay zekâ ve dijital dünyayı keşfet.
-      }
-      @case ('Konser') {
-        Canlı müzik ve unutulmaz performanslar.
-      }
-      @case ('Eğitim') {
-        Seminerler, konferanslar ve gelişim programları.
-      }
-      @case ('Spor') {
-        Hareketli, enerjik ve aktif etkinlikler.
-      }
-      @case ('Kültür ve Sanat') {
-  Sergi, tiyatro ve yaratıcı sanat etkinlikleri.
-}
-@case ('Sağlık ve Yaşam') {
-  Sağlıklı yaşam ve kişisel gelişim deneyimleri.
-}
-@case ('Sosyal Etkinlikler') {
-  Yeni insanlarla tanışabileceğin buluşmalar.
-}
-      @default {
-        İlgi alanına uygun etkinlikleri keşfet.
-      }
-    }
-  </p>
+      <p class="category-description">
+        @switch (category.name) {
+          @case ('Teknoloji') {
+            Yazılım, yapay zekâ ve dijital dünyayı keşfet.
+          }
+          @case ('Konser') {
+            Canlı müzik ve unutulmaz performanslar.
+          }
+          @case ('Eğitim') {
+            Seminerler, konferanslar ve gelişim programları.
+          }
+          @case ('Spor') {
+            Hareketli, enerjik ve aktif etkinlikler.
+          }
+          @case ('Kültür ve Sanat') {
+            Sergi, tiyatro ve yaratıcı sanat etkinlikleri.
+          }
+          @case ('Sağlık ve Yaşam') {
+            Sağlıklı yaşam ve kişisel gelişim deneyimleri.
+          }
+          @case ('Sosyal Etkinlikler') {
+            Yeni insanlarla tanışabileceğin buluşmalar.
+          }
+          @default {
+            İlgi alanına uygun etkinlikleri keşfet.
+          }
+        }
+      </p>
+
       <span class="category-link">
         Etkinlikleri gör →
       </span>
     </a>
   }
+</div>
 
-    </div>
   </div>
 </section>
 

@@ -1832,3 +1832,255 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Profil - üst istatistik kartlarını kompaktlaştırma */
+
+.profile-content .stats-grid,
+.profile-content .profile-stats {
+  gap: 14px;
+  margin-top: 18px;
+  margin-bottom: 24px;
+}
+
+.profile-content .stat-card,
+.profile-content .profile-stat-card {
+  min-height: auto;
+  padding: 18px 20px;
+}
+
+.profile-content .stat-icon,
+.profile-content .profile-stat-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.profile-content .stat-card strong,
+.profile-content .profile-stat-card strong {
+  font-size: 26px;
+}
+
+@media (max-width: 700px) {
+  .profile-content .stats-grid,
+  .profile-content .profile-stats {
+    gap: 10px;
+  }
+
+  .profile-content .stat-card,
+  .profile-content .profile-stat-card {
+    padding: 14px 16px;
+  }
+}
+
+/* ETKİNLİKLERİM - RENKLİ VE KOMPAKT TASARIM */
+
+.event-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 24px;
+}
+
+.event-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 90px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 40, 60, 0.06);
+}
+
+/* Toplam katılım - pastel pembe */
+.event-stat-card:nth-child(1) {
+  background: #fff0f2;
+  border-color: #f9dce2;
+}
+
+/* Yaklaşan etkinlikler - pastel lila */
+.event-stat-card:nth-child(2) {
+  background: #f0eeff;
+  border-color: #e0dcfa;
+}
+
+/* Tamamlanan etkinlikler - pastel mint */
+.event-stat-card:nth-child(3) {
+  background: #eaf8f2;
+  border-color: #d3ede1;
+}
+
+.event-stat-card .stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 23px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.event-stat-card .stat-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.event-stat-card .stat-details strong {
+  font-size: 27px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #252638;
+}
+
+.event-stat-card .stat-details span {
+  font-size: 12px;
+  color: #777487;
+}
+
+/* Başlık ve filtre alanındaki boşlukları azalt */
+.event-stats + .my-events-toolbar {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .event-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .event-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .event-stat-card {
+    min-height: 76px;
+    padding: 13px 16px;
+  }
+
+  .event-stat-card .stat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .event-stat-card .stat-details strong {
+    font-size: 24px;
+  }
+}
+
+/* PROFİL - MİNİMALİST SAYFA DÜZENİ */
+
+@media (min-width: 951px) {
+
+  /* Sol menü ile içerik arasındaki oran */
+  .account-layout:not(.sidebar-collapsed) {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+
+  /* Menü kapatıldığında mevcut dar görünüm */
+  .account-layout.sidebar-collapsed {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  /* Sağ taraftaki içerik alanı */
+  .account-content {
+    padding: 38px 36px;
+    min-width: 0;
+  }
+
+  /* İçerik genişliğini sınırlama */
+  .account-content > * {
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+}
+
+/* İSTATİSTİK KARTLARI */
+
+.event-stats {
+  gap: 12px;
+  margin-top: 18px;
+  margin-bottom: 22px;
+}
+
+.event-stat-card {
+  min-height: 80px;
+  padding: 14px 17px;
+  border-radius: 13px;
+  gap: 12px;
+}
+
+.event-stat-card .stat-icon {
+  width: 42px;
+  height: 42px;
+  font-size: 21px;
+  border-radius: 10px;
+}
+
+.event-stat-card .stat-details strong {
+  font-size: 25px;
+}
+
+.event-stat-card .stat-details span {
+  font-size: 12px;
+}
+
+/* BAŞLIK */
+
+.content-header h1 {
+  font-size: 29px;
+  margin-bottom: 8px;
+}
+
+.content-header p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* KATILIM KAYITLARI */
+
+.registration-list {
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.registration-card {
+  padding: 20px;
+  border-radius: 14px;
+}
+
+.registration-card-details {
+  gap: 16px 20px;
+  margin: 18px 0;
+}
+
+/* MOBİL */
+
+@media (max-width: 650px) {
+  .account-content {
+    padding: 22px 16px;
+  }
+
+  .content-header h1 {
+    font-size: 25px;
+  }
+
+  .registration-card {
+    padding: 16px;
+  }
+
+  .registration-card.registration-card-cancelled {
+    padding: 14px;
+  }
+}

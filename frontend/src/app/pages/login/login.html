@@ -1,60 +1,145 @@
 
 <section class="login-page">
-  <div class="login-card">
-    <div class="login-header">
-      <h1>Tekrar Hoş Geldin!</h1>
-      <p>Etkinlix hesabına giriş yaparak etkinlikleri keşfet.</p>
+  <div class="auth-layout">
+
+    <!-- SOL TANITIM ALANI -->
+    <div class="auth-showcase">
+      <span class="showcase-eyebrow">
+        YENİ DENEYİMLER SENİ BEKLİYOR
+      </span>
+
+      <h1>
+        Şehrindeki etkinliklere
+        <br class="desktop-break" />
+        kolayca katıl.
+      </h1>
+
+      <p class="showcase-description">
+        İlgi alanına uygun etkinlikleri keşfet,
+        ayrıntıları incele ve katılım kaydını
+        birkaç adımda oluştur.
+      </p>
+
+      <div class="showcase-features">
+
+        <div class="showcase-feature">
+          <span class="feature-icon">🔎</span>
+          <div>
+            <strong>Etkinlikleri keşfet</strong>
+            <small>Kategori, şehir ve tarihe göre incele.</small>
+          </div>
+        </div>
+
+        <div class="showcase-feature">
+          <span class="feature-icon">🎟️</span>
+          <div>
+            <strong>Kolayca kayıt ol</strong>
+            <small>Sana uygun bileti seçerek yerini ayır.</small>
+          </div>
+        </div>
+
+        <div class="showcase-feature">
+          <span class="feature-icon">🗓️</span>
+          <div>
+            <strong>Kayıtlarını yönet</strong>
+            <small>Katıldığın etkinlikleri tek yerde görüntüle.</small>
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <form #loginForm="ngForm" (ngSubmit)="onSubmit()">
-      <div class="form-group">
-        <label for="email">E-posta</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="ornek@mail.com"
-          [(ngModel)]="email"
-          email
-          required
-        />
+    <!-- SAĞ GİRİŞ FORMU -->
+    <div class="auth-form-panel">
+      <div class="login-card">
+
+        <div class="login-header">
+          <span class="form-eyebrow">
+            TEKRAR HOŞ GELDİN
+          </span>
+
+          <h2>Giriş Yap</h2>
+
+          <p>
+            Etkinliklerini görüntülemek ve hesabını
+            yönetmek için giriş yap.
+          </p>
+        </div>
+
+        <form
+          #loginForm="ngForm"
+          (ngSubmit)="onSubmit()"
+        >
+
+          <div class="form-group">
+            <label for="email">E-posta</label>
+
+            <div class="input-wrap">
+              <span class="input-icon">✉</span>
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="ornek@mail.com"
+                [(ngModel)]="email"
+                email
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Şifre</label>
+
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Şifrenizi girin"
+                [(ngModel)]="password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="loginForm.invalid || isLoading()"
+          >
+            {{ isLoading() ? 'Giriş yapılıyor...' : 'Giriş Yap' }}
+            <span aria-hidden="true">→</span>
+          </button>
+
+        </form>
+
+        @if (message()) {
+          <p
+            class="form-message"
+            [class.error]="isError()"
+            role="status"
+          >
+            {{ message() }}
+          </p>
+        }
+
+        <div class="auth-divider">
+          <span>veya</span>
+        </div>
+
+        <p class="register-text">
+          Henüz hesabın yok mu?
+          <a routerLink="/register">Ücretsiz kayıt ol</a>
+        </p>
+
       </div>
+    </div>
 
-      <div class="form-group">
-        <label for="password">Şifre</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          placeholder="Şifrenizi girin"
-          [(ngModel)]="password"
-          required
-        />
-      </div>
-
-      <button
-        type="submit"
-        class="submit-btn"
-     [disabled]="loginForm.invalid || isLoading()"
-      >
-       {{ isLoading() ? 'Giriş yapılıyor...' : 'Giriş Yap' }}
-      </button>
-    </form>
-
-    
-@if (message()) {
-  <p
-    class="form-message"
-    [class.error]="isError()"
-    role="status"
-  >
-    {{ message() }}
-  </p>
-}
-
-    <p class="register-text">
-      Henüz hesabın yok mu?
-      <a routerLink="/register">Kayıt Ol</a>
-    </p>
   </div>
 </section>
