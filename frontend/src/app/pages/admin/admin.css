@@ -745,3 +745,49 @@ button:disabled {
     flex-wrap: wrap;
   }
 }
+
+/* ETKİNLİK İPTAL ONAY PENCERESİ */
+
+.admin-cancel-modal {
+  width: min(440px, calc(100vw - 32px));
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.admin-cancel-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.admin-cancel-modal h2 {
+  margin-bottom: 14px;
+}
+
+.admin-cancel-modal p {
+  line-height: 1.6;
+}
+
+.admin-cancel-warning {
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+.admin-cancel-error {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.admin-cancel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}

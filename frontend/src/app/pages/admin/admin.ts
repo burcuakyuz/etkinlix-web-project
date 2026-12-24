@@ -63,6 +63,9 @@ export class Admin {
 
   readonly confirm = signal<ConfirmAction | null>(null);
 
+readonly eventToCancel = signal<AdminEvent | null>(null);
+
+
   readonly selectedEventId = signal<number | null>(null);
   readonly ticketEditingId = signal<number | null>(null);
 
@@ -371,10 +374,12 @@ export class Admin {
 
   executeDelete(): void {
     const target = this.confirm();
+    
 
     if (!target || this.busy() || !this.isAdmin()) {
       return;
     }
+    
 
     this.busy.set(true);
 
@@ -409,7 +414,54 @@ export class Admin {
         );
       }
     });
+    
   }
+  
+
+askCancelEvent(event: AdminEvent): void {
+  if (!this.isAdmin() || this.busy() || event.status !== 'ACTIVE') {
+    return;
+  }
+
+  this.notice();
+  this.eventToCancel.set(event);
+}
+
+closeCancelEvent(): void {
+  if (this.busy()) return;
+
+  this.eventToCancel.set(null);
+}
+
+confirmCancelEvent(): void {
+  const event = this.eventToCancel();
+
+  if (!event || this.busy() || !this.isAdmin()) {
+    return;
+  }
+
+  this.busy.set(true);
+  this.notice();
+
+  this.api.cancelEvent(event.event_id).subscribe({
+    next: response => {
+      this.finish(
+        `Etkinlik iptal edildi. ` +
+        `${response.data.cancelled_registrations} katılım kaydı iptal edildi, ` +
+        `${response.data.refunded_payments} test ödemesi iade edildi.`
+      );
+
+      this.eventToCancel.set(null);
+      this.loadEvents();
+    },
+    error: err => {
+      this.busy.set(false);
+      this.error.set(
+        this.message(err, 'Etkinlik iptal edilemedi.')
+      );
+    }
+  });
+}
 
   // Yeni kategori ekle
   createCategory(): void {

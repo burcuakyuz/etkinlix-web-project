@@ -10,6 +10,19 @@ export interface ApiResponse<T> {
   data: T;
 }
 
+export interface CancelEventResponse {
+  success: boolean;
+  message?: string;
+  data: {
+    event_id: number;
+    status: 'CANCELLED';
+    cancelled_registrations: number;
+    refunded_payments: number;
+    already_cancelled: boolean;
+  };
+}
+
+
 export interface AdminTicket {
   ticket_id: number;
   event_id?: number;
@@ -168,6 +181,19 @@ export class AdminService {
   ): Observable<DeleteResponse> {
     return this.http.delete<DeleteResponse>(
       `${this.apiUrl}/events/${eventId}`,
+      {
+        headers: this.authHeaders()
+      }
+    );
+  }
+
+  // Admin tarafından etkinliği iptal etme
+  cancelEvent(
+    eventId: number
+  ): Observable<CancelEventResponse> {
+    return this.http.patch<CancelEventResponse>(
+      `${this.apiUrl}/events/${eventId}/cancel`,
+      {},
       {
         headers: this.authHeaders()
       }

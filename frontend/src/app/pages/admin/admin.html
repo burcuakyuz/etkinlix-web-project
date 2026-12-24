@@ -360,28 +360,46 @@
                       Biletler
                     </button>
 
-                    <button
-                      type="button"
-                      class="btn-danger-outline"
-                      (click)="askDeleteEvent(event)"
-                    >
-                      Sil
-                    </button>
-                  </div>
 
+
+
+<!-- ETKİNLİĞİ İPTAL ET -->
+@if (event.status === 'ACTIVE') {
+  <button
+    type="button"
+    class="btn-danger-outline"
+    [disabled]="busy()"
+    (click)="askCancelEvent(event)"
+  >
+    Etkinliği İptal Et
+  </button>
+}
+
+
+<!-- ETKİNLİĞİ SİL -->
+<button
+  type="button"
+  class="btn-danger-outline"
+  (click)="askDeleteEvent(event)"
+>
+  Sil
+</button>
+
+                  </div>
                 </div>
               }
 
             </div>
           }
+
         </div>
       </section>
-
     }
 
     @if (section() === 'categories') {
 
       <section class="admin-section">
+
 
         <div class="section-heading">
           <div>
@@ -873,6 +891,58 @@
           (click)="executeDelete()"
         >
           {{ busy() ? 'Siliniyor...' : 'Evet, Sil' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+@if (eventToCancel(); as event) {
+  <div class="modal-backdrop">
+    <div class="admin-cancel-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cancel-event-title">
+
+      <div class="admin-cancel-icon">⚠️</div>
+
+      <h2 id="cancel-event-title">
+        Etkinliği İptal Et
+      </h2>
+
+      <p>
+        <strong>{{ event.title }}</strong>
+        adlı etkinliği iptal etmek istediğine emin misin?
+      </p>
+
+      <p class="admin-cancel-warning">
+        Bu işlem etkinliğin tüm aktif katılım kayıtlarını
+        iptal eder. Ödemesi tamamlanan katılımcıların
+        uygun test ödemeleri iade edilir.
+      </p>
+
+      @if (error()) {
+        <p class="admin-cancel-error">{{ error() }}</p>
+      }
+
+      <div class="admin-cancel-actions">
+        <button
+          type="button"
+          class="btn-outline"
+          [disabled]="busy()"
+          (click)="closeCancelEvent()"
+        >
+          Vazgeç
+        </button>
+
+        <button
+          type="button"
+          class="btn-danger-outline"
+          [disabled]="busy()"
+          (click)="confirmCancelEvent()"
+        >
+          {{ busy() ? 'İptal Ediliyor...' : 'Evet, Etkinliği İptal Et' }}
         </button>
       </div>
 
