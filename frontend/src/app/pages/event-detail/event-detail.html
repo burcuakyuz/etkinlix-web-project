@@ -39,6 +39,16 @@
             </div>
           </div>
 
+@if (event.start_time) {
+  <div class="info-item">
+    <span class="info-icon">🕒</span>
+    <div>
+      <small>Başlangıç Saati</small>
+      <strong>{{ event.start_time.slice(0, 5) }}</strong>
+    </div>
+  </div>
+}
+
           <div class="info-item">
             <span class="info-icon">📍</span>
             <div>
@@ -59,8 +69,16 @@
           <div class="info-item">
             <span class="info-icon">🎟️</span>
             <div>
-              <small>Başlangıç Fiyatı</small>
-              <strong>{{ event.price }} TL</strong>
+             
+<small>Başlangıç Fiyatı</small>
+
+<strong>
+  @if (event.tickets.length === 0) {
+    Henüz bilet tanımlanmadı
+  } @else {
+    {{ event.price }} TL
+  }
+</strong>
             </div>
           </div>
 

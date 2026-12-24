@@ -26,8 +26,10 @@ export interface EventCard {
   price: number;
   image: string;
   tickets: TicketOption[];
+  start_time: string | null;
   end_time: string | null;
   status: string;
+
 
 }
 
@@ -37,6 +39,7 @@ interface BackendEvent {
   title: string;
   description: string;
   event_date: string;
+  start_time?: string | null;
   end_time?: string | null;
   status?: string;
   date?: string;
@@ -136,9 +139,10 @@ constructor() {
       event_id: event.event_id,
       title: event.title,
       description: event.description,
-      date: event.date || event.event_date,
-      end_time: event.end_time ?? null,
-      status: event.status ?? 'ACTIVE',
+  date: event.date || event.event_date,
+  start_time: event.start_time ?? null,
+  end_time: event.end_time ?? null,
+  status: event.status ?? 'ACTIVE',
       city: event.city || '',
       location: event.location || '',
       category: event.category || '',
