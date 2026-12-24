@@ -1,7 +1,7 @@
 
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Auth, RegisterData } from '../../services/auth';
 
 @Component({
@@ -13,6 +13,7 @@ import { Auth, RegisterData } from '../../services/auth';
 export class Register {
   private auth = inject(Auth);
 
+private readonly router = inject(Router);
   userData: RegisterData = {
     name: '',
     surname: '',
@@ -33,13 +34,17 @@ export class Register {
     this.isLoading.set(true);
 
     this.auth.register(this.userData).subscribe({
-      next: () => {
-        this.message.set('Kayıt başarılı! Artık giriş yapabilirsiniz.');
-        this.isError.set(false);
-        this.isLoading.set(false);
+      
+next: () => {
+  this.isError.set(false);
+  this.isLoading.set(false);
 
-        this.userData.password = '';
-      },
+  this.userData.password = '';
+
+  this.router.navigate(['/login'], {
+    queryParams: { registered: 'true' }
+  });
+},
       error: (error) => {
         this.isError.set(true);
         this.isLoading.set(false);
