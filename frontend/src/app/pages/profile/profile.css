@@ -1763,3 +1763,72 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* İptal edilen katılım kartları - kompakt tasarım */
+
+.registration-card.registration-card-cancelled {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #fffafa;
+  border: 1px solid #f0dfe2;
+}
+
+.registration-card-cancelled .registration-card-top {
+  align-items: center;
+  gap: 10px;
+}
+
+.registration-card-cancelled .registration-card-top h3 {
+  margin-top: 5px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.registration-card-cancelled .registration-status {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.registration-card-cancelled .registration-card-details {
+  gap: 12px 18px;
+  margin: 14px 0;
+}
+
+.registration-card-cancelled .registration-card-details > div {
+  gap: 4px;
+}
+
+.registration-card-cancelled .registration-card-details span {
+  font-size: 12px;
+}
+
+.registration-card-cancelled .registration-card-details strong {
+  font-size: 13px;
+}
+
+.registration-card-cancelled .registration-refund-info {
+  margin-top: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.registration-card-cancelled .registration-card-footer {
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .registration-card.registration-card-cancelled {
+    padding: 14px;
+  }
+
+  .registration-card-cancelled .registration-card-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .registration-card-cancelled .registration-card-details {
+    grid-template-columns: 1fr;
+  }
+}
