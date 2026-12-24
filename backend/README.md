@@ -124,6 +124,41 @@ Mekân bilgilerinde hava durumu entegrasyonu için enlem ve boylam değerleri ku
 | DELETE | `/events/:eventId` | Etkinliği silme | ADMIN |
 
 Etkinlik iptali sırasında ilgili katılım kayıtları ve ödeme durumları güncellenir. İptal ve silme işlemleri birbirinden farklıdır.
+#### İlk bilet ile etkinlik oluşturma
+
+`POST /events` endpoint'inde kategori, mekân, kapasite ve ilk bilet bilgileri zorunludur.
+
+Örnek JSON isteği:
+
+```json
+{
+  "title": "Konser Etkinliği",
+  "description": "Örnek etkinlik",
+  "event_date": "2027-02-15",
+  "start_time": "14:00",
+  "end_time": "17:00",
+  "organizer_id": 1,
+  "category_id": 2,
+  "location_id": 2,
+  "capacity": 100,
+  "is_outdoor": false,
+  "initial_ticket": {
+    "ticket_type": "Genel",
+    "price": 150,
+    "total_quantity": 80
+  }
+}
+```
+
+- Bilet türü boş bırakılamaz.
+- Bilet fiyatı sıfırdan büyük olmalıdır.
+- Bilet adedi pozitif tam sayı olmalıdır.
+- Bilet adedi etkinlik kapasitesini aşamaz.
+- Organizatör, kategori ve mekân kimlikleri veritabanında mevcut olmalıdır.
+
+Etkinlik ve ilk bilet tek bir Sequelize transaction içerisinde oluşturulur. Bilet oluşturma işlemi başarısız olursa etkinlik kaydı da geri alınır.
+
+Başarılı işlemlerde HTTP 201, geçersiz verilerde HTTP 400 yanıtı döndürülür. Mevcut etkinlik düzenleme ve sonradan bilet ekleme endpoint'leri çalışmaya devam eder.
 
 ### 4.5. Bilet yönetimi
 
