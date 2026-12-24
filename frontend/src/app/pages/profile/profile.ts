@@ -17,6 +17,14 @@ import {
 } from '../../services/registration';
 import { DatePipe, DecimalPipe } from '@angular/common';
 
+import {
+  AdminService,
+  AdminCategory
+} from '../../services/admin';
+
+import { UserInterestsService } from '../../services/user-interests';
+
+
 
 type ProfileSection = 'general' | 'events' | 'reviews';
 
@@ -54,11 +62,22 @@ confirmLogout(): void {
   private readonly registrationService = inject(RegistrationService);
 // Değerlendirme verilerini backend'den almak için kullandığımız servis
 private readonly reviewService = inject(ReviewService);
+private readonly interestsService = inject(UserInterestsService);
+private readonly adminService = inject(AdminService);
   readonly user = this.auth.currentUser;
 
   readonly activeSection = signal<ProfileSection>('general');
   readonly eventFilter = signal<EventFilter>('all');
   readonly reviewFilter = signal<ReviewFilter>('all');
+
+readonly interestCategories = signal<AdminCategory[]>([]);
+readonly selectedInterestIds = signal<number[]>([]);
+
+readonly interestsLoading = signal(false);
+readonly interestsSaving = signal(false);
+readonly interestsError = signal('');
+readonly interestsSuccess = signal('');
+
 
   // Kullanıcının backend'den gelen değerlendirmeleri
   readonly reviews = signal<Review[]>([]);
@@ -246,6 +265,7 @@ constructor() {
     }
 
     this.loadRegistrations();
+    this.loadInterests();
   });
 }
   loadRegistrations(): void {
@@ -448,10 +468,76 @@ confirmCancellation(): void {
     if (section === 'reviews') {
       this.loadReviews();
     }
+    
   }
 
+loadInterests(): void {
+  this.interestsLoading.set(true);
+  this.interestsError.set('');
 
-  
+  this.adminService.categories().subscribe({
+    next: response => {
+      this.interestCategories.set(response.data ?? []);
+
+      this.interestsService.getMyInterests().subscribe({
+        next: result => {
+          this.selectedInterestIds.set(
+            result.data?.category_ids ?? []
+          );
+          this.interestsLoading.set(false);
+        },
+        error: err => {
+          this.interestsError.set(
+            err.error?.message ?? 'İlgi alanların yüklenemedi.'
+          );
+          this.interestsLoading.set(false);
+        }
+      });
+    },
+    error: err => {
+      this.interestsError.set(
+        err.error?.message ?? 'Kategoriler yüklenemedi.'
+      );
+      this.interestsLoading.set(false);
+    }
+  });
+}
+
+toggleInterest(categoryId: number): void {
+  if (this.interestsSaving()) return;
+
+  this.interestsSuccess.set('');
+
+  this.selectedInterestIds.update(ids =>
+    ids.includes(categoryId)
+      ? ids.filter(id => id !== categoryId)
+      : [...ids, categoryId]
+  );
+}
+
+saveInterests(): void {
+  if (this.interestsSaving()) return;
+
+  this.interestsSaving.set(true);
+  this.interestsError.set('');
+  this.interestsSuccess.set('');
+
+  this.interestsService.saveMyInterests(
+    this.selectedInterestIds()
+  ).subscribe({
+    next: response => {
+      this.selectedInterestIds.set(response.data.category_ids);
+      this.interestsSaving.set(false);
+      this.interestsSuccess.set('İlgi alanların başarıyla kaydedildi.');
+    },
+    error: err => {
+      this.interestsSaving.set(false);
+      this.interestsError.set(
+        err.error?.message ?? 'İlgi alanların kaydedilemedi.'
+      );
+    }
+  });
+}
 logout(): void {
   this.auth.logout().subscribe({
     next: () => {

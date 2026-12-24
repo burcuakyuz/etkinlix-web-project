@@ -293,9 +293,74 @@
 
           </div>
 
+<!-- İLGİ ALANLARIM -->
+<section class="profile-interests-card">
+
+  <div class="profile-interests-header">
+    <h2>💗 İlgi Alanlarım</h2>
+    <p>
+      Sana uygun etkinlikleri önerebilmemiz için
+      ilgilendiğin kategorileri seç.
+    </p>
+  </div>
+
+  @if (interestsLoading()) {
+    <p class="interests-info">İlgi alanların yükleniyor...</p>
+  } @else {
+
+    @if (interestCategories().length === 0) {
+      <p class="interests-info">
+        Henüz seçilebilecek kategori bulunmuyor.
+      </p>
+    } @else {
+      <div class="interests-grid">
+
+        @for (category of interestCategories(); track category.category_id) {
+          <button
+            type="button"
+            class="interest-option"
+            [class.selected]="selectedInterestIds().includes(category.category_id)"
+            [disabled]="interestsSaving()"
+            [attr.aria-pressed]="selectedInterestIds().includes(category.category_id)"
+            (click)="toggleInterest(category.category_id)"
+          >
+            <span>{{ category.name }}</span>
+            <span aria-hidden="true">
+              {{ selectedInterestIds().includes(category.category_id) ? '✓' : '+' }}
+            </span>
+          </button>
         }
 
-        <!-- ETKİNLİKLERİM SAYFASI -->
+      </div>
+
+      <div class="interests-actions">
+        <button
+          type="button"
+          class="interests-save-button"
+          [disabled]="interestsSaving()"
+          (click)="saveInterests()"
+        >
+          {{ interestsSaving() ? 'Kaydediliyor...' : 'İlgi Alanlarımı Kaydet' }}
+        </button>
+      </div>
+    }
+  }
+
+  @if (interestsError()) {
+    <p class="interests-error" role="alert">
+      {{ interestsError() }}
+    </p>
+  }
+
+  @if (interestsSuccess()) {
+    <p class="interests-success" role="status">
+      ✅ {{ interestsSuccess() }}
+    </p>
+  }
+
+</section>
+
+        }
 
 @else if (activeSection() === 'events') {
 

@@ -3,7 +3,8 @@ import {
   Component,
   computed,
   inject,
-  signal
+  signal,
+  afterNextRender
 } from '@angular/core';
 
 import {
@@ -38,6 +39,51 @@ registerLocaleData(localeTr);
 export class Events {
 
   private readonly eventService = inject(EventDataService);
+
+  // Kullanıcıya özel önerilen etkinlikler
+  readonly recommendedEvents = signal<EventCard[]>([]);
+
+  readonly recommendationsLoading = signal(false);
+  readonly recommendationsError = signal('');
+
+  constructor() {
+    afterNextRender(() => {
+      this.loadRecommendations();
+    });
+  }
+
+  loadRecommendations(): void {
+    const token = sessionStorage.getItem('etkinlix_token');
+
+    // Giriş yapılmamışsa öneri isteği gönderme
+    if (!token) {
+      this.recommendedEvents.set([]);
+      return;
+    }
+
+    this.recommendationsLoading.set(true);
+    this.recommendationsError.set('');
+
+    this.eventService.getRecommendations().subscribe({
+      next: response => {
+        this.recommendedEvents.set(
+          this.eventService.mapRecommendations(response.data ?? [])
+        );
+
+        this.recommendationsLoading.set(false);
+      },
+      error: err => {
+        console.error('Öneriler yüklenemedi:', err);
+
+        this.recommendationsError.set(
+          err.error?.message ?? 'Öneriler yüklenemedi.'
+        );
+
+        this.recommendationsLoading.set(false);
+      }
+    });
+  }
+
 
   // Etkinlikler backend'den geldikçe otomatik güncellenir.
   readonly events = computed(() => this.eventService.getAll());

@@ -93,6 +93,74 @@
 
   </div>
 
+<!-- KİŞİSELLEŞTİRİLMİŞ ÖNERİLER -->
+@if (recommendationsLoading() || recommendationsError() || recommendedEvents().length > 0) {
+
+  <section class="recommendations-compact">
+
+    <div class="recommendations-compact-header">
+      <div>
+        <span class="section-label">SANA ÖZEL</span>
+        <h2>✨ Senin İçin Önerilen Etkinlikler</h2>
+        <p>İlgi alanlarına ve geçmiş deneyimlerine göre.</p>
+      </div>
+
+      <span class="recommendations-count">
+        {{ recommendedEvents().length }} öneri
+      </span>
+    </div>
+
+    @if (recommendationsLoading()) {
+      <p class="recommendations-message">
+        Önerilerin yükleniyor...
+      </p>
+    } @else if (recommendationsError()) {
+      <div class="recommendations-message">
+        <p>{{ recommendationsError() }}</p>
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="loadRecommendations()"
+        >
+          Tekrar Dene
+        </button>
+      </div>
+    } @else {
+
+      <div class="recommendations-compact-grid">
+
+        @for (event of recommendedEvents(); track event.event_id) {
+          <a
+            class="recommendation-item"
+            [routerLink]="['/event-detail', event.event_id]"
+          >
+            <img [src]="event.image" [alt]="event.title" />
+
+            <div class="recommendation-info">
+              <span class="recommendation-category">
+                {{ event.category }}
+              </span>
+
+              <h3>{{ event.title }}</h3>
+
+              <p>
+                📍 {{ event.city }} ·
+                {{ event.date | date:'dd MMM yyyy':'':'tr' }}
+              </p>
+
+              <strong>{{ event.price }} TL</strong>
+            </div>
+
+            <span class="recommendation-arrow" aria-hidden="true">→</span>
+          </a>
+        }
+
+      </div>
+    }
+
+  </section>
+}
+
   <div class="results-header">
     <h2>Keşfedilecek Etkinlikler</h2>
 

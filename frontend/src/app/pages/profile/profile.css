@@ -1648,3 +1648,118 @@
   font-weight: 600;
   margin: 12px 0;
 }
+
+/* PROFİL - İLGİ ALANLARIM */
+
+.profile-interests-card {
+  margin-top: 28px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #e9e9ee;
+  border-radius: 18px;
+}
+
+.profile-interests-header h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  color: #1f2937;
+}
+
+.profile-interests-header p {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.interests-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.interest-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 17px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #374151;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.interest-option:hover:not(:disabled) {
+  border-color: #f87171;
+}
+
+.interest-option.selected {
+  background: #fff1f2;
+  border-color: #f87171;
+  color: #e34b55;
+  font-weight: 600;
+}
+
+.interest-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.interests-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.interests-save-button {
+  padding: 13px 20px;
+  background: #f2555c;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.interests-save-button:hover:not(:disabled) {
+  background: #e3454d;
+}
+
+.interests-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.interests-info {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.interests-error {
+  margin-top: 14px;
+  color: #dc2626;
+}
+
+.interests-success {
+  margin-top: 14px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .profile-interests-card {
+    padding: 18px;
+  }
+
+  .interests-grid {
+    grid-template-columns: 1fr;
+  }
+}
