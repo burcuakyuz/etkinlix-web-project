@@ -172,7 +172,6 @@ Frontend ve backend geliştirmeleri ayrı çalışma ortamlarında yürütülmü
 ## Dokümantasyon
 
 - [Backend Kurulum ve API Dokümantasyonu](backend/README.md)
-- [Etkinlix GitBook Dokümantasyonu](https://melike-projects.gitbook.io/etkinlix-dokumantasyonu)
 - [GitHub Proje Deposu](https://github.com/burcuakyuz/etkinlix-web-project)
 
 ## Not
