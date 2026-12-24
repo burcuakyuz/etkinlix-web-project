@@ -94,8 +94,8 @@
   </div>
 
 <!-- KİŞİSELLEŞTİRİLMİŞ ÖNERİLER -->
-@if (recommendationsLoading() || recommendationsError() || recommendedEvents().length > 0) {
 
+@if (recommendationsLoading() || recommendationsError() || displayRecommendations().length > 0) {
   <section class="recommendations-compact">
 
     <div class="recommendations-compact-header">
@@ -106,7 +106,8 @@
       </div>
 
       <span class="recommendations-count">
-        {{ recommendedEvents().length }} öneri
+        
+{{ displayRecommendations().length }} öneri
       </span>
     </div>
 
@@ -129,7 +130,8 @@
 
       <div class="recommendations-compact-grid">
 
-        @for (event of recommendedEvents(); track event.event_id) {
+       
+@for (event of displayRecommendations(); track event.event_id) {
           <a
             class="recommendation-item"
             [routerLink]="['/event-detail', event.event_id]"
@@ -201,11 +203,26 @@
 
       <div class="event-content">
 
-        <span class="event-date">
-          {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
-        </span>
+    
+<div class="event-meta">
+  <span class="event-meta-item">
+    📅 {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
+  </span>
 
-        <h3>{{ event.title }}</h3>
+  <span class="event-meta-item">
+    🕒 {{ event.start_time?.slice(0, 5) || 'Belirtilmedi' }}
+    @if (event.end_time) {
+      – {{ event.end_time.slice(0, 5) }}
+    }
+  </span>
+
+  <span class="event-meta-item">
+    📍 {{ event.city }}
+  </span>
+</div>
+
+<h3>{{ event.title }}</h3>
+
 
 @if (isFinished(event)) {
   <p class="event-finished-text">

@@ -1,99 +1,193 @@
 
 <section class="register-page">
-  <div class="register-card">
-    <div class="register-header">
-      <h1>Etkinlix'e Katıl!</h1>
-      <p>Yeni bir hesap oluşturarak etkinlikleri keşfetmeye başla.</p>
+  <div class="auth-layout">
+
+    <!-- SOL TANITIM ALANI -->
+    <div class="auth-showcase">
+      <span class="showcase-eyebrow">
+        ETKİNLİKLERİ KEŞFETMEYE BAŞLA
+      </span>
+
+      <h1>
+        Yeni deneyimlere bir
+        <br class="desktop-break" />
+        adım daha yaklaş.
+      </h1>
+
+      <p class="showcase-description">
+        Ücretsiz hesabını oluştur, sana uygun
+        etkinlikleri keşfet ve katılım kayıtlarını
+        tek bir yerden yönet.
+      </p>
+
+      <div class="showcase-features">
+
+        <div class="showcase-feature">
+          <span class="feature-icon">✨</span>
+          <div>
+            <strong>Yeni etkinlikler keşfet</strong>
+            <small>İlgi alanına uygun etkinlikleri incele.</small>
+          </div>
+        </div>
+
+        <div class="showcase-feature">
+          <span class="feature-icon">🎟️</span>
+          <div>
+            <strong>Kolayca katılım sağla</strong>
+            <small>Bilet türünü seçerek yerini ayır.</small>
+          </div>
+        </div>
+
+        <div class="showcase-feature">
+          <span class="feature-icon">🗓️</span>
+          <div>
+            <strong>Kayıtlarını yönet</strong>
+            <small>Katıldığın etkinlikleri profilinden görüntüle.</small>
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
-      <div class="form-row">
-        <div class="form-group">
-          <label for="name">Ad</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            placeholder="Adınız"
-            [(ngModel)]="userData.name"
-            required
-          >
+    <!-- SAĞ KAYIT FORMU -->
+    <div class="auth-form-panel">
+      <div class="register-card">
+
+        <div class="register-header">
+          <span class="form-eyebrow">
+            YENİ HESAP OLUŞTUR
+          </span>
+
+          <h2>Kayıt Ol</h2>
+
+          <p>
+            Etkinlikleri keşfetmek için bilgilerini
+            gir ve ücretsiz hesabını oluştur.
+          </p>
         </div>
 
-        <div class="form-group">
-          <label for="surname">Soyad</label>
-          <input
-            id="surname"
-            name="surname"
-            type="text"
-            placeholder="Soyadınız"
-            [(ngModel)]="userData.surname"
-            required
+        <form
+          #registerForm="ngForm"
+          (ngSubmit)="onSubmit()"
+        >
+
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="name">Ad</label>
+              <div class="input-wrap">
+                <span class="input-icon">♟</span>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Adınız"
+                  [(ngModel)]="userData.name"
+                  required
+                  autocomplete="given-name"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="surname">Soyad</label>
+              <div class="input-wrap">
+                <span class="input-icon">♟</span>
+                <input
+                  id="surname"
+                  name="surname"
+                  type="text"
+                  placeholder="Soyadınız"
+                  [(ngModel)]="userData.surname"
+                  required
+                  autocomplete="family-name"
+                />
+              </div>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label for="email">E-posta</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉</span>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="ornek@mail.com"
+                [(ngModel)]="userData.email"
+                email
+                required
+                autocomplete="email"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Telefon numarası</label>
+            <div class="input-wrap">
+              <span class="input-icon">☎</span>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                placeholder="0555 123 45 67"
+                [(ngModel)]="userData.phone"
+                autocomplete="tel"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Şifre</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="En az 8 karakter"
+                [(ngModel)]="userData.password"
+                minlength="8"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="registerForm.invalid || isLoading()"
           >
+            {{ isLoading() ? 'Kaydediliyor...' : 'Kayıt Ol' }}
+            <span aria-hidden="true">→</span>
+          </button>
+
+        </form>
+
+        @if (message()) {
+          <p
+            class="form-message"
+            [class.error]="isError()"
+            role="status"
+          >
+            {{ message() }}
+          </p>
+        }
+
+        <div class="auth-divider">
+          <span>veya</span>
         </div>
+
+        <p class="login-text">
+          Zaten hesabın var mı?
+          <a routerLink="/login">Giriş yap</a>
+        </p>
+
       </div>
+    </div>
 
-      <div class="form-group">
-        <label for="email">E-posta</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="ornek@mail.com"
-          [(ngModel)]="userData.email"
-          email
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="phone">Telefon</label>
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          placeholder="05XX XXX XX XX"
-          [(ngModel)]="userData.phone"
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="password">Şifre</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          placeholder="En az 8 karakter"
-          [(ngModel)]="userData.password"
-          minlength="8"
-          required
-        >
-      </div>
-
-      <button
-        type="submit"
-        class="submit-btn"
-       [disabled]="registerForm.invalid || isLoading()"
-      >
-       {{ isLoading() ? 'Kaydediliyor...' : 'Hesap Oluştur' }}
-      </button>
-    </form>
-
-    
-@if (message()) {
-  <p
-    class="form-message"
-    [class.error]="isError()"
-    role="status"
-  >
-    {{ message() }}
-  </p>
-}
-
-
-    <p class="login-text">
-      Zaten hesabın var mı?
-      <a routerLink="/login">Giriş Yap</a>
-    </p>
   </div>
 </section>

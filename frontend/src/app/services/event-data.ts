@@ -1,9 +1,7 @@
 
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpHeaders } from '@angular/common/http';
-import { HttpClient } from '@angular/common/http';
-
+import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -15,6 +13,7 @@ export interface TicketOption {
   remaining: number;
 }
 
+// Frontend'de kullanılan etkinlik modeli
 export interface EventCard {
   event_id: number;
   title: string;
@@ -29,8 +28,6 @@ export interface EventCard {
   start_time: string | null;
   end_time: string | null;
   status: string;
-
-
 }
 
 // Backend'den gelen etkinlik verilerinin yapısı
@@ -53,9 +50,6 @@ interface BackendEvent {
     type: string;
     price: number | string;
     remaining: number;
-   end_time?: string | null;
-   status?: string;
-
   }[];
 }
 
@@ -76,31 +70,30 @@ export class EventDataService {
 
   private readonly apiUrl = 'http://localhost:3000/events';
 
-  // Etkinlikler artık sabit dizi yerine signal içerisinde tutulur.
+  // Etkinlikler signal içerisinde tutulur.
   private readonly eventsSignal = signal<EventCard[]>([]);
 
   readonly loading = signal(false);
   readonly error = signal('');
 
+  constructor() {
+    this.loadEvents();
 
-constructor() {
-  this.loadEvents();
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(event => {
+        const url = event.urlAfterRedirects.split('?')[0];
 
-  this.router.events
-    .pipe(filter(event => event instanceof NavigationEnd))
-    .subscribe(event => {
-      const url = event.urlAfterRedirects.split('?')[0];
+        if (
+          url === '/events' ||
+          url.startsWith('/event-detail/')
+        ) {
+          this.loadEvents();
+        }
+      });
+  }
 
-      if (
-        url === '/events' ||
-        url.startsWith('/event-detail/')
-      ) {
-        this.loadEvents();
-      }
-    });
-}
-
-  // Etkinlikleri gerçek backend API'sinden getirir.
+  // Etkinlikleri backend API'sinden getirir.
   loadEvents(): void {
     this.loading.set(true);
     this.error.set('');
@@ -133,21 +126,79 @@ constructor() {
     });
   }
 
-  // Backend verisini mevcut frontend modelimize dönüştürür.
+  // Etkinlik kategorisine uygun görseli seçer.
+  private getCategoryImage(category: string): string {
+    const name = category
+      .toLocaleLowerCase('tr-TR')
+      .trim();
+
+if (name.includes('sergi')) {
+  return '/images/events/exhibition.jpg';
+}
+
+    if (
+      name.includes('teknoloji') ||
+      name.includes('yazılım')
+    ) {
+      return '/images/events/technology.jpg';
+    }
+
+    if (name.includes('tiyatro')) {
+      return '/images/events/theater.jpg';
+    }
+
+    if (
+      name.includes('atölye') ||
+      name.includes('workshop')
+    ) {
+      return '/images/events/workshop.jpg';
+    }
+
+if (
+  name.includes('sağlık') ||
+  name.includes('yaşam') ||
+  name.includes('wellness')
+) {
+  return '/images/events/wellness.jpg';
+}
+
+
+    if (
+      name.includes('sanat') ||
+      name.includes('kültür')
+    ) {
+      return '/images/events/art.jpg';
+    }
+
+    if (
+      name.includes('konser') ||
+      name.includes('müzik')
+    ) {
+      return '/images/events/concert.jpg';
+    }
+
+    // Tanımlanmamış kategoriler için varsayılan görsel
+    return '/images/events/concert.jpg';
+  }
+
+  // Backend verisini frontend modeline dönüştürür.
   private mapEvent(event: BackendEvent): EventCard {
     return {
       event_id: event.event_id,
       title: event.title,
-      description: event.description,
-  date: event.date || event.event_date,
-  start_time: event.start_time ?? null,
-  end_time: event.end_time ?? null,
-  status: event.status ?? 'ACTIVE',
+      description: event.description ?? '',
+      date: event.date || event.event_date,
+      start_time: event.start_time ?? null,
+      end_time: event.end_time ?? null,
+      status: event.status ?? 'ACTIVE',
       city: event.city || '',
       location: event.location || '',
       category: event.category || '',
       price: Number(event.price ?? 0),
-      image: event.image || '/images/events/concert.jpg',
+
+      // Özel görsel varsa onu kullan, yoksa kategori görselini seç.
+      image: event.image || this.getCategoryImage(event.category || ''),
+
       tickets: (event.tickets || []).map(ticket => ({
         ticket_id: ticket.ticket_id,
         type: ticket.type,
@@ -169,7 +220,7 @@ constructor() {
     );
   }
 
-  // Kullanıcının ilgi alanlarına göre etkinlik önerilerini getirir.
+  // Kullanıcının ilgi alanlarına göre etkinlik önerileri
   getRecommendations() {
     let token = '';
 
@@ -187,9 +238,8 @@ constructor() {
     );
   }
 
-  // Öneri etkinliklerini mevcut kart modeline dönüştürür.
+  // Önerilen etkinlikleri frontend modeline dönüştürür.
   mapRecommendations(events: BackendEvent[]): EventCard[] {
     return events.map(event => this.mapEvent(event));
   }
-
 }

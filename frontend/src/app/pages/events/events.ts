@@ -21,6 +21,11 @@ import {
   EventCard
 } from '../../services/event-data';
 
+import { forkJoin } from 'rxjs';
+import { AdminService } from '../../services/admin';
+import { UserInterestsService } from '../../services/user-interests';
+
+
 
 registerLocaleData(localeTr);
 
@@ -36,6 +41,11 @@ registerLocaleData(localeTr);
   styleUrl: './events.css'
 })
 export class Events {
+
+private readonly adminService = inject(AdminService);
+private readonly interestsService = inject(UserInterestsService);
+
+readonly interestCategoryNames = signal<string[]>([]);
 
   private readonly eventService = inject(EventDataService);
 
@@ -55,8 +65,41 @@ constructor() {
     this.selectedCategory.set(params.get('category') ?? '');
   });
 
-  afterNextRender(() => {
-    this.loadRecommendations();
+  
+afterNextRender(() => {
+  this.loadRecommendations();
+  this.loadInterestCategories();
+});
+
+}
+
+loadInterestCategories(): void {
+  const token = sessionStorage.getItem('etkinlix_token');
+
+  if (!token) {
+    this.interestCategoryNames.set([]);
+    return;
+  }
+
+  forkJoin({
+    categories: this.adminService.categories(),
+    interests: this.interestsService.getMyInterests()
+  }).subscribe({
+    next: ({ categories, interests }) => {
+      const selectedIds = interests.data?.category_ids ?? [];
+
+      const names = (categories.data ?? [])
+        .filter(category =>
+          selectedIds.includes(category.category_id)
+        )
+        .map(category => category.name);
+
+      this.interestCategoryNames.set(names);
+    },
+    error: error => {
+      console.error('İlgi alanları yüklenemedi:', error);
+      this.interestCategoryNames.set([]);
+    }
   });
 }
 
@@ -96,6 +139,46 @@ constructor() {
   // Etkinlikler backend'den geldikçe otomatik güncellenir.
   readonly events = computed(() => this.eventService.getAll());
 
+readonly displayRecommendations = computed(() => {
+  const interests = this.interestCategoryNames();
+
+  if (interests.length === 0) {
+    return [];
+  }
+
+  const today = new Date().toLocaleDateString('en-CA', {
+    timeZone: 'Europe/Istanbul'
+  });
+
+  const availableEvents = this.events().filter(event =>
+    event.status === 'ACTIVE' &&
+    event.date >= today &&
+    event.tickets.some(ticket => ticket.remaining > 0)
+  );
+
+  // Backend'in önerdiği etkinliklere öncelik ver.
+  const recommended = this.recommendedEvents().filter(event =>
+    availableEvents.some(item => item.event_id === event.event_id)
+  );
+
+  // 1. Kullanıcının ilgi alanından bir etkinlik.
+  const interestEvent =
+    recommended.find(event =>
+      interests.includes(event.category)
+    ) ??
+    availableEvents.find(event =>
+      interests.includes(event.category)
+    );
+
+  // 2. Farklı bir kategoriden bir etkinlik.
+  const discoveryEvent = availableEvents.find(event =>
+    !interests.includes(event.category) &&
+    event.event_id !== interestEvent?.event_id
+  );
+
+  return [interestEvent, discoveryEvent]
+    .filter((event): event is EventCard => event !== undefined);
+});
   readonly loading = this.eventService.loading;
   readonly error = this.eventService.error;
 

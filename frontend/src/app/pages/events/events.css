@@ -624,3 +624,522 @@
     height: 95px;
   }
 }
+/* ======================================
+   ETKİNLİKLER - MİNİMALİST FİLTRE TASARIMI
+====================================== */
+
+/* Sayfanın üst boşluklarını azalt */
+.events-page {
+  padding-top: 32px;
+}
+
+.events-header {
+  margin-bottom: 22px;
+}
+
+.events-header .section-label {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+
+.events-header h1 {
+  font-size: clamp(27px, 3vw, 36px);
+  margin: 9px 0;
+  line-height: 1.2;
+}
+
+.events-header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Filtreleri tek satıra yerleştir */
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 2fr)
+    minmax(120px, 1fr)
+    minmax(135px, 1fr)
+    minmax(130px, 1fr)
+    minmax(130px, 1fr)
+    minmax(130px, 0.9fr);
+  align-items: end;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 28px;
+  border-radius: 13px;
+  background: #fff9f8;
+  border: 1px solid #f5e8e6;
+}
+
+/* Arama, şehir ve kategori */
+.filters > input,
+.filters > select {
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* Tarih alanları */
+.filters .date-filter {
+  gap: 5px;
+}
+
+.filters .date-filter label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #777;
+}
+
+.filters .date-filter input {
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+/* Temizleme butonu */
+.filters .clear-btn {
+  min-height: 42px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Önerilen etkinlikler */
+.recommendations-compact {
+  margin-bottom: 27px;
+}
+
+.recommendations-compact-header {
+  margin-bottom: 14px;
+}
+
+.recommendations-compact-header h2 {
+  font-size: 20px;
+  margin: 6px 0;
+}
+
+.recommendations-compact-header p {
+  font-size: 12px;
+}
+
+/* Etkinlik listesi başlığı */
+.results-header {
+  margin-bottom: 17px;
+}
+
+.results-header h2 {
+  font-size: 21px;
+}
+
+.results-header span {
+  font-size: 12px;
+}
+
+/* Tablet: alanlar gerektiğinde alt satıra geçer */
+@media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mobil */
+@media (max-width: 650px) {
+  .events-page {
+    padding: 24px 16px 50px;
+  }
+
+  .events-header {
+    margin-bottom: 18px;
+  }
+
+  .events-header h1 {
+    font-size: 28px;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+    margin-bottom: 24px;
+  }
+
+  .filters > input {
+    grid-column: 1 / -1;
+  }
+
+  .filters .clear-btn {
+    width: 100%;
+  }
+
+  .recommendations-compact-header h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filters > input {
+    grid-column: auto;
+  }
+}
+/* SAYFA GENELİ */
+.events-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fff8f6 0%, #fffaf8 35%, #ffffff 100%);
+  padding: 36px 0 72px;
+}
+
+.events-page .section-container,
+.events-page .page-container,
+.events-page .events-container,
+.events-page .container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ÜST BAŞLIK */
+.events-hero,
+.events-header,
+.events-intro {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.events-hero .eyebrow,
+.events-header .eyebrow,
+.events-intro .eyebrow,
+.events-hero .section-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ef6b6b;
+  margin-bottom: 12px;
+}
+
+.events-hero h1,
+.events-header h1,
+.events-intro h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  color: #1f2430;
+}
+
+.events-hero h1 span,
+.events-header h1 span,
+.events-intro h1 span {
+  color: #f45b5b;
+}
+
+.events-hero p,
+.events-header p,
+.events-intro p {
+  margin: 14px auto 0;
+  max-width: 720px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #6f7481;
+}
+
+/* FİLTRE ALANI - KARTSIZ / SAYFA ÜZERİNDE */
+.events-filters,
+.filters-section,
+.events-toolbar,
+.filter-wrapper {
+  margin: 0 auto 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* filtreleri tek satıra yerleştir */
+.filters-grid,
+.filters-row,
+.events-filters form,
+.events-toolbar form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 0.9fr 0.9fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+/* label */
+.filter-group,
+.filter-field,
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-group label,
+.filter-field label,
+.form-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #535866;
+}
+
+/* input ve select */
+.filter-group input,
+.filter-group select,
+.filter-field input,
+.filter-field select,
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid #e7deda;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #252a35;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.filter-group input:focus,
+.filter-group select:focus,
+.filter-field input:focus,
+.filter-field select:focus,
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #f06b6b;
+  box-shadow: 0 0 0 4px rgba(240, 107, 107, 0.12);
+  background: #fff;
+}
+
+/* placeholder */
+.filter-group input::placeholder,
+.filter-field input::placeholder,
+.form-group input::placeholder {
+  color: #9aa0ab;
+}
+
+/* temizle butonu */
+.clear-filters-btn,
+.reset-filters-btn,
+.filter-clear-btn,
+.events-clear-btn,
+.filters-grid button,
+.filters-row button {
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 14px;
+  border: 1px solid #ef8a8a;
+  background: rgba(255, 255, 255, 0.85);
+  color: #ea6666;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.clear-filters-btn:hover,
+.reset-filters-btn:hover,
+.filter-clear-btn:hover,
+.events-clear-btn:hover,
+.filters-grid button:hover,
+.filters-row button:hover {
+  background: #fef0f0;
+  transform: translateY(-1px);
+}
+
+/* ALT BÖLÜMLER */
+.recommendations-section,
+.suggested-events,
+.events-list-section {
+  margin-top: 22px;
+}
+
+.recommendations-section .section-label,
+.suggested-events .section-label,
+.events-list-section .section-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ef6b6b;
+  margin-bottom: 10px;
+}
+
+.recommendations-section h2,
+.suggested-events h2,
+.events-list-section h2 {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1f2430;
+}
+
+.recommendations-section p,
+.suggested-events p,
+.events-list-section p {
+  margin: 0 0 18px;
+  color: #6f7481;
+  font-size: 1rem;
+}
+
+/* kartlar biraz daha modern dursun */
+.event-card,
+.recommendation-card,
+.events-card {
+  border-radius: 22px;
+  border: 1px solid rgba(236, 222, 218, 0.9);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 16px 40px rgba(33, 37, 41, 0.05);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.event-card:hover,
+.recommendation-card:hover,
+.events-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 45px rgba(33, 37, 41, 0.08);
+}
+
+/* kart görselleri bozulmasın */
+.event-card img,
+.recommendation-card img,
+.events-card img,
+.event-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .filters-grid,
+  .filters-row,
+  .events-filters form,
+  .events-toolbar form {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .events-page {
+    padding: 28px 0 56px;
+  }
+
+  .events-page .section-container,
+  .events-page .page-container,
+  .events-page .events-container,
+  .events-page .container {
+    padding: 0 18px;
+  }
+
+  .events-hero,
+  .events-header,
+  .events-intro {
+    margin-bottom: 22px;
+  }
+
+  .events-hero h1,
+  .events-header h1,
+  .events-intro h1 {
+    font-size: 2rem;
+  }
+
+  .filters-grid,
+  .filters-row,
+  .events-filters form,
+  .events-toolbar form {
+    grid-template-columns: 1fr;
+  }
+
+  .clear-filters-btn,
+  .reset-filters-btn,
+  .filter-clear-btn,
+  .events-clear-btn,
+  .filters-grid button,
+  .filters-row button {
+    width: 100%;
+  }
+}
+/* TÜM ETKİNLİKLER SAYFASINA GRADIENT ARKA PLAN */
+
+.events-page {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - 105px);
+  background: transparent;
+}
+
+/* Gradient ekranın tamamını kaplar */
+.events-page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    135deg,
+    #fff0ee 0%,
+    #fff8f5 35%,
+    #fff9f3 65%,
+    #ffffff 100%
+  );
+  pointer-events: none;
+}
+
+/* ETKİNLİK KARTI - TARİH, SAAT VE ŞEHİR */
+
+.event-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  margin-bottom: 8px;
+}
+
+.event-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+}
+
+.event-meta-item:first-child {
+  color: #f65858;
+}
+
+.event-content h3 {
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .event-meta {
+    gap: 7px 10px;
+  }
+
+  .event-meta-item {
+    font-size: 11px;
+  }
+}

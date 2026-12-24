@@ -73,6 +73,13 @@ export interface EventPayload {
   category_id: number | null;
   location_id: number | null;
   is_outdoor: boolean;
+
+initial_ticket?: {
+  ticket_type: string;
+  price: number;
+  total_quantity: number;
+};
+
 }
 
 export interface AdminCategory {
@@ -239,6 +246,19 @@ export class AdminService {
       }
     );
   }
+
+updateLocation(
+  locationId: number,
+  data: LocationPayload
+): Observable<ApiResponse<AdminLocation>> {
+  return this.http.patch<ApiResponse<AdminLocation>>(
+    `${this.apiUrl}/locations/${locationId}`,
+    data,
+    {
+      headers: this.authHeaders()
+    }
+  );
+}
 
   // BİLET YÖNETİMİ
 

@@ -42,8 +42,10 @@ next: (response) => {
   // Şifre alanını temizle
   this.password = '';
 
-  // Kullanıcıyı profil sayfasına yönlendir
-  this.router.navigate(['/profile']);
+
+  // Kullanıcıyı ana sayfaya yönlendir
+  this.router.navigate(['/']);
+
 },
 
       error: (error) => {
