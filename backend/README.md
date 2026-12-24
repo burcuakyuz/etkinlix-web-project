@@ -51,6 +51,32 @@ Bu komut Sequelize ile temel tabloları oluşturur ve migrations klasöründeki 
 Kurulum işlemi ayrı ve boş bir test veritabanında doğrulanmıştır. Toplam 10 tablonun başarıyla oluşturulduğu ve kurulum komutunun ikinci kez hatasız çalıştığı görülmüştür.
 
 Yeni kurulumda başlangıç verileri otomatik olarak eklenmez. Mevcut veritabanlarında işlem öncesinde yedek alınması önerilir.
+### Örnek Veri Yükleme (Database Seeding)
+
+Veritabanı kurulumu tamamlandıktan sonra örnek verileri yüklemek için:
+
+```bash
+npm run db:seed
+```
+
+Bu komut ile:
+
+- 9 etkinlik kategorisi
+- 6 etkinlik mekânı
+- 10 örnek etkinlik
+- 11 bilet kaydı
+- Demo yönetici ve katılımcı hesapları
+
+oluşturulur.
+
+Demo hesaplarının şifreleri ilk çalıştırmada rastgele üretilir,
+terminalde gösterilir ve bcrypt ile hashlenerek saklanır.
+
+İşlemler Sequelize transaction içerisinde gerçekleştirilir.
+Komut tekrar çalıştırıldığında aynı örnek kayıtlar çoğaltılmaz
+ve mevcut kayıtlar silinmez.
+
+Seed işlemi yerel geliştirme ve demo ortamları için tasarlanmıştır.
 
 
 ## 3. API'yi başlatma ve kontrol
