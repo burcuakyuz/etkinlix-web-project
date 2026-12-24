@@ -69,16 +69,16 @@ exports.createEvent = async (req, res) => {
     const title = typeof body.title === 'string' ? body.title.trim() : '';
     const startTime = normalizeTime(body.start_time);
     const endTime = normalizeTime(body.end_time);
-    const capacity = body.capacity == null ? null : body.capacity;
+    const capacity = body.capacity;
     const status = body.status ?? 'ACTIVE';
     const isOutdoor = body.is_outdoor === undefined ? false : body.is_outdoor;
 
-if (typeof isOutdoor !== 'boolean') {
-  return res.status(400).json({
-    success: false,
-    message: 'is_outdoor true veya false olmalıdır.'
-  });
-}
+    if (typeof isOutdoor !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'is_outdoor true veya false olmalıdır.'
+      });
+    }
 
     if (!title || title.length > 200 || !isValidDate(body.event_date)) {
       return res.status(400).json({
@@ -89,12 +89,12 @@ if (typeof isOutdoor !== 'boolean') {
 
     if (
       !isValidId(body.organizer_id) ||
-      (body.category_id != null && !isValidId(body.category_id)) ||
-      (body.location_id != null && !isValidId(body.location_id))
+      !isValidId(body.category_id) ||
+      !isValidId(body.location_id)
     ) {
       return res.status(400).json({
         success: false,
-        message: 'Organizatör, kategori veya konum numarası geçersiz.'
+        message: 'Organizatör, kategori ve mekân zorunludur.'
       });
     }
 
@@ -110,8 +110,9 @@ if (typeof isOutdoor !== 'boolean') {
     }
 
     if (
-      capacity !== null &&
-      (!Number.isInteger(capacity) || capacity < 1)
+      !Number.isInteger(capacity) ||
+      capacity < 1 ||
+      capacity > 2147483647
     ) {
       return res.status(400).json({
         success: false,
@@ -126,22 +127,86 @@ if (typeof isOutdoor !== 'boolean') {
       });
     }
 
-    const organizerExists = await referenceExists(User, body.organizer_id);
-    const categoryExists = await referenceExists(Category, body.category_id);
-    const location = body.location_id == null
-      ? null
-      : await Location.findByPk(Number(body.location_id));
+    // İlk bilet bilgileri zorunludur.
+    const initialTicket = body.initial_ticket;
 
-    if (!organizerExists || !categoryExists || (body.location_id != null && !location)) {
+    if (
+      !initialTicket ||
+      typeof initialTicket !== 'object' ||
+      Array.isArray(initialTicket)
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Organizatör, kategori veya konum bulunamadı.'
+        message: 'İlk bilet bilgileri zorunludur.'
+      });
+    }
+
+    const ticketType =
+      typeof initialTicket.ticket_type === 'string'
+        ? initialTicket.ticket_type.trim()
+        : '';
+
+    const rawPrice = initialTicket.price;
+    const price = Number(rawPrice);
+    const totalQuantity = initialTicket.total_quantity;
+
+    if (!ticketType || ticketType.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Geçerli bir bilet türü giriniz.'
       });
     }
 
     if (
-      location?.capacity != null &&
-      capacity != null &&
+      !['number', 'string'].includes(typeof rawPrice) ||
+      !/^\d+(\.\d{1,2})?$/.test(String(rawPrice)) ||
+      !Number.isFinite(price) ||
+      price < 0.01 ||
+      price > 99999999.99
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Bilet fiyatı sıfırdan büyük ve geçerli olmalıdır.'
+      });
+    }
+
+    if (!Number.isInteger(totalQuantity) || totalQuantity < 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Bilet adedi pozitif bir tam sayı olmalıdır.'
+      });
+    }
+
+    if (totalQuantity > capacity) {
+      return res.status(400).json({
+        success: false,
+        message: 'Bilet adedi etkinlik kapasitesini aşamaz.'
+      });
+    }
+
+    const organizerExists = await referenceExists(
+      User,
+      body.organizer_id
+    );
+
+    const categoryExists = await referenceExists(
+      Category,
+      body.category_id
+    );
+
+    const location = await Location.findByPk(
+      Number(body.location_id)
+    );
+
+    if (!organizerExists || !categoryExists || !location) {
+      return res.status(400).json({
+        success: false,
+        message: 'Organizatör, kategori veya mekân bulunamadı.'
+      });
+    }
+
+    if (
+      location.capacity != null &&
       capacity > location.capacity
     ) {
       return res.status(400).json({
@@ -150,36 +215,52 @@ if (typeof isOutdoor !== 'boolean') {
       });
     }
 
-    const event = await Event.create({
-      title,
-      description: body.description ?? null,
-      event_date: body.event_date,
-      start_time: startTime,
-      end_time: endTime,
-      capacity,
-      status,
-      is_outdoor: isOutdoor,
-      organizer_id: Number(body.organizer_id),
-      category_id: body.category_id == null ? null : Number(body.category_id),
-      location_id: body.location_id == null ? null : Number(body.location_id),
-      created_at: new Date()
+    // Etkinlik ve ilk bilet tek transaction içinde oluşturulur.
+    const result = await sequelize.transaction(async (transaction) => {
+      const event = await Event.create({
+        title,
+        description: body.description ?? null,
+        event_date: body.event_date,
+        start_time: startTime,
+        end_time: endTime,
+        capacity,
+        status,
+        is_outdoor: isOutdoor,
+        organizer_id: Number(body.organizer_id),
+        category_id: Number(body.category_id),
+        location_id: Number(body.location_id),
+        created_at: new Date()
+      }, { transaction });
+
+      const ticket = await Ticket.create({
+        event_id: event.event_id,
+        ticket_type: ticketType,
+        price,
+        total_quantity: totalQuantity,
+        available_quantity: totalQuantity
+      }, { transaction });
+
+      return {
+        ...event.toJSON(),
+        initial_ticket: ticket.toJSON()
+      };
     });
 
     return res.status(201).json({
       success: true,
-      message: 'Etkinlik oluşturuldu.',
-      data: event
+      message: 'Etkinlik ve ilk bilet başarıyla oluşturuldu.',
+      data: result
     });
+
   } catch (error) {
     console.error('Etkinlik oluşturma hatası:', error);
 
     return res.status(500).json({
       success: false,
-      message: 'Etkinlik oluşturulamadı.'
+      message: 'Etkinlik ve ilk bilet oluşturulamadı.'
     });
   }
 };
-
 exports.updateEvent = async (req, res) => {
   try {
     const { eventId } = req.params;
