@@ -84,6 +84,7 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
   );
 
   eventForm: EventPayload = this.blankEvent();
+  
 
   categoryName = '';
 
@@ -95,6 +96,15 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
     latitude: null as number | null,
     longitude: null as number | null
   };
+  locationEditingId = signal<number | null>(null);
+ticketEventSearch = '';
+ticketSearchOpen = false;
+newEventTicket = {
+  ticket_type: 'Standart',
+  price: 1,
+  total_quantity: 1
+};
+
 
   ticketForm = {
     ticket_type: '',
@@ -207,6 +217,13 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
   // Yeni etkinlik formunu aç
   openCreate(): void {
     this.eventForm = this.blankEvent();
+
+this.newEventTicket = {
+  ticket_type: 'Standart',
+  price: 1,
+  total_quantity: 1
+};
+
     this.editingId.set(null);
     this.formOpen.set(true);
     this.notice();
@@ -305,6 +322,40 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
       return;
     }
 
+if (id === null) {
+  const ticket = this.newEventTicket;
+
+  if (
+    !this.eventForm.category_id ||
+    !this.eventForm.location_id ||
+    this.eventForm.capacity == null
+  ) {
+    this.error.set(
+      'Kategori, mekân ve kapasite zorunludur.'
+    );
+    return;
+  }
+
+  if (
+    !ticket.ticket_type.trim() ||
+    !Number.isFinite(ticket.price) ||
+    ticket.price <= 0 ||
+    !Number.isInteger(ticket.total_quantity) ||
+    ticket.total_quantity <= 0
+  ) {
+    this.error.set(
+      'Geçerli bilet türü, fiyatı ve adedi girilmelidir.'
+    );
+    return;
+  }
+
+  if (ticket.total_quantity > this.eventForm.capacity) {
+    this.error.set(
+      'Bilet adedi etkinlik kapasitesini aşamaz.'
+    );
+    return;
+  }
+}
     const payload: EventPayload = {
       ...this.eventForm,
       title: this.eventForm.title.trim(),
@@ -316,9 +367,17 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
     this.busy.set(true);
     this.notice();
 
-    const request = id === null
-      ? this.api.createEvent(payload)
-      : this.api.updateEvent(id, payload);
+   
+const request = id === null
+  ? this.api.createEvent({
+      ...payload,
+      initial_ticket: {
+        ticket_type: this.newEventTicket.ticket_type.trim(),
+        price: this.newEventTicket.price,
+        total_quantity: this.newEventTicket.total_quantity
+      }
+    })
+  : this.api.updateEvent(id, payload);
 
     request.subscribe({
       next: () => {
@@ -490,6 +549,36 @@ confirmCancelEvent(): void {
     });
   }
 
+editLocation(location: AdminLocation): void {
+  this.locationEditingId.set(location.location_id);
+
+  this.locationForm = {
+    name: location.name,
+    city: location.city,
+    address: location.address ?? '',
+    capacity: location.capacity ?? null,
+    latitude: location.latitude ?? null,
+    longitude: location.longitude ?? null
+  };
+
+  this.error.set('');
+}
+
+cancelLocationEdit(): void {
+  this.locationEditingId.set(null);
+
+  this.locationForm = {
+    name: '',
+    city: '',
+    address: '',
+    capacity: null,
+    latitude: null,
+    longitude: null
+  };
+
+  this.error.set('');
+}
+
   // Yeni mekân ekle
   createLocation(): void {
     if (
@@ -526,9 +615,21 @@ confirmCancelEvent(): void {
     this.busy.set(true);
     this.notice();
 
-    this.api.createLocation(body).subscribe({
+    
+const editingId = this.locationEditingId();
+
+const request = editingId === null
+  ? this.api.createLocation(body)
+  : this.api.updateLocation(editingId, body);
+
+request.subscribe({
+
       next: () => {
-        this.finish('Mekân başarıyla eklendi.');
+        this.finish(
+  editingId === null
+    ? 'Mekân başarıyla eklendi.'
+    : 'Mekân başarıyla güncellendi.'
+);
 
         this.locationForm = {
           name: '',
@@ -538,7 +639,7 @@ confirmCancelEvent(): void {
           latitude: null,
           longitude: null
         };
-
+this.locationEditingId.set(null);
         this.loadLocations();
       },
       error: err => {
@@ -551,12 +652,52 @@ confirmCancelEvent(): void {
     });
   }
 
-  // Bilet yönetilecek etkinliği seç
+
+onTicketEventSearchChange(value: string): void {
+  this.ticketEventSearch = value;
+  this.ticketSearchOpen = true;
+
+  // Yazılan metin değişince eski etkinlik seçimini temizle.
+  if (this.selectedEventId() !== null) {
+    this.chooseTicketEvent(null);
+  }
+}
+
+filteredTicketEvents(): AdminEvent[] {
+  const search = this.ticketEventSearch
+    .trim()
+    .toLocaleLowerCase('tr-TR');
+
+  return this.events().filter(event =>
+    event.title.toLocaleLowerCase('tr-TR').includes(search)
+  );
+}
+
+selectTicketEvent(event: AdminEvent): void {
+  this.ticketEventSearch = event.title;
+  this.ticketSearchOpen = false;
+  this.chooseTicketEvent(event.event_id);
+}
+
+onTicketSearchFocusOut(event: FocusEvent): void {
+  const container = event.currentTarget as HTMLElement;
+  const nextFocusedElement = event.relatedTarget as Node | null;
+
+  if (
+    !nextFocusedElement ||
+    !container.contains(nextFocusedElement)
+  ) {
+    this.ticketSearchOpen = false;
+  }
+}
+  // Biletleri yönetilecek etkinliği seç
   chooseTicketEvent(value: string | number | null): void {
     const id = Number(value);
 
     this.selectedEventId.set(
-      Number.isInteger(id) && id > 0 ? id : null
+      value !== null && Number.isInteger(id) && id > 0
+        ? id
+        : null
     );
 
     this.tickets.set([]);
@@ -577,7 +718,6 @@ confirmCancelEvent(): void {
 
   // Etkinliğin biletlerini getir
   
-
 loadTickets(eventId: number): void {
   this.loadingTickets.set(true);
 

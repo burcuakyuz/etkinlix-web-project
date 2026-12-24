@@ -176,11 +176,12 @@
                 </label>
 
                 <label class="form-field">
-                  <span>Kapasite</span>
+                 <span>Kapasite *</span>
                   <input
                     type="number"
                     name="eventCapacity"
                     [(ngModel)]="eventForm.capacity"
+                    [required]="editingId() === null"
                     min="1"
                     step="1"
                     placeholder="Örn. 150"
@@ -206,10 +207,11 @@
                 </label>
 
                 <label class="form-field">
-                  <span>Kategori</span>
+                  <span>Kategori *</span>
                   <select
                     name="categoryId"
                     [(ngModel)]="eventForm.category_id"
+                    [required]="editingId() === null"
                   >
                     <option [ngValue]="null">Kategori seçiniz</option>
 
@@ -222,10 +224,11 @@
                 </label>
 
                 <label class="form-field">
-                  <span>Mekân</span>
+                  <span>Mekân *</span>
                   <select
                     name="locationId"
                     [(ngModel)]="eventForm.location_id"
+                    [required]="editingId() === null"
                   >
                     <option [ngValue]="null">Mekân seçiniz</option>
 
@@ -257,6 +260,55 @@
                   />
                   <span>Açık hava etkinliği</span>
                 </label>
+
+<!-- YENİ BİLET ALANLARI BURADAN BAŞLIYOR -->
+@if (editingId() === null) {
+  <div class="form-field full">
+    <h4>İlk Bilet Bilgileri</h4>
+    <p>Etkinliği oluşturmak için en az bir bilet türü tanımlamalısınız.</p>
+  </div>
+
+  <label class="form-field">
+    <span>Bilet Türü *</span>
+    <input
+      type="text"
+      name="initialTicketType"
+      [(ngModel)]="newEventTicket.ticket_type"
+      required
+      maxlength="100"
+      placeholder="Örn. Standart"
+    />
+  </label>
+
+  <label class="form-field">
+    <span>Bilet Fiyatı (TL) *</span>
+    <input
+      type="number"
+      name="initialTicketPrice"
+      [(ngModel)]="newEventTicket.price"
+      required
+      min="0.01"
+      step="0.01"
+    />
+  </label>
+
+  <label class="form-field">
+    <span>Bilet Adedi *</span>
+    <input
+      type="number"
+      name="initialTicketQuantity"
+      [(ngModel)]="newEventTicket.total_quantity"
+      required
+      min="1"
+      step="1"
+    />
+  </label>
+}
+<!-- YENİ BİLET ALANLARI BURADA BİTİYOR -->
+
+</div>
+
+<div class="form-actions">
 
               </div>
 
@@ -485,7 +537,12 @@
         <div class="admin-content-card">
           <div class="card-heading">
             <div>
-              <h3>Yeni Mekân Ekle</h3>
+            
+<h3>
+  {{ locationEditingId() === null
+    ? 'Yeni Mekân Ekle'
+    : 'Mekânı Düzenle' }}
+</h3>
               <p>Mekânın bilgilerini doldur.</p>
             </div>
           </div>
@@ -577,7 +634,12 @@
                 class="btn-primary"
                 [disabled]="busy() || locationFormRef.invalid"
               >
-                {{ busy() ? 'Kaydediliyor...' : '+ Mekân Ekle' }}
+                
+{{ busy()
+  ? 'Kaydediliyor...'
+  : locationEditingId() === null
+    ? '+ Mekân Ekle'
+    : 'Değişiklikleri Kaydet' }}
               </button>
             </div>
           </form>
@@ -609,6 +671,15 @@
                     </small>
                   </div>
 
+<button
+  type="button"
+  class="btn-outline"
+  [disabled]="busy()"
+  (click)="editLocation(location)"
+>
+  Düzenle
+</button>
+
                   <small>#{{ location.location_id }}</small>
                 </div>
               }
@@ -622,7 +693,7 @@
 
     @if (section() === 'tickets') {
 
-      <section class="admin-section">
+     <section class="admin-section tickets-unified-section">
 
         <div class="section-heading">
           <div>
@@ -639,22 +710,51 @@
             </div>
           </div>
 
-          <label class="form-field">
-            <span>Etkinlik</span>
-            <select
-              name="ticketEvent"
-              [ngModel]="selectedEventId()"
-              (ngModelChange)="chooseTicketEvent($event)"
-            >
-              <option [ngValue]="null">Etkinlik seçiniz</option>
+          
+<div
+  class="ticket-search-field"
+  (keydown.escape)="ticketSearchOpen = false"
+  (focusout)="onTicketSearchFocusOut($event)"
+>
+  <label for="ticketEventSearch">Etkinlik Ara ve Seç</label>
 
-              @for (event of events(); track event.event_id) {
-                <option [ngValue]="event.event_id">
-                  {{ event.title }}
-                </option>
-              }
-            </select>
-          </label>
+  <input
+    id="ticketEventSearch"
+    type="search"
+    name="ticketEventSearch"
+    [ngModel]="ticketEventSearch"
+    (ngModelChange)="onTicketEventSearchChange($event)"
+    (focus)="ticketSearchOpen = true"
+    placeholder="Etkinlik adını yaz veya listeden seç..."
+    autocomplete="off"
+    aria-controls="ticketEventResults"
+    [attr.aria-expanded]="ticketSearchOpen"
+  />
+
+  @if (ticketSearchOpen) {
+    <div class="ticket-search-results" id="ticketEventResults">
+      @for (event of filteredTicketEvents(); track event.event_id) {
+        <button
+          type="button"
+          class="ticket-search-option"
+          (click)="selectTicketEvent(event)"
+        >
+          {{ event.title }}
+        </button>
+      } @empty {
+        <div class="ticket-search-empty">
+          Eşleşen etkinlik bulunamadı.
+        </div>
+      }
+    </div>
+  }
+
+  @if (selectedEventId() !== null) {
+    <small class="field-hint">
+      Seçilen etkinliğin biletleri aşağıda gösteriliyor.
+    </small>
+  }
+</div>
         </div>
 
         @if (selectedEventId() !== null) {
@@ -721,6 +821,7 @@
                 </div>
 
                 <div class="form-actions">
+
                   @if (ticketEditingId() !== null) {
                     <button
                       type="button"

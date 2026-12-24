@@ -8,7 +8,10 @@
       Tüm Etkinliklere Dön
     </a>
 
-    <div class="detail-layout">
+    <div
+  class="detail-layout"
+  [class.finished-layout]="isFinished(event)"
+>
 
       <!-- SOL SÜTUN: ETKİNLİK BİLGİLERİ -->
       <main class="main-column">
@@ -21,12 +24,41 @@
           </span>
         </div>
 
-        <div class="event-heading">
-          <span class="eyebrow">ETKİNLİK DETAYLARI</span>
-          <h1>{{ event.title }}</h1>
-          <p class="subtitle">{{ event.description }}</p>
-        </div>
+        
+<div class="event-heading">
 
+  <div class="event-heading-top">
+    <span class="eyebrow">ETKİNLİK DETAYLARI</span>
+
+    @if (isFinished(event)) {
+      <span class="event-finished-badge">
+        <span class="status-dot"></span>
+        Tamamlandı
+      </span>
+    }
+  </div>
+
+  <h1>{{ event.title }}</h1>
+  <p class="subtitle">{{ event.description }}</p>
+
+  @if (
+    isFinished(event) &&
+    myRegistration()?.status === 'CONFIRMED'
+  ) {
+    <div class="event-attendance-inline">
+      <span class="attendance-check">✓</span>
+      <span>Bu etkinliğe katıldın</span>
+      <span class="attendance-separator">·</span>
+      <a
+        routerLink="/profile"
+        [queryParams]="{ section: 'events' }"
+      >
+        Biletlerimi görüntüle
+      </a>
+    </div>
+  }
+
+</div>
         <div class="info-grid">
 
           <div class="info-item">
@@ -293,49 +325,9 @@
 
       <!-- SAĞ SÜTUN: BİLET SEÇİMİ VE HAVA DURUMU -->
       <aside class="sidebar">
-@if (isFinished(event)) {
 
-  <section class="booking-card finished-booking">
-
-    <span class="section-label">
-      ETKİNLİK DURUMU
-    </span>
-
-    <h2>Etkinlik Tamamlandı</h2>
-
-    <div class="finished-booking-message">
-      <span class="finished-booking-icon">✓</span>
-
-      <div>
-        <strong>Bu etkinlik sona erdi.</strong>
-        <p>
-          Yeni katılım kaydı oluşturulamaz.
-          Katılımcıların yorumlarını ve puanlarını
-          aşağıdan inceleyebilirsin.
-        </p>
-      </div>
-    </div>
-
-    @if (myRegistration()?.status === 'CONFIRMED') {
-
-      <div class="participation-success">
-        <strong>✓ Katılımın Onaylandı</strong>
-        <p>
-          Bu etkinliğe katıldın.
-          Deneyimini değerlendirmeler bölümünde paylaşabilirsin.
-        </p>
-      </div>
-
-      <a routerLink="/profile" class="join-btn participation-link">
-        Etkinliklerime Git
-      </a>
-
-    }
-
-  </section>
-
-} @else {
-        <section class="booking-card">
+  @if (!isFinished(event)) {
+    <section class="booking-card">
 
           <span class="section-label">
             BİLET SEÇİMİ
@@ -455,7 +447,12 @@
     </p>
   </div>
 
-  <a routerLink="/profile" class="join-btn participation-link">
+  
+<a
+  routerLink="/profile"
+  [queryParams]="{ section: 'events' }"
+  class="join-btn participation-link"
+>
     Etkinliklerime Git
   </a>
 

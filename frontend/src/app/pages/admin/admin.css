@@ -2,14 +2,14 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #fff;
+  background: #f8f7fb;
   color: #25263a;
 }
 
 .admin-page {
-  max-width: 1440px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 32px 28px 64px;
+  padding: 22px 24px 42px;
 }
 
 .admin-header,
@@ -23,7 +23,7 @@
 }
 
 .admin-header {
-  margin-bottom: 26px;
+  margin-bottom: 17px;
 }
 
 .admin-eyebrow {
@@ -35,7 +35,7 @@
 
 .admin-header h1 {
   margin: 8px 0;
-  font-size: 31px;
+  font-size: 27px;
   font-weight: 800;
   letter-spacing: -0.6px;
 }
@@ -70,8 +70,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 10px;
-  padding: 10px 16px;
+  border-radius: 9px;
+  padding: 8px 13px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -136,12 +136,12 @@ button:disabled {
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 26px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .stat-card {
-  padding: 21px 22px;
+  padding: 15px 17px;
   background: #fff;
   border: 1px solid #ececf1;
   border-radius: 16px;
@@ -156,8 +156,8 @@ button:disabled {
 
 .stat-card strong {
   display: block;
-  margin: 11px 0 6px;
-  font-size: 30px;
+  margin: 5px 0 3px;
+  font-size: 25px;
   font-weight: 800;
   color: #25263a;
   line-height: 1.2;
@@ -173,18 +173,18 @@ button:disabled {
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
-  padding: 7px;
-  border: 1px solid #ececf1;
-  background: #f8f8fa;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #e8e4ed;
+  background: #f0edf4;
   border-radius: 15px;
-  margin-bottom: 25px;
+  margin-bottom: 16px;
 }
 
 .admin-tabs button {
   flex: 1;
-  min-width: 120px;
-  padding: 12px 16px;
+  min-width: 110px;
+  padding: 9px 12px;
   border: 1px solid transparent;
   background: transparent;
   color: #777b8b;
@@ -244,7 +244,7 @@ button:disabled {
 .admin-section {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 13px;
 }
 
 .section-heading {
@@ -253,7 +253,7 @@ button:disabled {
 
 .section-heading h2 {
   margin: 0 0 5px;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 800;
 }
 
@@ -261,21 +261,21 @@ button:disabled {
 .admin-form-panel {
   background: #fff;
   border: 1px solid #ececf1;
-  border-radius: 18px;
-  padding: 25px 28px;
+  border-radius: 15px;
+  padding: 17px 20px;
   box-shadow: 0 5px 22px rgba(20, 25, 45, 0.025);
 }
 
 .card-heading,
 .form-heading {
-  margin-bottom: 23px;
+  margin-bottom: 14px;
 }
 
 .card-heading h3,
 .form-heading h3 {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 800;
-  margin: 0 0 5px;
+  margin: 0 0 4px;
 }
 
 .icon-close {
@@ -294,7 +294,7 @@ button:disabled {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 20px;
+  gap: 12px 16px;
 }
 
 .form-grid.single {
@@ -304,7 +304,7 @@ button:disabled {
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -324,7 +324,7 @@ button:disabled {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 12px 13px;
+  padding: 9px 11px;
   font-family: inherit;
   font-size: 13px;
   color: #26293b;
@@ -366,7 +366,7 @@ button:disabled {
   align-items: center;
   gap: 11px;
   align-self: end;
-  min-height: 43px;
+  min-height: 37px;
   font-size: 13px;
   color: #414358;
   cursor: pointer;
@@ -382,7 +382,7 @@ button:disabled {
   display: flex;
   justify-content: flex-end;
   gap: 11px;
-  margin-top: 25px;
+  margin-top: 15px;
 }
 
 /* Etkinlik listesi */
@@ -392,17 +392,17 @@ button:disabled {
 .ticket-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 7px;
 }
 
 .event-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
   border: 1px solid #ededf2;
-  border-radius: 13px;
-  padding: 18px 20px;
+  border-radius: 11px;
+  padding: 11px 14px;
 }
 
 .event-info {
@@ -410,7 +410,7 @@ button:disabled {
 }
 
 .event-info h4 {
-  margin: 0 0 9px;
+  margin: 0 0 5px;
   color: #25263a;
   font-size: 15px;
   font-weight: 800;
@@ -420,7 +420,7 @@ button:disabled {
 .event-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 13px;
+  gap: 9px;
   color: #8c8f9c;
   font-size: 12px;
 }
@@ -430,7 +430,7 @@ button:disabled {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 6px;
 }
 
 .status-pill {
@@ -463,14 +463,14 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: start;
-  gap: 20px;
+  gap: 13px;
 }
 
 .simple-list-row {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 14px 15px;
+  gap: 10px;
+  padding: 10px 12px;
   border: 1px solid #eeeef2;
   border-radius: 12px;
 }
@@ -479,8 +479,8 @@ button:disabled {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 37px;
-  height: 37px;
+  width: 32px;
+  height: 32px;
   background: #fff1f2;
   border-radius: 10px;
   font-size: 18px;
@@ -522,8 +522,8 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px;
   border: 1px solid #ededf2;
   border-radius: 12px;
 }
@@ -555,7 +555,7 @@ button:disabled {
 /* Boş durumlar */
 
 .empty-state {
-  padding: 35px 20px;
+  padding: 22px 15px;
   text-align: center;
   color: #9699a6;
   font-size: 13px;
@@ -623,7 +623,7 @@ button:disabled {
   display: flex;
   justify-content: center;
   gap: 11px;
-  margin-top: 25px;
+  margin-top: 15px;
 }
 
 /* Yetkisiz erişim */
@@ -748,7 +748,28 @@ button:disabled {
 
 /* ETKİNLİK İPTAL ONAY PENCERESİ */
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  background: rgba(19, 22, 35, 0.45);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+
 .admin-cancel-modal {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  margin: auto;
   width: min(440px, calc(100vw - 32px));
   padding: 28px;
   border-radius: 16px;
@@ -790,4 +811,176 @@ button:disabled {
   gap: 12px;
   margin-top: 24px;
   flex-wrap: wrap;
+}
+
+
+/* Etkinlik arama ve seçim alanı */
+.ticket-search-field {
+  position: relative;
+  width: 100%;
+}
+
+.ticket-search-field > label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ticket-search-field > input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e7e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+
+.ticket-search-field > input:focus {
+  outline: none;
+  border-color: #ed6570;
+  box-shadow: 0 0 0 3px rgba(237, 101, 112, 0.1);
+}
+
+.ticket-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ededf0;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 24, 35, 0.12);
+  padding: 6px;
+}
+
+.ticket-search-option {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font: inherit;
+  color: #25283b;
+  background: #fff;
+  cursor: pointer;
+}
+
+.ticket-search-option:hover,
+.ticket-search-option:focus-visible {
+  background: #fff0f2;
+  color: #e34e60;
+  outline: none;
+}
+
+.ticket-search-empty {
+  padding: 14px;
+  color: #8b8e9c;
+  font-size: 13px;
+}
+
+
+/* ===== ETKINLIX ADMIN: KOMPAKT VE RENKLI TASARIM ===== */
+
+/* Ust ozet: tek renk bloklar yerine hafif renkli ayirt ediciler */
+.stat-card { border-top: 3px solid #f2a0ac; }
+.stat-card:nth-child(2) { border-top-color: #67b99a; background: #fbfffc; }
+.stat-card:nth-child(3) { border-top-color: #96a9e5; background: #fcfdff; }
+.stat-card:nth-child(4) { border-top-color: #d2a6e9; background: #fefbff; }
+
+/* Tum sekmelerde dengeli zemin ve hover */
+.admin-section .section-heading { margin-bottom: 2px; }
+.admin-section .admin-content-card,
+.admin-section .admin-form-panel { background: #fff; }
+.event-row:nth-child(even),
+.simple-list-row:nth-child(even) { background: #fbf9fc; }
+.event-row:hover,
+.simple-list-row:hover { border-color: #edcdd7; background: #fff9fb; }
+.event-row, .simple-list-row { transition: background .15s, border-color .15s; }
+
+/* Arama alani hala kendi dropdown'unu kullanir */
+.ticket-search-field > label { margin-bottom: 6px; font-size: 13px; }
+.ticket-search-field > input { padding: 10px 12px; font-size: 13px; }
+.ticket-search-results { z-index: 100; }
+
+/* Tek ve butunlesik bilet yonetimi */
+.tickets-unified-section {
+  background: #fff;
+  border: 1px solid #eae5ed;
+  border-radius: 16px;
+  padding: 18px 21px;
+  box-shadow: 0 5px 22px rgba(39, 28, 55, .035);
+}
+.tickets-unified-section > .section-heading { padding-bottom: 2px; }
+.tickets-unified-section .admin-content-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+.tickets-unified-section > .admin-content-card {
+  padding: 7px 0 15px;
+  border-bottom: 1px solid #ebe6ef;
+}
+.tickets-unified-section .ticket-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.tickets-unified-section .ticket-layout > .admin-content-card:last-child {
+  order: 1;
+  width: 100%;
+  padding: 14px 0;
+  border-bottom: 1px solid #ebe6ef;
+}
+.tickets-unified-section .ticket-layout > .admin-content-card:first-child {
+  order: 2;
+  width: 100%;
+  padding: 14px 0 0;
+}
+.tickets-unified-section .card-heading { margin-bottom: 10px; }
+.tickets-unified-section .form-grid.single {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tickets-unified-section .form-grid.single > :first-child { grid-column: auto; }
+.tickets-unified-section .ticket-row {
+  padding: 10px 11px;
+  border: 0;
+  border-bottom: 1px solid #eee9ef;
+  border-radius: 8px;
+  background: #fcf9fc;
+}
+.tickets-unified-section .ticket-row:hover {
+  border-color: #eee9ef;
+  background: #fff1f4;
+  box-shadow: none;
+}
+.tickets-unified-section .ticket-row:last-child { border-bottom: 0; }
+.tickets-unified-section .ticket-info { gap: 3px; }
+.tickets-unified-section .ticket-info strong { font-size: 14px; color: #29263d; }
+.tickets-unified-section .ticket-info span { font-size: 12px; line-height: 1.45; }
+.tickets-unified-section .ticket-actions { gap: 7px; }
+.tickets-unified-section .form-actions { margin-top: 13px; }
+
+/* Dialoglar her zaman ekran ortasinda kalir */
+.admin-modal-overlay, .modal-backdrop { box-sizing: border-box; }
+
+@media (max-width: 800px) {
+  .tickets-unified-section { padding: 15px; }
+  .tickets-unified-section .form-grid.single { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .stat-card { padding: 12px; }
+  .admin-content-card, .admin-form-panel { padding: 15px; }
+  .tickets-unified-section .ticket-row { flex-direction: column; align-items: stretch; }
+  .tickets-unified-section .ticket-actions { width: 100%; }
 }
