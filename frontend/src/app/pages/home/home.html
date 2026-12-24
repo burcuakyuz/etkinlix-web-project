@@ -67,34 +67,246 @@
   </div>
 </section>
 
+<!-- YAKLAŞAN ETKİNLİKLER -->
+<section class="home-upcoming-section">
+  <div class="section-container">
+
+    <div class="home-upcoming-heading">
+      <div>
+        <span class="section-label">
+          YAKLAŞAN ETKİNLİKLER
+        </span>
+
+        <h2>Kaçırmak istemeyeceğin etkinlikler</h2>
+      </div>
+
+      <a routerLink="/events" class="home-view-all">
+        Tüm etkinlikleri görüntüle →
+      </a>
+    </div>
+
+    @if (upcomingEvents().length > 0) {
+
+      <div class="home-upcoming-grid">
+
+        @for (event of upcomingEvents(); track event.event_id) {
+
+          <a
+            class="home-upcoming-card"
+            [routerLink]="['/event-detail', event.event_id]"
+          >
+
+            <div class="home-upcoming-image">
+              <img [src]="event.image" [alt]="event.title" />
+
+              <span>{{ event.category }}</span>
+            </div>
+
+            <div class="home-upcoming-content">
+
+              <h3>{{ event.title }}</h3>
+
+              <p class="home-upcoming-date">
+                {{ event.date | date:'dd MMMM yyyy':'':'tr' }}
+              </p>
+
+              <p class="home-upcoming-location">
+                📍 {{ event.location }}, {{ event.city }}
+              </p>
+
+              <span class="home-upcoming-link">
+                Detayları Gör →
+              </span>
+
+            </div>
+          </a>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <p class="home-upcoming-empty">
+        Şu anda yaklaşan etkinlik bulunmuyor.
+      </p>
+
+    }
+
+  </div>
+</section>
+
 <section class="categories-section">
   <div class="section-container">
 
-    <div class="section-header">
-      <span class="section-label">KATEGORİLER</span>
-      <h2>İlgi Alanına Göre Keşfet</h2>
+    
+<div class="home-category-heading">
+  <div class="section-header">
+    <span class="section-label">KATEGORİLER</span>
+    <h2>İlgi Alanına Göre Keşfet</h2>
+    <p>
+      Sana en uygun etkinlikleri bulmak için
+      kategorilere göz at.
+    </p>
+  </div>
+
+  <a routerLink="/events" class="home-view-all">
+    Tüm etkinlikleri görüntüle →
+  </a>
+</div>
+
+<div class="categories-grid">
+  @for (category of categories(); track category.category_id; let i = $index) {
+        
+<a
+  routerLink="/events"
+  [queryParams]="{ category: category.name }"
+  class="category-card"
+>
+  <span class="category-number">
+    {{ (i + 1).toString().padStart(2, '0') }}
+  </span>
+
+  <div class="category-icon">
+    {{ getCategoryIcon(category.name) }}
+  </div>
+
+  <h3>{{ category.name }}</h3>
+
+  <p class="category-description">
+    @switch (category.name) {
+      @case ('Teknoloji') {
+        Yazılım, yapay zekâ ve dijital dünyayı keşfet.
+      }
+      @case ('Konser') {
+        Canlı müzik ve unutulmaz performanslar.
+      }
+      @case ('Eğitim') {
+        Seminerler, konferanslar ve gelişim programları.
+      }
+      @case ('Spor') {
+        Hareketli, enerjik ve aktif etkinlikler.
+      }
+      @case ('Kültür ve Sanat') {
+  Sergi, tiyatro ve yaratıcı sanat etkinlikleri.
+}
+@case ('Sağlık ve Yaşam') {
+  Sağlıklı yaşam ve kişisel gelişim deneyimleri.
+}
+@case ('Sosyal Etkinlikler') {
+  Yeni insanlarla tanışabileceğin buluşmalar.
+}
+      @default {
+        İlgi alanına uygun etkinlikleri keşfet.
+      }
+    }
+  </p>
+      <span class="category-link">
+        Etkinlikleri gör →
+      </span>
+    </a>
+  }
+
+    </div>
+  </div>
+</section>
+
+<!-- NASIL ÇALIŞIR? -->
+
+<!-- NASIL ÇALIŞIR? -->
+<section class="home-steps-section">
+  <div class="section-container">
+
+    <div class="home-steps-heading">
+      <span class="section-label">NASIL ÇALIŞIR?</span>
+      <h2>Üç Adımda Yerini Ayır</h2>
       <p>
-        Sana en uygun etkinlikleri bulmak için
-        kategorilere göz at.
+        Etkinliği keşfet, ayrıntılarını incele ve
+        biletini birkaç adımda al.
       </p>
     </div>
 
-    <div class="categories-grid">
-      @for (category of categories; track category.name) {
-        <a
-          routerLink="/events"
-          [queryParams]="{ category: category.name }"
-          class="category-card"
-        >
-          <div class="category-icon">
-            {{ category.icon }}
-          </div>
+    <div class="home-steps-grid">
 
-          <h3>{{ category.name }}</h3>
-          <span>Etkinlikleri Gör →</span>
-        </a>
-      }
+      <div class="home-step-card">
+        <span class="home-step-number">01</span>
+        <div class="home-step-icon">🔍</div>
+
+        <div class="home-step-content">
+          <span>1. ADIM</span>
+          <h3>Etkinliğini Bul</h3>
+          <p>
+            Şehir, kategori ve tarih filtreleriyle
+            sana uygun etkinlikleri keşfet.
+          </p>
+          <a routerLink="/events">Keşfetmeye Başla →</a>
+        </div>
+      </div>
+
+      <div class="home-step-card">
+        <span class="home-step-number">02</span>
+        <div class="home-step-icon">📋</div>
+
+        <div class="home-step-content">
+          <span>2. ADIM</span>
+          <h3>Detayları İncele</h3>
+          <p>
+            Etkinliğin tarihini, saatini, mekânını
+            ve bilet seçeneklerini incele.
+          </p>
+          <a routerLink="/events">Etkinlikleri İncele →</a>
+        </div>
+      </div>
+
+      <div class="home-step-card">
+        <span class="home-step-number">03</span>
+        <div class="home-step-icon">🎟️</div>
+
+        <div class="home-step-content">
+          <span>3. ADIM</span>
+          <h3>Yerini Ayır</h3>
+          <p>
+            Bilet türünü ve adedini seç,
+            test ödeme işlemini tamamla.
+          </p>
+          <a routerLink="/events">Biletleri Keşfet →</a>
+        </div>
+      </div>
+
     </div>
 
   </div>
 </section>
+
+<!-- ALT ÇAĞRI ALANI -->
+<section class="home-cta-section">
+  <div class="home-cta-box">
+
+    <div class="home-cta-content">
+      <span class="home-cta-eyebrow">ETKİNLİX</span>
+
+      <h2>Yeni Deneyimlerde Yerini Ayır</h2>
+
+      <p>
+        Güncel etkinlikleri keşfet, ilgini çeken
+        deneyimleri incele ve biletini kolayca al.
+      </p>
+
+      <div class="home-cta-actions">
+        @if (!auth.currentUser()) {
+          <a routerLink="/register" class="home-cta-primary">
+            Kayıt Ol
+          </a>
+        }
+
+        <a routerLink="/events" class="home-cta-secondary">
+          Etkinlikleri İncele
+        </a>
+      </div>
+    </div>
+
+    <div class="home-cta-decoration" aria-hidden="true"></div>
+
+  </div>
+</section>
+
