@@ -98,7 +98,7 @@ readonly eventToCancel = signal<AdminEvent | null>(null);
 
   ticketForm = {
     ticket_type: '',
-    price: 0,
+    price: 1,
     total_quantity: 1
   };
 
@@ -564,7 +564,7 @@ confirmCancelEvent(): void {
 
     this.ticketForm = {
       ticket_type: '',
-      price: 0,
+      price: 1,
       total_quantity: 1
     };
 
@@ -623,7 +623,7 @@ loadTickets(eventId: number): void {
 
     this.ticketForm = {
       ticket_type: '',
-      price: 0,
+      price: 1,
       total_quantity: 1
     };
   }
@@ -647,8 +647,8 @@ loadTickets(eventId: number): void {
     }
 
     if (
-      !Number.isFinite(this.ticketForm.price) ||
-      this.ticketForm.price < 0 ||
+      !Number.isFinite(this.ticketForm.price) ||   
+      this.ticketForm.price <= 0 ||
       !Number.isInteger(this.ticketForm.total_quantity) ||
       this.ticketForm.total_quantity < 1
     ) {
